@@ -52,6 +52,7 @@ export function useLibrary() {
     setFilter,
     togglePick: (entry: LibraryItem) => setPicked(db, entry.recipe.id, !entry.picked),
     openRecipe: (id: string) => router.push({ pathname: '/recipe/[id]', params: { id } }),
+    openKitchenCheck: () => router.push('/kitchen-check'),
     lastSyncedAt,
     syncing: status.running,
     notice: noticeFor(status),

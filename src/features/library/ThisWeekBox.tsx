@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Button } from '@/ui/Button';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
 import type { LibraryItem } from './useLibrary';
@@ -8,10 +9,11 @@ type ThisWeekBoxProps = {
   week: readonly LibraryItem[];
   onOpen: (id: string) => void;
   onRemove: (item: LibraryItem) => void;
+  onKitchenCheck: () => void;
 };
 
 /** The recipes picked for the coming days, on top of the Library. */
-export function ThisWeekBox({ week, onOpen, onRemove }: ThisWeekBoxProps) {
+export function ThisWeekBox({ week, onOpen, onRemove, onKitchenCheck }: ThisWeekBoxProps) {
   return (
     <View style={styles.box}>
       {week.length === 0 ? (
@@ -38,6 +40,7 @@ export function ThisWeekBox({ week, onOpen, onRemove }: ThisWeekBoxProps) {
           </View>
         ))
       )}
+      {week.length > 0 && <Button label="Kitchen check →" onPress={onKitchenCheck} />}
     </View>
   );
 }

@@ -17,6 +17,8 @@ export const colors = {
   green: '#6B8A3A',
   greenSoft: '#E7EEDD',
   greenText: '#4E6328',
+  amberSoft: '#FAEEDA',
+  amberText: '#854F0B',
   red: '#B3261E',
 } as const;
 

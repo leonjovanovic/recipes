@@ -16,7 +16,12 @@ export function LibraryScreen() {
   return (
     <Screen>
       <Text style={styles.title}>This week</Text>
-      <ThisWeekBox week={library.week} onOpen={library.openRecipe} onRemove={library.togglePick} />
+      <ThisWeekBox
+        week={library.week}
+        onOpen={library.openRecipe}
+        onRemove={library.togglePick}
+        onKitchenCheck={library.openKitchenCheck}
+      />
       <Text style={styles.heading}>Your recipes</Text>
       {notAgain ? (
         <Text style={styles.subheading}>Not again</Text>

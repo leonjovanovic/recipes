@@ -11,7 +11,8 @@
 2. Look: palette "Warm kitchen" picked (B of 3 Mela-based samples), in `src/ui/theme.ts`. Font: Fraunces titles + DM Sans text. Icon: cream pot with steam on coral. The look is done.
 3. Sync done and tested by Leon in Expo Go (4 recipes).
 4. Library v1 done (placeholder design, to improve later): "This week" box on top, "Your recipes" with filter tabs (All / To try / Favourite / Everyday + counts) and "+ Add" pills, "Not again" behind a link, small "Synced … ↻" line. Simple read-only recipe page. No "Kitchen check" button yet (comes with that step). **Leon: test on the phone.**
-5. Next features, each discussed first: kitchen check, shopping list, cooking mode (+ verdict after cooking), gist backup.
+5. Kitchen check v1 done: "Kitchen check →" in the This week box; recipe chips (✕ drops a recipe from This week); step 1 kitchenware merged by name (Ready / Wash first / Don't have, all must be answered); step 2 ingredients merged by product with totals (tick what you have, tap to see label, store, aisle, pack, price, link); then a plain "To buy" list. Answers are saved (`kitchen_answer`). **Leon: test on the phone.**
+6. Next features, each discussed first: shopping list (by store and aisle, packs to grab, ticks in the shop), cooking mode (+ "Wash first" tasks, verdict at the end), gist backup.
 
 ## Open items
 - Leon: create the GitHub repo (public) and push. Later: OAuth App "Cookbook" (gist scope) and the APK secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, same keystore as workout, alias `workout`).

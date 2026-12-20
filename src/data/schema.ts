@@ -24,3 +24,9 @@ export const recipeProgress = sqliteTable('recipe_progress', {
   verdict: text().$type<Verdict>().notNull(),
   pickedAt: text(),
 });
+
+/** Answers of the current kitchen check: kitchenware ("ready", "wash", "missing") and ingredients ("have"). */
+export const kitchenAnswer = sqliteTable('kitchen_answer', {
+  itemKey: text().primaryKey(),
+  answer: text().notNull(),
+});
