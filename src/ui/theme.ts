@@ -1,12 +1,21 @@
-/** Colors used across the app. Neutral placeholders until Leon picks the palette (Mela-based samples). */
+/**
+ * Colors used across the app: "Warm kitchen" (Leon's pick, 20 Dec), built on Mela's coral.
+ * White on `primary` is only 3.5:1, so text on it must be large and bold (18 px+).
+ */
 export const colors = {
-  background: '#FAFAF8',
+  background: '#FBF7F1',
   surface: '#FFFFFF',
-  border: '#E8E6E1',
-  text: '#1F1F1F',
-  textMuted: '#6B6B6B',
-  primary: '#3A3A3A',
-  red: '#C8352A',
+  border: '#EDE5D8',
+  text: '#2A2420',
+  textMuted: '#7A6E64',
+  primary: '#E06050',
+  primarySoft: '#F9E3DE',
+  primaryText: '#B53D2F',
+  onPrimary: '#FFFFFF',
+  green: '#6B8A3A',
+  greenSoft: '#E7EEDD',
+  greenText: '#4E6328',
+  red: '#B3261E',
 } as const;
 
 /** Spacing steps in pixels. */
