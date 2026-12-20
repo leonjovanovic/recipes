@@ -43,6 +43,8 @@ Leon wants Claude's expert proposal here, not a copy of his sentences. Timers ne
 - Its own look: not the Spanish app's violet, not the workout app's dark yellow.
 - Leon likes **Mela's colour palette**. None of the cookbook apps' layouts, they feel bloated.
 - **Decided (20 Dec):** palette "Warm kitchen": cream background #FBF7F1, white cards, warm dark text #2A2420, Mela's coral #E06050 for main buttons and favourites (darker #B53D2F for coral text), herb green #6B8A3A for ticks and "Everyday". In `src/ui/theme.ts`.
+- **Decided (20 Dec):** font: Fraunces (serif) for titles, DM Sans for everything else (A of 3 samples).
+- **Decided (20 Dec):** app icon: cream pot with steam on a coral tile (A of 3 samples). Splash: the same tile on cream.
 
 ## Not wanted (so far)
 Calendar / meal-plan calendar, hands-free voice, social and discovery feeds.
