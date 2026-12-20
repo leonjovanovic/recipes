@@ -1,0 +1,60 @@
+import { eq, inArray } from 'drizzle-orm';
+import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
+import { useMemo } from 'react';
+
+import type { ContentKind, Product, Recipe } from '@/core/content';
+import type { ContentFileRef } from '@/core/syncPlan';
+
+import { useDatabase, type DbExecutor } from './db';
+import { contentFile } from './schema';
+
+/** A checked content file ready to be saved. */
+export type ContentRow = {
+  readonly path: string;
+  readonly sha: string;
+  readonly kind: ContentKind;
+  readonly data: Recipe | Product;
+};
+
+/** Paths and fingerprints of every saved content file. */
+export function readContentRefs(db: DbExecutor): ContentFileRef[] {
+  return db.select({ path: contentFile.path, sha: contentFile.sha }).from(contentFile).all();
+}
+
+/** Saves new and changed files and removes the given paths, all at once. */
+export function applyContentChanges(
+  db: DbExecutor,
+  rows: readonly ContentRow[],
+  removePaths: readonly string[],
+  syncedAt: string,
+) {
+  db.transaction((tx) => {
+    for (const row of rows) {
+      const values = { ...row, syncedAt };
+      tx.insert(contentFile)
+        .values(values)
+        .onConflictDoUpdate({ target: contentFile.path, set: values })
+        .run();
+    }
+    if (removePaths.length > 0) {
+      tx.delete(contentFile)
+        .where(inArray(contentFile.path, [...removePaths]))
+        .run();
+    }
+  });
+}
+
+/** All saved recipes, A–Z, updating live when Sync changes them. */
+export function useRecipes(): readonly Recipe[] {
+  const db = useDatabase();
+  const { data } = useLiveQuery(
+    db.select({ data: contentFile.data }).from(contentFile).where(eq(contentFile.kind, 'recipe')),
+  );
+  return useMemo(
+    () =>
+      data
+        .map((row) => row.data as Recipe)
+        .sort((a, b) => (a.title < b.title ? -1 : a.title > b.title ? 1 : 0)),
+    [data],
+  );
+}

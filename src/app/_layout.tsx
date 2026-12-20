@@ -9,11 +9,12 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { DatabaseGate } from '@/data/DatabaseGate';
 import { navigationTheme } from '@/ui/navigation';
 
 void SplashScreen.preventAutoHideAsync();
 
-/** Root navigator for the whole app. Keeps the splash screen until the Fraunces, DM Sans and icon fonts are loaded. */
+/** Root navigator for the whole app. Keeps the splash screen until the Fraunces, DM Sans and icon fonts are loaded, then waits for the database. */
 export default function RootLayout() {
   const [loaded, error] = useFonts({
     ...Ionicons.font,
@@ -33,9 +34,11 @@ export default function RootLayout() {
   return (
     <>
       <StatusBar style="dark" />
-      <ThemeProvider value={navigationTheme}>
-        <Stack screenOptions={{ headerShown: false }} />
-      </ThemeProvider>
+      <DatabaseGate>
+        <ThemeProvider value={navigationTheme}>
+          <Stack screenOptions={{ headerShown: false }} />
+        </ThemeProvider>
+      </DatabaseGate>
     </>
   );
 }

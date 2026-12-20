@@ -1,0 +1,32 @@
+import { eq } from 'drizzle-orm';
+import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
+
+import { useDatabase, type DbExecutor } from './db';
+import { appSetting } from './schema';
+
+/** Every stored setting and the shape of its value. */
+type SettingValues = {
+  /** When the last Sync finished without a network error (ISO, UTC). */
+  lastSyncedAt: string;
+};
+
+type SettingKey = keyof SettingValues;
+
+/** Saves a setting. */
+export function writeSetting<Key extends SettingKey>(
+  db: DbExecutor,
+  key: Key,
+  value: SettingValues[Key],
+) {
+  db.insert(appSetting)
+    .values({ key, value })
+    .onConflictDoUpdate({ target: appSetting.key, set: { value } })
+    .run();
+}
+
+/** A setting, updating live; undefined when it was never saved. */
+export function useSetting<Key extends SettingKey>(key: Key): SettingValues[Key] | undefined {
+  const db = useDatabase();
+  const { data } = useLiveQuery(db.select().from(appSetting).where(eq(appSetting.key, key)));
+  return data[0]?.value as SettingValues[Key] | undefined;
+}

@@ -9,12 +9,14 @@
 ## Next
 1. Content format agreed (`03-content-spec.md`, format 1). First content in `content/`: 4 recipes (shrimp pesto, gambas al ajillo, hake tray, meatballs) and their 18 Mercadona products, from the HTML lists and cooking apps. No product photos yet: Findit pages don't show the photo to a plain fetch, so they need the built-in browser (do it with the product/Sync step).
 2. Look: palette "Warm kitchen" picked (B of 3 Mela-based samples), in `src/ui/theme.ts`. Font: Fraunces titles + DM Sans text. Icon: cream pot with steam on coral. The look is done.
-3. Then features one by one, each discussed first: Library + verdict, Sync, kitchen check, shopping list, cooking mode, gist backup.
+3. Sync done (code + tests): on open + Sync button, plain recipe list. **Leon: push, then test on the phone** (Expo Go: should show 4 recipes).
+4. Then features one by one, each discussed first: Library design + verdict, kitchen check, shopping list, cooking mode, gist backup.
 
 ## Open items
 - Leon: create the GitHub repo (public) and push. Later: OAuth App "Cookbook" (gist scope) and the APK secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, same keystore as workout, alias `workout`).
 - Recipe skill: update to write into `content/`, kitchen check first in the list, Findit links with the store site as backup. The skill's own copy is in `handover/files/`.
-- `expo-sqlite` and `drizzle-orm` are installed but not used yet: the database gate comes with the first table.
+- The content test (`src/core/parseContent.test.ts`) uses Node's `fs` through `@types/node`, which is only there as a dependency of other packages, not listed in package.json.
+- `package.json` and `package-lock.json` can't be written by Claude in this setup (read-only for the Claude app). Leon runs installs himself.
 - Later (v2): a fresh option next to frozen or canned products.
 - Later: other stores' versions of an ingredient (e.g. Dia garlic as a second choice). Format 1 has one product per ingredient.
 
