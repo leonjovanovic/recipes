@@ -31,6 +31,7 @@ Leon wants Claude's expert proposal here, not a copy of his sentences. Timers ne
 ## Recipes and data
 - One recipe format that holds everything (for the app and for Claude). How it reads to a human matters less.
 - **Decided:** verdict instead of star ratings, 4 groups: To try (new) · Favourite: make again · Everyday: good and easy · Not again: archived.
+- **Decided (21 Dec):** the verdict is set only at the end of cooking (cooking mode asks "How was it?"), not on the recipe page. Setting it also takes the recipe out of This week (cooked and done).
 - Recipe photos: maybe later, compressed.
 
 ## Products and links
