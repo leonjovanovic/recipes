@@ -18,6 +18,14 @@ export const colors = {
   red: '#B3261E',
 } as const;
 
+/** Font families (loaded in the root layout): Fraunces for titles, DM Sans for everything else. */
+export const fonts = {
+  title: 'Fraunces_500Medium',
+  regular: 'DMSans_400Regular',
+  medium: 'DMSans_500Medium',
+  bold: 'DMSans_700Bold',
+} as const;
+
 /** Spacing steps in pixels. */
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
 

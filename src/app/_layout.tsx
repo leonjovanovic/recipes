@@ -1,3 +1,7 @@
+import { DMSans_400Regular } from '@expo-google-fonts/dm-sans/400Regular';
+import { DMSans_500Medium } from '@expo-google-fonts/dm-sans/500Medium';
+import { DMSans_700Bold } from '@expo-google-fonts/dm-sans/700Bold';
+import { Fraunces_500Medium } from '@expo-google-fonts/fraunces/500Medium';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFonts } from 'expo-font';
 import { Stack, ThemeProvider } from 'expo-router';
@@ -9,9 +13,15 @@ import { navigationTheme } from '@/ui/navigation';
 
 void SplashScreen.preventAutoHideAsync();
 
-/** Root navigator for the whole app. Keeps the splash screen until the icon font is loaded. */
+/** Root navigator for the whole app. Keeps the splash screen until the Fraunces, DM Sans and icon fonts are loaded. */
 export default function RootLayout() {
-  const [loaded, error] = useFonts({ ...Ionicons.font });
+  const [loaded, error] = useFonts({
+    ...Ionicons.font,
+    Fraunces_500Medium,
+    DMSans_400Regular,
+    DMSans_500Medium,
+    DMSans_700Bold,
+  });
   const ready = loaded || error !== null;
 
   useEffect(() => {
