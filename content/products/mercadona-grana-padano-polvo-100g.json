@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "mercadona-grana-padano-polvo-100g",
+  "store": "mercadona",
+  "aisle": "fridge",
+  "name": "Grated grana padano",
+  "label": "Queso en polvo grana padano Hacendado, 100 g",
+  "pack": {
+    "amount": 100,
+    "unit": "g"
+  },
+  "price": {
+    "eur": 1.65,
+    "per": "pack"
+  },
+  "url": "https://finditapp.es/product/20971/queso-en-polvo-grana-padano-hacendado",
+  "checked": "2026-12-12"
+}

@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "mercadona-aceite-oliva-virgen-1l",
+  "store": "mercadona",
+  "aisle": "oil-sauces",
+  "name": "Olive oil",
+  "label": "Aceite de oliva virgen Hacendado, 1 l",
+  "pack": {
+    "amount": 1000,
+    "unit": "ml"
+  },
+  "price": {
+    "eur": 4.45,
+    "per": "pack"
+  },
+  "url": "https://finditapp.es/product/23332/aceite-de-oliva-virgen-hacendado",
+  "checked": "2026-12-19"
+}

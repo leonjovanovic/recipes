@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "mercadona-limones",
+  "store": "mercadona",
+  "aisle": "fruit-veg",
+  "name": "Lemon",
+  "label": "Limones",
+  "pack": {
+    "amount": 1,
+    "unit": "piece"
+  },
+  "url": "https://finditapp.es/product/35788/limones",
+  "note": "The link shows the bag (2,20 €). One loose lemon is enough.",
+  "checked": "2026-12-19"
+}

@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "mercadona-perejil-troceado-40g",
+  "store": "mercadona",
+  "aisle": "fruit-veg",
+  "name": "Fresh parsley, already chopped",
+  "label": "Perejil troceado, 40 g",
+  "pack": {
+    "amount": 40,
+    "unit": "g"
+  },
+  "price": {
+    "eur": 0.95,
+    "per": "pack"
+  },
+  "url": "https://finditapp.es/product/7465263/perejil-troceado",
+  "note": "Chilled bag near the salads. Short shelf life: check the date and smell it.",
+  "checked": "2026-12-12"
+}

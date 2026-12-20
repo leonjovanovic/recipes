@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "mercadona-arroz-largo-1kg",
+  "store": "mercadona",
+  "aisle": "dry",
+  "name": "Long-grain white rice",
+  "label": "Arroz largo Hacendado, 1 kg",
+  "pack": {
+    "amount": 1000,
+    "unit": "g"
+  },
+  "price": {
+    "eur": 1.2,
+    "per": "pack"
+  },
+  "url": "https://finditapp.es/product/22842/arroz-largo-hacendado",
+  "checked": "2026-12-19"
+}

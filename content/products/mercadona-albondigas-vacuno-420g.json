@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "mercadona-albondigas-vacuno-420g",
+  "store": "mercadona",
+  "aisle": "meat-fish",
+  "name": "Raw beef meatballs",
+  "label": "Albóndigas de vacuno, 420 g",
+  "pack": {
+    "amount": 420,
+    "unit": "g"
+  },
+  "price": {
+    "eur": 5.8,
+    "per": "pack"
+  },
+  "url": "https://finditapp.es/product/7566336/albondigas-de-vacuno",
+  "note": "Chilled and raw, ready to cook. Eat within 48 hours of opening.",
+  "checked": "2026-12-19"
+}

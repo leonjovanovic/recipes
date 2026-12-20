@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "mercadona-patatas-guarnicion-1kg",
+  "store": "mercadona",
+  "aisle": "fruit-veg",
+  "name": "Small potatoes",
+  "label": "Patatas guarnición, 1 kg",
+  "pack": {
+    "amount": 1000,
+    "unit": "g"
+  },
+  "price": {
+    "eur": 2.55,
+    "per": "pack"
+  },
+  "url": "https://finditapp.es/product/35292/patatas-guarnicion",
+  "note": "Small potatoes are easy to slice thin. Keep the rest cool and dark.",
+  "checked": "2026-12-19"
+}

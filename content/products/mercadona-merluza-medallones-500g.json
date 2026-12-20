@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "mercadona-merluza-medallones-500g",
+  "store": "mercadona",
+  "aisle": "frozen",
+  "name": "Frozen hake medallions",
+  "label": "Medallones de merluza del Cabo Hacendado ultracongelados, 500 g",
+  "pack": {
+    "amount": 500,
+    "unit": "g"
+  },
+  "price": {
+    "eur": 4.6,
+    "per": "pack"
+  },
+  "url": "https://finditapp.es/product/263598/medallones-de-merluza-del-cabo-hacendado-ultracongelados",
+  "note": "Check the bag for \"sin espinas\" (no bones) and \"sin piel\" (no skin). Thaw in the fridge the night before.",
+  "checked": "2026-12-19"
+}

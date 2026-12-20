@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "mercadona-ajo-troceado-150g",
+  "store": "mercadona",
+  "aisle": "frozen",
+  "name": "Garlic, frozen and chopped",
+  "label": "Ajo troceado Hacendado ultracongelado, 150 g",
+  "pack": {
+    "amount": 150,
+    "unit": "g"
+  },
+  "price": {
+    "eur": 0.95,
+    "per": "pack"
+  },
+  "url": "https://finditapp.es/product/22620/ajo-troceado-hacendado-ultracongelado",
+  "note": "Use straight from frozen. Fresh garlic (ajo) from the veg section works too.",
+  "checked": "2026-12-19"
+}

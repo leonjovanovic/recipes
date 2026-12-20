@@ -1,0 +1,131 @@
+{
+  "format": 1,
+  "id": "hake-lemon-potato-tray",
+  "title": "Hake and lemon potatoes, one tray",
+  "about": "Hake roasted with butter, thyme and lemon on a bed of thin potatoes.",
+  "source": {
+    "name": "Leite's Culinaria",
+    "url": "https://leitesculinaria.com/114647/recipes-lemon-roast-fish-potatoes.html",
+    "rating": 4.84,
+    "votes": 18
+  },
+  "minutes": {
+    "total": 30,
+    "active": 10
+  },
+  "portions": 4,
+  "keeps": "Fridge 2 days. Reheat gently at half power in the microwave, fish dries out quickly.",
+  "added": "2026-12-19",
+  "kitchenware": [
+    {
+      "id": "oven",
+      "name": "Oven"
+    },
+    {
+      "id": "tray",
+      "name": "Oven tray"
+    },
+    {
+      "id": "paper",
+      "name": "Baking paper"
+    },
+    {
+      "id": "bowl",
+      "name": "Microwave-safe bowl"
+    },
+    {
+      "id": "microwave",
+      "name": "Microwave"
+    },
+    {
+      "id": "board",
+      "name": "Chopping board and knife"
+    }
+  ],
+  "ingredients": [
+    {
+      "product": "mercadona-merluza-medallones-500g",
+      "amount": 500,
+      "unit": "g",
+      "text": "1 bag"
+    },
+    {
+      "product": "mercadona-patatas-guarnicion-1kg",
+      "amount": 700,
+      "unit": "g",
+      "text": "about two-thirds of the bag"
+    },
+    {
+      "product": "mercadona-aceite-oliva-virgen-1l",
+      "amount": 2,
+      "unit": "tbsp"
+    },
+    {
+      "product": "mercadona-ajo-troceado-150g",
+      "amount": 1,
+      "unit": "tbsp"
+    },
+    {
+      "product": "mercadona-mantequilla-sin-sal-250g",
+      "amount": 40,
+      "unit": "g",
+      "text": "about 3 tbsp"
+    },
+    {
+      "product": "mercadona-tomillo-24g",
+      "amount": 0.5,
+      "unit": "tsp",
+      "text": "½ tsp"
+    },
+    {
+      "product": "mercadona-limones",
+      "amount": 1,
+      "unit": "piece"
+    },
+    {
+      "name": "Salt",
+      "amount": 0.5,
+      "unit": "tsp",
+      "text": "½ tsp"
+    },
+    {
+      "name": "Black pepper",
+      "amount": 1,
+      "unit": "pinch"
+    }
+  ],
+  "steps": [
+    {
+      "text": "The night before: move the hake from the freezer to the fridge."
+    },
+    {
+      "text": "Heat the oven to 220 °C (200 °C with fan).",
+      "on": "oven"
+    },
+    {
+      "text": "Slice about 700 g potatoes into ½ cm rounds. In the bowl with 2 tbsp oil, 1 tbsp frozen garlic, ½ tsp salt and pepper.",
+      "on": "board"
+    },
+    {
+      "text": "Microwave uncovered, stir halfway. Done when a knife slides in easily.",
+      "on": "microwave",
+      "minutes": 8,
+      "timer": true,
+      "why": "Part-cooking means the potatoes finish at the same time as the fish."
+    },
+    {
+      "text": "Baking paper on the tray. Potatoes in 4 flat piles.",
+      "on": "tray"
+    },
+    {
+      "text": "Pat the hake dry. A quarter on each pile, with butter pieces, a pinch of thyme and lemon slices.",
+      "why": "Dry fish lets the butter brown instead of steam."
+    },
+    {
+      "text": "Roast until the fish is white all the way through and flakes with a fork.",
+      "on": "oven",
+      "minutes": 17,
+      "timer": true
+    }
+  ]
+}

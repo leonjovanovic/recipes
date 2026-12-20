@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "mercadona-pesto-albahaca-190g",
+  "store": "mercadona",
+  "aisle": "oil-sauces",
+  "name": "Pesto (green, basil), jar",
+  "label": "Salsa Pesto con albahaca Hacendado, 190 g",
+  "pack": {
+    "amount": 190,
+    "unit": "g"
+  },
+  "price": {
+    "eur": 1.95,
+    "per": "pack"
+  },
+  "url": "https://finditapp.es/product/7436571/salsa-pesto-con-albahaca-hacendado",
+  "note": "Glass jar near the pasta sauces, not the fresh tub in the fridge.",
+  "checked": "2026-12-12"
+}

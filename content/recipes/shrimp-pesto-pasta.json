@@ -1,0 +1,161 @@
+{
+  "format": 1,
+  "id": "shrimp-pesto-pasta",
+  "title": "Shrimp pesto pasta with cherry tomatoes",
+  "about": "Pasta tossed with jar pesto, golden prawns and cherry tomatoes.",
+  "source": {
+    "name": "Spend With Pennies",
+    "url": "https://www.spendwithpennies.com/shrimp-pesto-pasta/"
+  },
+  "minutes": {
+    "total": 25,
+    "active": 20
+  },
+  "portions": 4,
+  "keeps": "Fridge 2 days (seafood). Reheat with a splash of water, 1.5–2 min in the microwave, stirring halfway. Prawns get a bit rubbery.",
+  "added": "2026-12-12",
+  "kitchenware": [
+    {
+      "id": "pot",
+      "name": "Big pot (about 4 l) with a lid"
+    },
+    {
+      "id": "pan",
+      "name": "Big frying pan"
+    },
+    {
+      "id": "colander",
+      "name": "Colander"
+    },
+    {
+      "id": "tongs",
+      "name": "Tongs or a big fork"
+    },
+    {
+      "id": "board",
+      "name": "Chopping board and knife"
+    },
+    {
+      "id": "mug",
+      "name": "Mug for pasta water"
+    }
+  ],
+  "ingredients": [
+    {
+      "product": "mercadona-spaghetti-1kg",
+      "amount": 400,
+      "unit": "g"
+    },
+    {
+      "product": "mercadona-pesto-albahaca-190g",
+      "amount": 190,
+      "unit": "g",
+      "text": "1 jar"
+    },
+    {
+      "product": "mercadona-gamba-pelada-cruda-360g",
+      "amount": 360,
+      "unit": "g",
+      "text": "1 bag"
+    },
+    {
+      "product": "mercadona-tomates-cherry-kumato-300g",
+      "amount": 300,
+      "unit": "g",
+      "text": "1 tub"
+    },
+    {
+      "product": "mercadona-ajo-troceado-150g",
+      "amount": 1,
+      "unit": "tsp"
+    },
+    {
+      "product": "mercadona-aceite-oliva-virgen-1l",
+      "amount": 2,
+      "unit": "tbsp"
+    },
+    {
+      "product": "mercadona-grana-padano-polvo-100g",
+      "amount": 40,
+      "unit": "g"
+    },
+    {
+      "name": "Salt",
+      "amount": 1,
+      "unit": "tbsp",
+      "text": "1 heaped tbsp for the pasta water, plus a pinch"
+    },
+    {
+      "name": "Black pepper",
+      "amount": 1,
+      "unit": "pinch"
+    }
+  ],
+  "steps": [
+    {
+      "text": "Thaw the prawns: closed bag under cold water, never warm. Squeeze the bag every 5 minutes.",
+      "minutes": 15,
+      "timer": true
+    },
+    {
+      "text": "Fill the big pot with about 4 l of water, lid on, burner on high.",
+      "on": "pot",
+      "heat": 9,
+      "minutes": 10
+    },
+    {
+      "text": "While it heats: colander in the sink, mug by the stove, open the pesto. Halve the tomatoes. Weigh 400 g of spaghetti and read its cooking time.",
+      "on": "board"
+    },
+    {
+      "text": "Dry the prawns well on kitchen paper. Pinch of salt and pepper.",
+      "why": "Wet prawns spit and go rubbery instead of golden."
+    },
+    {
+      "text": "Water boiling hard: lid off, add 1 heaped tbsp salt and the spaghetti. Stir 30 seconds. Timer: 1 minute less than the bag says.",
+      "on": "pot",
+      "heat": 9,
+      "minutes": 9,
+      "timer": true
+    },
+    {
+      "text": "When the pasta has about 5 minutes left: frying pan on a second burner with 2 tbsp oil. Wait until it shimmers, about 1 minute.",
+      "on": "pan",
+      "heat": 7,
+      "minutes": 1
+    },
+    {
+      "text": "Prawns in, one layer. Don't touch them.",
+      "on": "pan",
+      "heat": 7,
+      "minutes": 2,
+      "timer": true,
+      "why": "Leaving them still lets them turn golden."
+    },
+    {
+      "text": "Flip them, add 1 tsp frozen garlic and the tomatoes. Stir about 2 minutes. Done when pink all over and curled into a loose C. Then pan off.",
+      "on": "pan",
+      "heat": 7,
+      "minutes": 2,
+      "timer": true
+    },
+    {
+      "text": "Pasta done? Bite a strand. Pot off. Save 1 mug of pasta water, then drain. Don't rinse.",
+      "on": "pot"
+    },
+    {
+      "text": "Pasta back in the pot, burner off. Add the whole jar of pesto and 4 tbsp pasta water. Toss 1 minute until shiny.",
+      "on": "pot",
+      "heat": 0,
+      "minutes": 1,
+      "why": "Heat turns pesto dark and bitter. The hot pasta warms it enough."
+    },
+    {
+      "text": "Tip in the prawns, tomatoes and pan juices with half the cheese. Taste, add pepper. Salt only if needed.",
+      "on": "tongs"
+    },
+    {
+      "text": "Plate 2 portions with the rest of the cheese. Pack 2 lunch boxes, cool with lids off up to 1 hour, then fridge."
+    }
+  ]
+}

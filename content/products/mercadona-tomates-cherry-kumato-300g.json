@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "mercadona-tomates-cherry-kumato-300g",
+  "store": "mercadona",
+  "aisle": "fruit-veg",
+  "name": "Cherry tomatoes",
+  "label": "Tomates cherry pera kumato, 300 g",
+  "pack": {
+    "amount": 300,
+    "unit": "g"
+  },
+  "price": {
+    "eur": 1.0,
+    "per": "pack"
+  },
+  "url": "https://finditapp.es/product/19813/tomates-cherry-pera-kumato",
+  "note": "A dark-red variety, that is normal. The plain \"Tomates cherry 500 g\" tub also works.",
+  "checked": "2026-12-12"
+}

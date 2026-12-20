@@ -1,0 +1,82 @@
+{
+  "format": 1,
+  "id": "meatballs-tomato-rice",
+  "title": "Meatballs in tomato sauce, with rice",
+  "about": "A Spanish home classic: brown the meatballs, then simmer them in a good jar sauce.",
+  "source": {
+    "name": "Directo al Paladar",
+    "url": "https://www.directoalpaladar.com/recetas-de-carnes-y-aves/albondigas-en-salsa-de-tomate",
+    "votes": 427
+  },
+  "minutes": {
+    "total": 30,
+    "active": 15
+  },
+  "portions": 4,
+  "keeps": "Fridge 3 days. Reheats well.",
+  "added": "2026-12-19",
+  "kitchenware": [
+    {
+      "id": "pan",
+      "name": "Big frying pan with a lid"
+    },
+    {
+      "id": "rice-cooker",
+      "name": "Rice cooker"
+    }
+  ],
+  "ingredients": [
+    {
+      "product": "mercadona-albondigas-vacuno-420g",
+      "amount": 840,
+      "unit": "g",
+      "text": "2 packs"
+    },
+    {
+      "product": "mercadona-tomate-frito-artesana-560g",
+      "amount": 560,
+      "unit": "g",
+      "text": "1 jar"
+    },
+    {
+      "product": "mercadona-arroz-largo-1kg",
+      "amount": 300,
+      "unit": "g"
+    },
+    {
+      "product": "mercadona-aceite-oliva-virgen-1l",
+      "amount": 1,
+      "unit": "tbsp"
+    },
+    {
+      "name": "Water",
+      "amount": 100,
+      "unit": "ml"
+    }
+  ],
+  "steps": [
+    {
+      "text": "Start 300 g of rice in the rice cooker. Water to its line for that amount.",
+      "on": "rice-cooker",
+      "minutes": 25,
+      "timer": true
+    },
+    {
+      "text": "1 tbsp oil in the pan. Meatballs in one layer, brown them, turning every 2 minutes. They don't need to be cooked through yet.",
+      "on": "pan",
+      "heat": 6,
+      "minutes": 7,
+      "why": "Browning adds flavour and helps them hold together in the sauce."
+    },
+    {
+      "text": "Pour in the whole jar of sauce. Swirl about 100 ml of water in the jar and add it. Lid on, simmer, turn the meatballs once.",
+      "on": "pan",
+      "heat": 3,
+      "minutes": 15,
+      "timer": true
+    },
+    {
+      "text": "Cut the biggest meatball in half. No pink in the middle? Done."
+    }
+  ]
+}

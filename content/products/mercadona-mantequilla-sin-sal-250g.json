@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "mercadona-mantequilla-sin-sal-250g",
+  "store": "mercadona",
+  "aisle": "fridge",
+  "name": "Butter, unsalted",
+  "label": "Mantequilla sin sal añadida Hacendado, 250 g",
+  "pack": {
+    "amount": 250,
+    "unit": "g"
+  },
+  "price": {
+    "eur": 2.05,
+    "per": "pack"
+  },
+  "url": "https://finditapp.es/product/22285/mantequilla-sin-sal-anadida-hacendado",
+  "checked": "2026-12-12"
+}

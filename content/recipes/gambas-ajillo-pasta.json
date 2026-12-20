@@ -1,0 +1,173 @@
+{
+  "format": 1,
+  "id": "gambas-ajillo-pasta",
+  "title": "Gambas al ajillo pasta",
+  "about": "Garlic prawns with lemon and parsley, with a Spanish twist of pimentón and a little chilli.",
+  "source": {
+    "name": "Pinch and Swirl (lemon garlic shrimp pasta)",
+    "url": "https://pinchandswirl.com/lemon-garlic-shrimp-pasta/",
+    "rating": 4.98,
+    "votes": 70
+  },
+  "minutes": {
+    "total": 25,
+    "active": 20
+  },
+  "portions": 4,
+  "keeps": "Fridge 2 days (seafood). Reheat with a splash of water, 1.5–2 min in the microwave. A squeeze of lemon after reheating helps. Thawed prawns can't be frozen again.",
+  "added": "2026-12-12",
+  "kitchenware": [
+    {
+      "id": "pot",
+      "name": "Big pot (about 4 l) with a lid"
+    },
+    {
+      "id": "pan",
+      "name": "Big frying pan"
+    },
+    {
+      "id": "colander",
+      "name": "Colander"
+    },
+    {
+      "id": "tongs",
+      "name": "Tongs or a big fork"
+    },
+    {
+      "id": "cup",
+      "name": "Small cup for the spices"
+    },
+    {
+      "id": "mug",
+      "name": "Mug for pasta water"
+    }
+  ],
+  "ingredients": [
+    {
+      "product": "mercadona-spaghetti-1kg",
+      "amount": 400,
+      "unit": "g"
+    },
+    {
+      "product": "mercadona-gamba-pelada-cruda-360g",
+      "amount": 360,
+      "unit": "g",
+      "text": "1 bag"
+    },
+    {
+      "product": "mercadona-aceite-oliva-virgen-1l",
+      "amount": 6,
+      "unit": "tbsp"
+    },
+    {
+      "product": "mercadona-ajo-troceado-150g",
+      "amount": 1,
+      "unit": "tbsp",
+      "text": "1 heaped tbsp"
+    },
+    {
+      "product": "mercadona-mantequilla-sin-sal-250g",
+      "amount": 30,
+      "unit": "g",
+      "text": "about 2 tbsp"
+    },
+    {
+      "product": "mercadona-pimenton-dulce-75g",
+      "amount": 1,
+      "unit": "tsp"
+    },
+    {
+      "product": "mercadona-cayena-molida",
+      "amount": 0.25,
+      "unit": "tsp",
+      "text": "¼ tsp"
+    },
+    {
+      "product": "mercadona-limones",
+      "amount": 1,
+      "unit": "piece"
+    },
+    {
+      "product": "mercadona-perejil-troceado-40g",
+      "amount": 40,
+      "unit": "g",
+      "text": "1 bag"
+    },
+    {
+      "name": "Salt",
+      "amount": 1,
+      "unit": "tbsp",
+      "text": "1 heaped tbsp for the pasta water, plus a pinch"
+    }
+  ],
+  "steps": [
+    {
+      "text": "Check the parsley: slimy or smelly? Skip it, the dish still works."
+    },
+    {
+      "text": "Thaw the prawns: closed bag under cold water, never warm. Squeeze the bag every 5 minutes.",
+      "minutes": 15,
+      "timer": true
+    },
+    {
+      "text": "Fill the big pot with about 4 l of water, lid on, burner on high.",
+      "on": "pot",
+      "heat": 9,
+      "minutes": 10
+    },
+    {
+      "text": "While it heats: colander in the sink, mug by the stove. Cut 30 g butter, halve the lemon. Weigh 400 g of spaghetti and read its cooking time."
+    },
+    {
+      "text": "Measure 1 tsp pimentón and ¼ tsp cayenne into the small cup.",
+      "on": "cup",
+      "why": "Pimentón burns in seconds, so it must be ready to tip in at once."
+    },
+    {
+      "text": "Dry the prawns well on kitchen paper. Pinch of salt."
+    },
+    {
+      "text": "Water boiling hard: lid off, add 1 heaped tbsp salt and the spaghetti. Stir 30 seconds. Timer: 1 minute less than the bag says.",
+      "on": "pot",
+      "heat": 9,
+      "minutes": 9,
+      "timer": true
+    },
+    {
+      "text": "When the pasta has about 7 minutes left: cold pan with 6 tbsp oil and 1 heaped tbsp frozen garlic, then burner on. Stir until pale golden, 2–3 minutes.",
+      "on": "pan",
+      "heat": 5,
+      "minutes": 3,
+      "why": "Starting cold stops the garlic spitting. Brown garlic tastes bitter."
+    },
+    {
+      "text": "Burner up. Prawns in, one layer, 2 minutes. Flip, 1–2 minutes more, until pink and a loose C.",
+      "on": "pan",
+      "heat": 7,
+      "minutes": 2,
+      "timer": true
+    },
+    {
+      "text": "Pan burner OFF first. Stir in the spice cup for 10 seconds, then the butter until melted.",
+      "on": "pan",
+      "heat": 0
+    },
+    {
+      "text": "Pasta done? Bite a strand. Pot off. Save 1 mug of pasta water, then drain. Don't rinse.",
+      "on": "pot"
+    },
+    {
+      "text": "Pasta back in the pot with everything from the pan and 4 tbsp pasta water. Low heat, toss 1 minute until shiny, then off.",
+      "on": "pot",
+      "heat": 3,
+      "minutes": 1
+    },
+    {
+      "text": "Squeeze in half the lemon, add most of the parsley, toss. Taste, salt only if needed.",
+      "on": "tongs"
+    },
+    {
+      "text": "Plate 2 portions with the rest of the parsley. Pack 2 lunch boxes, cool with lids off up to 1 hour, then fridge."
+    }
+  ]
+}

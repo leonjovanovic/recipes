@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "mercadona-gamba-pelada-cruda-360g",
+  "store": "mercadona",
+  "aisle": "frozen",
+  "name": "Raw peeled prawns, frozen",
+  "label": "Gamba pelada cruda tamaño mediano Hacendado ultracongelada, 360 g",
+  "pack": {
+    "amount": 360,
+    "unit": "g"
+  },
+  "price": {
+    "eur": 4.9,
+    "per": "pack"
+  },
+  "url": "https://finditapp.es/product/22437/gamba-pelada-cruda-tamano-mediano-hacendado-ultracongelada",
+  "note": "Raw (\"cruda\"), not cooked (\"cocida\"). Thaw in the closed bag under cold water, 15–20 min.",
+  "checked": "2026-12-12"
+}

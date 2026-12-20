@@ -1,0 +1,101 @@
+# Content format (format 1, 20 Dec 2026)
+
+How recipes and products are stored in `content/`. Claude's recipe skill writes these files, and the app's Sync reads them.
+Decided with Leon on 20 Dec: one file per recipe and per product, simple steps for now, one product per ingredient, the app keeps product photos.
+
+## Folders
+
+```
+content/
+  products/<product id>.json   one store product, reused by every recipe
+  recipes/<recipe id>.json     one recipe
+  store-gems.md                best products per store (for the skill, not the app)
+```
+
+- Ids are lowercase words with dashes and never change once used: `mercadona-albondigas-vacuno-420g`, `hake-lemon-potato-tray`. Renaming an id makes it a new recipe or product.
+- Every file has `"format": 1`. The app skips files with a format it doesn't know.
+- Leon's verdict, ticks and what's bought or cooked are **not** in `content/`. They're his progress, so they're backed up to his secret gist.
+
+## Product
+
+```json
+{
+  "format": 1,
+  "id": "mercadona-albondigas-vacuno-420g",
+  "store": "mercadona",
+  "aisle": "fridge",
+  "name": "Raw beef meatballs",
+  "label": "Albóndigas de vacuno, 420 g",
+  "pack": { "amount": 420, "unit": "g" },
+  "price": { "eur": 5.8, "per": "pack" },
+  "url": "https://finditapp.es/product/7566336/albondigas-de-vacuno",
+  "photo": "https://…/image.jpg",
+  "note": "Chilled and raw. Eat within 48 hours of opening.",
+  "checked": "2026-12-19"
+}
+```
+
+| Field | Required | What it is |
+|---|---|---|
+| `id` | yes | See Folders. Start with the store. |
+| `store` | yes | `mercadona`, `dia`, `carrefour-express`, `bm`, `bonarea`, `la-sirena` |
+| `aisle` | yes | `fruit-veg`, `bakery`, `meat-fish`, `fridge`, `dry`, `tins-jars`, `spices`, `oil-sauces`, `frozen`, `household` |
+| `name` | yes | Plain English name. |
+| `label` | yes | Spanish name exactly as on the pack, with size. |
+| `pack` | yes | Size of one pack: `amount` + `unit` (`g`, `ml`, `piece`). Used to work out how many packs to buy. |
+| `price` | no | `eur` + `per` (`pack`, `kg`, `piece`). Online price on the `checked` date. |
+| `url` | no | Product page with a photo. Findit for now (Mercadona's site blocks automated checks). |
+| `photo` | no | Direct link to the product photo. The app downloads it on Sync and keeps it on the phone. |
+| `note` | no | Shelf tip or what to check on the label ("sin espinas", "cruda, not cocida"). |
+| `checked` | yes | Date the link, price and photo were last checked. Old or broken ones get re-checked when the skill runs. |
+
+## Recipe
+
+```json
+{
+  "format": 1,
+  "id": "meatballs-tomato-rice",
+  "title": "Meatballs in tomato sauce, with rice",
+  "about": "A Spanish home classic. Brown the meatballs, then simmer them in a good jar sauce.",
+  "source": { "name": "Directo al Paladar", "url": "https://…", "votes": 427 },
+  "minutes": { "total": 30, "active": 15 },
+  "portions": 4,
+  "keeps": "Fridge 3 days. Reheats well.",
+  "added": "2026-12-19",
+  "kitchenware": [
+    { "id": "pan", "name": "Big frying pan with a lid" },
+    { "id": "rice-cooker", "name": "Rice cooker" }
+  ],
+  "ingredients": [
+    { "product": "mercadona-albondigas-vacuno-420g", "amount": 840, "unit": "g", "text": "2 packs" },
+    { "product": "mercadona-tomate-frito-artesana-560g", "amount": 560, "unit": "g", "text": "1 jar" },
+    { "product": "mercadona-arroz-largo-1kg", "amount": 300, "unit": "g" },
+    { "product": "mercadona-aceite-oliva-virgen-1l", "amount": 1, "unit": "tbsp" },
+    { "name": "Salt", "amount": 1, "unit": "pinch" }
+  ],
+  "steps": [
+    { "text": "Start 300 g of rice in the rice cooker. Water to its line for that amount.", "on": "rice-cooker", "minutes": 25, "timer": true },
+    { "text": "Brown the meatballs in 1 tbsp oil, one layer, turning every 2 minutes.", "on": "pan", "heat": 6, "minutes": 7, "why": "Browning adds flavour and helps them hold together in the sauce." },
+    { "text": "Pour in the sauce and about 100 ml of water. Lid on, simmer, turn once.", "on": "pan", "heat": 3, "minutes": 15, "timer": true },
+    { "text": "Cut the biggest meatball in half. No pink in the middle? Done." }
+  ]
+}
+```
+
+| Field | Required | What it is |
+|---|---|---|
+| `id`, `title` | yes | See Folders. |
+| `about` | yes | One line: what the dish is. |
+| `source` | no | Where the recipe comes from: `name`, `url`, and `rating` + `votes` if it has them. Never invented. |
+| `minutes` | yes | `total` and `active` (hands-on) time. |
+| `portions` | yes | Usually 4 (2 now, 2 lunch boxes). Amounts are for this many. |
+| `keeps` | no | How long it keeps and how it reheats. Say so when it doesn't reheat well. |
+| `added` | yes | Date Claude added it. |
+| `kitchenware` | yes | Everything to have ready **and clean** before starting. `id` is used by steps. |
+| `ingredients` | yes | Each one: `product` (a product id) or `name` (no product, e.g. salt, water), `amount` + `unit` (`g`, `ml`, `piece`, `tbsp`, `tsp`, `pinch`), and optional `text` (how to say it: "2 packs", "about two-thirds of the bag"). |
+| `steps` | yes | In order. `text` (required, short), `on` (a kitchenware id), `heat` (induction 1–9, 0 = burner off), `minutes` (how long it takes), `timer` (true: the app offers a timer for `minutes`), `why` (a few words, only where knowing why changes what Leon does). |
+
+## Notes for later
+- Steps are simple on purpose. They get extended when the cooking mode is designed (parallel work, what to watch, prep). New fields get added to format 1 only if old files still read fine, otherwise format 2.
+- One product per ingredient for now. **Improvement noted:** allow other stores' versions of an ingredient (e.g. Dia garlic as a second choice).
+- Later (v2): a fresh option next to frozen or canned products.

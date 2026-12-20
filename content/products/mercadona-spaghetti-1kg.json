@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "mercadona-spaghetti-1kg",
+  "store": "mercadona",
+  "aisle": "dry",
+  "name": "Spaghetti",
+  "label": "Spaghetti Hacendado, 1 kg",
+  "pack": {
+    "amount": 1000,
+    "unit": "g"
+  },
+  "price": {
+    "eur": 1.2,
+    "per": "pack"
+  },
+  "url": "https://finditapp.es/product/35420/spaghetti-hacendado",
+  "note": "There is also a 500 g bag (0,85 €).",
+  "checked": "2026-12-12"
+}

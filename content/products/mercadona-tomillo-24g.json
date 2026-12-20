@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "mercadona-tomillo-24g",
+  "store": "mercadona",
+  "aisle": "spices",
+  "name": "Dried thyme",
+  "label": "Tomillo Hacendado, 24 g",
+  "pack": {
+    "amount": 24,
+    "unit": "g"
+  },
+  "price": {
+    "eur": 1.05,
+    "per": "pack"
+  },
+  "url": "https://finditapp.es/product/112029/tomillo-hacendado",
+  "note": "Spice aisle. Not the \"Infusión\" box, that is tea.",
+  "checked": "2026-12-19"
+}

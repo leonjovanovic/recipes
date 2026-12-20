@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "mercadona-tomate-frito-artesana-560g",
+  "store": "mercadona",
+  "aisle": "oil-sauces",
+  "name": "Tomato sauce, the good one",
+  "label": "Tomate frito receta artesana Hacendado, 560 g",
+  "pack": {
+    "amount": 560,
+    "unit": "g"
+  },
+  "price": {
+    "eur": 2.0,
+    "per": "pack"
+  },
+  "url": "https://finditapp.es/product/23192/tomate-frito-receta-artesana-hacendado",
+  "note": "Look for \"receta artesana\" on the label. The cheaper plain \"Tomate frito\" sits right next to it.",
+  "checked": "2026-12-19"
+}
