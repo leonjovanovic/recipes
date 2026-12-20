@@ -4,16 +4,16 @@
   "store": "mercadona",
   "aisle": "spices",
   "name": "Ground cayenne (chilli)",
-  "label": "Cayena molida Hacendado",
+  "label": "Cayena molida Hacendado, 55 g",
   "pack": {
-    "amount": 1,
-    "unit": "piece"
+    "amount": 55,
+    "unit": "g"
   },
   "price": {
     "eur": 1.65,
     "per": "pack"
   },
   "url": "https://finditapp.es/product/19612/cayena-molida-hacendado",
-  "note": "Small jar. It is hot, so a little goes a long way. Jar size not checked.",
-  "checked": "2026-12-12"
+  "note": "Small jar. It is hot, so a little goes a long way.",
+  "checked": "2026-12-20"
 }

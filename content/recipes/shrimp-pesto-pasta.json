@@ -5,7 +5,9 @@
   "about": "Pasta tossed with jar pesto, golden prawns and cherry tomatoes.",
   "source": {
     "name": "Spend With Pennies",
-    "url": "https://www.spendwithpennies.com/shrimp-pesto-pasta/"
+    "url": "https://www.spendwithpennies.com/shrimp-pesto-pasta/",
+    "rating": 5,
+    "votes": 1
   },
   "minutes": {
     "total": 25,

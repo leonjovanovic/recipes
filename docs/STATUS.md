@@ -7,7 +7,7 @@
 - Store gems list: `content/store-gems.md` (moved from the skill, + 2 finds from the skill test run).
 
 ## Next
-1. Content format agreed (`03-content-spec.md`, format 1). First content in `content/`: 4 recipes (shrimp pesto, gambas al ajillo, hake tray, meatballs) and their 18 Mercadona products, from the HTML lists and cooking apps. No product photos yet (`photo` left out: not checked).
+1. Content format agreed (`03-content-spec.md`, format 1). First content in `content/`: 4 recipes (shrimp pesto, gambas al ajillo, hake tray, meatballs) and their 18 Mercadona products, from the HTML lists and cooking apps. No product photos yet: Findit pages don't show the photo to a plain fetch, so they need the built-in browser (do it with the product/Sync step).
 2. Look: 2–3 palette samples based on Mela's colours; Leon picks. Then the app icon.
 3. Then features one by one, each discussed first: Library + verdict, Sync, kitchen check, shopping list, cooking mode, gist backup.
 

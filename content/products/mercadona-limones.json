@@ -4,12 +4,16 @@
   "store": "mercadona",
   "aisle": "fruit-veg",
   "name": "Lemon",
-  "label": "Limones",
+  "label": "Limones, 1 kg",
   "pack": {
-    "amount": 1,
-    "unit": "piece"
+    "amount": 1000,
+    "unit": "g"
   },
   "url": "https://finditapp.es/product/35788/limones",
-  "note": "The link shows the bag (2,20 €). One loose lemon is enough.",
-  "checked": "2026-12-19"
+  "note": "1 kg bag. Each recipe needs only 1 lemon, so take loose ones if the store has them.",
+  "checked": "2026-12-20",
+  "price": {
+    "eur": 1.9,
+    "per": "pack"
+  }
 }
