@@ -6,6 +6,8 @@ export const colors = {
   background: '#FBF7F1',
   surface: '#FFFFFF',
   border: '#EDE5D8',
+  neutralSoft: '#F1EADF',
+  neutralText: '#625850',
   text: '#2A2420',
   textMuted: '#7A6E64',
   primary: '#E06050',

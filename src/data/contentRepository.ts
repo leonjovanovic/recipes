@@ -58,3 +58,15 @@ export function useRecipes(): readonly Recipe[] {
     [data],
   );
 }
+
+/** All saved products by id, updating live. */
+export function useProductsById(): ReadonlyMap<string, Product> {
+  const db = useDatabase();
+  const { data } = useLiveQuery(
+    db.select({ data: contentFile.data }).from(contentFile).where(eq(contentFile.kind, 'product')),
+  );
+  return useMemo(
+    () => new Map(data.map((row) => [(row.data as Product).id, row.data as Product])),
+    [data],
+  );
+}

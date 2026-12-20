@@ -1,26 +1,57 @@
-import { useEffect } from 'react';
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 
+import type { Recipe } from '@/core/content';
+import {
+  filterCounts,
+  filterRecipes,
+  progressOf,
+  thisWeek,
+  type LibraryFilter,
+  type Verdict,
+} from '@/core/library';
 import { useRecipes } from '@/data/contentRepository';
 import { runContentSync, useSyncStatus, type SyncStatus } from '@/data/contentSync';
 import { useDatabase } from '@/data/db';
+import { setPicked, useProgress } from '@/data/progressRepository';
 import { useSetting } from '@/data/settingsRepository';
 
 /** A message under the recipe list: GitHub couldn't be reached, or files were skipped. */
 export type SyncNotice = { readonly tone: 'warn' | 'error'; readonly text: string };
 
-/** Recipes on the phone plus Sync: runs once when the screen opens, and again on demand. */
+/** A recipe row: the recipe, its verdict and whether it's in this week. */
+export type LibraryItem = {
+  readonly recipe: Recipe;
+  readonly verdict: Verdict;
+  readonly picked: boolean;
+};
+
+/** The Library: this week's recipes, the filtered list, and Sync (once on open, and on demand). */
 export function useLibrary() {
   const db = useDatabase();
   const recipes = useRecipes();
+  const progress = useProgress();
   const lastSyncedAt = useSetting('lastSyncedAt');
   const status = useSyncStatus();
+  const [filter, setFilter] = useState<LibraryFilter>('all');
 
   useEffect(() => {
     void runContentSync(db);
   }, [db]);
 
+  const item = (recipe: Recipe): LibraryItem => {
+    const { verdict, pickedAt } = progressOf(progress, recipe.id);
+    return { recipe, verdict, picked: pickedAt !== undefined };
+  };
+
   return {
-    recipes,
+    week: thisWeek(recipes, progress).map(item),
+    list: filterRecipes(recipes, progress, filter).map(item),
+    counts: filterCounts(recipes, progress),
+    filter,
+    setFilter,
+    togglePick: (entry: LibraryItem) => setPicked(db, entry.recipe.id, !entry.picked),
+    openRecipe: (id: string) => router.push({ pathname: '/recipe/[id]', params: { id } }),
     lastSyncedAt,
     syncing: status.running,
     notice: noticeFor(status),

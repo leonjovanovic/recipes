@@ -9,8 +9,9 @@
 ## Next
 1. Content format agreed (`03-content-spec.md`, format 1). First content in `content/`: 4 recipes (shrimp pesto, gambas al ajillo, hake tray, meatballs) and their 18 Mercadona products, from the HTML lists and cooking apps. No product photos yet: Findit pages don't show the photo to a plain fetch, so they need the built-in browser (do it with the product/Sync step).
 2. Look: palette "Warm kitchen" picked (B of 3 Mela-based samples), in `src/ui/theme.ts`. Font: Fraunces titles + DM Sans text. Icon: cream pot with steam on coral. The look is done.
-3. Sync done (code + tests): on open + Sync button, plain recipe list. **Leon: push, then test on the phone** (Expo Go: should show 4 recipes).
-4. Then features one by one, each discussed first: Library design + verdict, kitchen check, shopping list, cooking mode, gist backup.
+3. Sync done and tested by Leon in Expo Go (4 recipes).
+4. Library v1 done (placeholder design, to improve later): "This week" box on top, "Your recipes" with filter tabs (All / To try / Favourite / Everyday + counts) and "+ Add" pills, "Not again" behind a link, small "Synced … ↻" line. Simple read-only recipe page. No "Kitchen check" button yet (comes with that step). **Leon: test on the phone.**
+5. Next features, each discussed first: kitchen check, shopping list, cooking mode (+ verdict after cooking), gist backup.
 
 ## Open items
 - Leon: create the GitHub repo (public) and push. Later: OAuth App "Cookbook" (gist scope) and the APK secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, same keystore as workout, alias `workout`).

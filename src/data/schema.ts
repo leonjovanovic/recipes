@@ -1,6 +1,7 @@
 import { sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 import type { ContentKind } from '@/core/content';
+import type { Verdict } from '@/core/library';
 
 /** Content files downloaded from GitHub: one row per recipe or product file, already checked. */
 export const contentFile = sqliteTable('content_file', {
@@ -15,4 +16,11 @@ export const contentFile = sqliteTable('content_file', {
 export const appSetting = sqliteTable('app_setting', {
   key: text().primaryKey(),
   value: text({ mode: 'json' }).notNull(),
+});
+
+/** Leon's progress per recipe: his verdict and whether it's picked for this week. Backed up later. */
+export const recipeProgress = sqliteTable('recipe_progress', {
+  recipeId: text().primaryKey(),
+  verdict: text().$type<Verdict>().notNull(),
+  pickedAt: text(),
 });

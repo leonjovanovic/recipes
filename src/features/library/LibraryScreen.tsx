@@ -1,40 +1,58 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
-import type { Recipe } from '@/core/content';
 import { formatAgo } from '@/core/ago';
-import { Button } from '@/ui/Button';
 import { Screen } from '@/ui/Screen';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
+import { FilterTabs } from './FilterTabs';
+import { RecipeRow } from './RecipeRow';
+import { ThisWeekBox } from './ThisWeekBox';
 import { useLibrary, type SyncNotice } from './useLibrary';
 
-/** Plain recipe list with Sync. The real Library design comes as its own step. */
+/** Start screen: this week's recipes on top, then all recipes to add from. */
 export function LibraryScreen() {
-  const { recipes, lastSyncedAt, syncing, notice, sync } = useLibrary();
+  const library = useLibrary();
+  const notAgain = library.filter === 'not-again';
   return (
     <Screen>
-      <Text style={styles.title}>Recipes</Text>
-      <Text style={styles.status}>{statusText(syncing, lastSyncedAt)}</Text>
-      {notice && <Notice notice={notice} />}
-      {recipes.length === 0 && !syncing && (
-        <Text style={styles.empty}>No recipes on this phone yet. Tap Sync.</Text>
+      <Text style={styles.title}>This week</Text>
+      <ThisWeekBox week={library.week} onOpen={library.openRecipe} onRemove={library.togglePick} />
+      <Text style={styles.heading}>Your recipes</Text>
+      {notAgain ? (
+        <Text style={styles.subheading}>Not again</Text>
+      ) : (
+        <FilterTabs active={library.filter} counts={library.counts} onChange={library.setFilter} />
       )}
-      {recipes.map((recipe) => (
-        <RecipeRow key={recipe.id} recipe={recipe} />
+      {library.notice && <Notice notice={library.notice} />}
+      {library.list.length === 0 && !library.syncing && (
+        <Text style={styles.empty}>No recipes here yet.</Text>
+      )}
+      {library.list.map((item) => (
+        <RecipeRow
+          key={item.recipe.id}
+          item={item}
+          onOpen={() => library.openRecipe(item.recipe.id)}
+          onTogglePick={() => library.togglePick(item)}
+        />
       ))}
-      <Button label={syncing ? 'Syncing…' : 'Sync'} onPress={sync} disabled={syncing} />
-    </Screen>
-  );
-}
-
-function RecipeRow({ recipe }: { recipe: Recipe }) {
-  return (
-    <View style={styles.row}>
-      <Text style={styles.rowTitle}>{recipe.title}</Text>
-      <Text style={styles.rowMeta}>
-        {recipe.minutes.total} min · {recipe.portions} portions
+      <Text style={styles.footer}>
+        <Text
+          style={styles.link}
+          onPress={() => library.setFilter(notAgain ? 'all' : 'not-again')}
+          accessibilityRole="button"
+        >
+          {notAgain ? '‹ Back to all' : `Not again (${library.counts['not-again']}) ›`}
+        </Text>
+        {'   ·   '}
+        <Text
+          style={styles.link}
+          onPress={library.syncing ? undefined : library.sync}
+          accessibilityRole="button"
+        >
+          {syncText(library.syncing, library.lastSyncedAt)}
+        </Text>
       </Text>
-    </View>
+    </Screen>
   );
 }
 
@@ -43,10 +61,10 @@ function Notice({ notice }: { notice: SyncNotice }) {
   return <Text style={[styles.notice, tone]}>{notice.text}</Text>;
 }
 
-function statusText(syncing: boolean, lastSyncedAt: string | undefined): string {
+function syncText(syncing: boolean, lastSyncedAt: string | undefined): string {
   if (syncing) return 'Syncing…';
-  if (!lastSyncedAt) return 'Not synced yet';
-  return `Last synced ${formatAgo(Date.now(), Date.parse(lastSyncedAt))}`;
+  if (!lastSyncedAt) return 'Not synced yet ↻';
+  return `Synced ${formatAgo(Date.now(), Date.parse(lastSyncedAt))} ↻`;
 }
 
 const styles = StyleSheet.create({
@@ -56,21 +74,21 @@ const styles = StyleSheet.create({
     fontSize: fontSize.xxl,
     color: colors.text,
   },
-  status: {
-    marginTop: -spacing.sm,
+  heading: {
+    marginTop: spacing.sm,
+    fontFamily: fonts.title,
+    fontSize: fontSize.xl,
+    color: colors.text,
+  },
+  subheading: { fontFamily: fonts.medium, fontSize: fontSize.md, color: colors.textMuted },
+  empty: { fontFamily: fonts.regular, fontSize: fontSize.md, color: colors.textMuted },
+  footer: {
+    textAlign: 'center',
     fontFamily: fonts.regular,
     fontSize: fontSize.sm,
     color: colors.textMuted,
   },
-  empty: { fontFamily: fonts.regular, fontSize: fontSize.md, color: colors.textMuted },
-  row: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    padding: spacing.lg,
-    gap: spacing.xs,
-  },
-  rowTitle: { fontFamily: fonts.medium, fontSize: fontSize.lg, color: colors.text },
-  rowMeta: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.textMuted },
+  link: { fontFamily: fonts.medium, color: colors.neutralText },
   notice: {
     borderRadius: radius.sm,
     padding: spacing.md,
