@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hake tray + meatballs</title>
+<meta name="claude:search" content="A tick-off supermarket shopping list for one or more recipes. You can switch between buying for all dishes or one, and every item shows the exact pack to grab, its label name, price and a link to a product photo, grouped by store and aisle, with a check-your-kitchen section first. Big checkboxes and a progress bar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121412);--ink:light-dark(#161816,#eef0ec);--soft:light-dark(#5b605a,#a9afa7);--line:light-dark(#e4e6e1,#2a2e29);--card:light-dark(#f6f7f4,#1b1e1a);--ok:light-dark(#2e7d32,#7fc983);--acc:light-dark(#c4421a,#ff9a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:20px max(16px,4vw) 48px}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.05;font-weight:800;margin:4px 0 6px}
+h2{font-size:22px;font-weight:800;margin:32px 0 4px}
+h3{font-size:18px;font-weight:800;margin:20px 0 8px;color:var(--soft)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sub{color:var(--soft);margin:0 0 16px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;background:var(--card);padding:6px;border-radius:14px}
+.seg button{flex:1 1 30%;min-height:48px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-weight:600;font-size:15px;line-height:1.2;padding:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.prog{margin:18px 0 4px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.prog b{font-size:22px}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
+.reset{border:0;background:none;color:var(--soft);text-decoration:underline;min-height:44px;padding:0 4px}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;padding:14px 12px;border-radius:14px;background:var(--card);margin-bottom:8px;cursor:pointer}
+.item input{appearance:none;width:44px;height:44px;margin:0;border:3px solid var(--ink);border-radius:10px;background:var(--bg);display:grid;place-content:center;cursor:pointer}
+.item input:checked{background:var(--ok);border-color:var(--ok)}
+.item input:checked::after{content:"";width:12px;height:22px;border:solid var(--bg);border-width:0 4px 4px 0;transform:translateY(-3px) rotate(45deg)}
+.nm{font-weight:800;font-size:18px;line-height:1.25}
+.es{color:var(--soft);font-size:15px}
+.buy{margin-top:6px}
+.buy b{color:var(--acc)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:14px;font-weight:600;padding:3px 10px;border-radius:99px}
+.note{font-size:14px;color:var(--soft);margin-top:4px}
+.gem{font-size:14px;margin-top:6px;padding:6px 10px;border-radius:10px;background:light-dark(#fdf0d5,#33280f);color:light-dark(#7a4d00,#f2c25c)}
+.lk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px}
+.lk a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);color:var(--ink);font-weight:700;text-decoration:none}
+.lk span{color:var(--soft);font-size:15px}
+.item.on .nm,.item.on .buy{text-decoration:line-through;color:var(--soft)}
+.item.on .buy b{color:var(--soft)}
+.hint{color:var(--soft);font-size:15px;margin:0 0 10px}
+.foot{color:var(--soft);font-size:14px;margin-top:28px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;display:none;gap:10px;align-items:center}
+.toast button{border:0;background:var(--bg);color:var(--ink);border-radius:8px;min-height:40px;padding:0 14px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 id="title"></h1>
+<p class="sub" id="sub"></p>
+<div class="seg" id="seg" role="group" aria-label="Which dishes are you buying for?"></div>
+<div class="prog"><span><b id="cnt">0 of 0</b> done</span><button class="reset" id="reset">Untick all</button></div>
+<div class="bar"><i id="fill"></i></div>
+<div id="list"></div>
+<p class="foot" id="foot"></p>
+</div>
+<div class="toast" id="toast"><span>All unticked</span><button id="undo">Undo</button></div>
+
+<!-- DATA: replace the JSON below. Keep it valid JSON. See references/shopping-list.md -->
+<script id="data" type="application/json">
+{
+ "title": "Hake tray + meatballs",
+ "key": "mercadona-2026-12-19",
+ "subtitle": "Mercadona. 4 portions of each dish (2 now, 2 lunch boxes). Tick things off as they go in the basket.",
+ "footnote": "\"See this product\" opens the item on Findit, which tracks Mercadona's online shop (Mercadona's own site blocks automated checks). Tap \"Ver en la tienda\" there to open it in Mercadona itself. Prices are online prices from 19 December 2026 and can differ in your store.",
+ "recipes": [
+  {
+   "id": "h",
+   "name": "Hake and lemon potatoes, one tray",
+   "short": "Hake tray"
+  },
+  {
+   "id": "m",
+   "name": "Meatballs in tomato sauce with rice",
+   "short": "Meatballs"
+  }
+ ],
+ "stores": [
+  {
+   "id": "merc",
+   "name": "Mercadona"
+  }
+ ],
+ "sections": [
+  {
+   "id": "fresh",
+   "name": "Fruit and veg"
+  },
+  {
+   "id": "dry",
+   "name": "Rice and sauces"
+  },
+  {
+   "id": "cold",
+   "name": "Fridge (meat counter area)"
+  },
+  {
+   "id": "frozen",
+   "name": "Freezer"
+  }
+ ],
+ "items": [
+  {
+   "id": "oil",
+   "section": "home",
+   "name": "Olive oil",
+   "label": "Aceite de oliva",
+   "need": {
+    "h": "2 tbsp",
+    "m": "1 tbsp"
+   },
+   "buy": "1 bottle (1 l)",
+   "url": "https://finditapp.es/product/23332/aceite-de-oliva-virgen-hacendado",
+   "price": "about 4,45 €"
+  },
+  {
+   "id": "butter",
+   "section": "home",
+   "name": "Butter",
+   "label": "Mantequilla",
+   "need": {
+    "h": "40 g (about 3 tbsp)"
+   },
+   "buy": "1 pack (250 g)",
+   "note": "You probably have some left from the ajillo pasta."
+  },
+  {
+   "id": "garlic",
+   "section": "home",
+   "name": "Frozen chopped garlic",
+   "label": "Ajo troceado Hacendado ultracongelado, 150 g",
+   "need": {
+    "h": "1 tbsp"
+   },
+   "buy": "1 bag (150 g)",
+   "url": "https://finditapp.es/product/22620/ajo-troceado-hacendado-ultracongelado",
+   "price": "0,95 €",
+   "note": "You should still have most of the bag in the freezer."
+  },
+  {
+   "id": "thyme",
+   "section": "home",
+   "name": "Dried thyme",
+   "label": "Tomillo Hacendado, 24 g",
+   "need": {
+    "h": "½ tsp"
+   },
+   "buy": "1 small jar (24 g)",
+   "url": "https://finditapp.es/product/112029/tomillo-hacendado",
+   "price": "1,05 €",
+   "note": "Spice aisle. Not the \"Infusión\" box, that's tea."
+  },
+  {
+   "id": "paper",
+   "section": "home",
+   "name": "Baking paper",
+   "label": "Papel de horno / papel vegetal",
+   "need": {
+    "h": "1 sheet"
+   },
+   "buy": "1 roll",
+   "note": "So nothing sticks to the tray and washing up takes a minute."
+  },
+  {
+   "id": "salt",
+   "section": "home",
+   "name": "Salt and black pepper",
+   "label": "Sal y pimienta negra",
+   "need": {
+    "h": "a pinch",
+    "m": "a pinch"
+   },
+   "buy": "Only if you ran out"
+  },
+  {
+   "id": "potato",
+   "store": "merc",
+   "section": "fresh",
+   "name": "Small potatoes",
+   "label": "Patatas guarnición, 1 kg",
+   "need": {
+    "h": "about 700 g (two-thirds of the bag)"
+   },
+   "buy": "1 bag (1 kg)",
+   "url": "https://finditapp.es/product/35292/patatas-guarnicion",
+   "price": "2,55 €",
+   "note": "Small potatoes are easy to slice thin. Keep the rest somewhere cool and dark."
+  },
+  {
+   "id": "lemon",
+   "store": "merc",
+   "section": "fresh",
+   "name": "Lemon",
+   "label": "Limones",
+   "need": {
+    "h": "1 lemon"
+   },
+   "buy": "1 loose lemon",
+   "url": "https://finditapp.es/product/35788/limones",
+   "price": "2,20 € for the bag",
+   "note": "The link shows the bag. One loose lemon is enough."
+  },
+  {
+   "id": "rice",
+   "store": "merc",
+   "section": "dry",
+   "name": "Long-grain white rice",
+   "label": "Arroz largo Hacendado, 1 kg",
+   "need": {
+    "m": "300 g"
+   },
+   "buy": "1 bag (1 kg)",
+   "url": "https://finditapp.es/product/22842/arroz-largo-hacendado",
+   "price": "1,20 €"
+  },
+  {
+   "id": "sauce",
+   "store": "merc",
+   "section": "dry",
+   "name": "Tomato sauce, the good one",
+   "label": "Tomate frito receta artesana Hacendado, 560 g",
+   "need": {
+    "m": "1 jar (560 g)"
+   },
+   "buy": "1 jar (560 g)",
+   "url": "https://finditapp.es/product/23192/tomate-frito-receta-artesana-hacendado",
+   "price": "2,00 €",
+   "gem": "Food writers at Directo al Paladar rate this jar as one of Mercadona's best shortcuts. It tastes closer to homemade than regular tomate frito, so it's worth the extra euro.",
+   "note": "Look for \"receta artesana\" on the label. The cheaper plain \"Tomate frito\" sits right next to it."
+  },
+  {
+   "id": "meatballs",
+   "store": "merc",
+   "section": "cold",
+   "name": "Raw beef meatballs",
+   "label": "Albóndigas de vacuno, 420 g",
+   "need": {
+    "m": "2 packs (840 g)"
+   },
+   "buy": "2 packs (420 g each)",
+   "url": "https://finditapp.es/product/7566336/albondigas-de-vacuno",
+   "price": "5,80 € a pack",
+   "note": "Chilled, raw, ready to cook, so there's no mixing or rolling. Eat within 48 hours of opening. The pork ones (840 g, 4,55 €) are cheaper, but I couldn't confirm they're raw."
+  },
+  {
+   "id": "hake",
+   "store": "merc",
+   "section": "frozen",
+   "name": "Frozen hake medallions",
+   "label": "Medallones de merluza del Cabo Hacendado ultracongelados, 500 g",
+   "need": {
+    "h": "1 bag (500 g)"
+   },
+   "buy": "1 bag (500 g)",
+   "url": "https://finditapp.es/product/263598/medallones-de-merluza-del-cabo-hacendado-ultracongelados",
+   "price": "4,60 €",
+   "note": "Check the bag for \"sin espinas\" (no bones) and \"sin piel\" (no skin). The online listing doesn't say. Thaw them in the fridge the night before you cook."
+  }
+ ]
+}
+</script>
+
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const R=D.recipes||[];
+const colors=[['light-dark(#2e7d32,#7fc983)','light-dark(#e3f1e3,#1d3320)'],['light-dark(#c4421a,#ff9a6e)','light-dark(#fbe6dc,#3a2117)'],['light-dark(#1d4fd8,#8fb0ff)','light-dark(#e2e9fd,#18223f)']];
+const col=id=>colors[Math.max(0,R.findIndex(r=>r.id===id))%colors.length];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K='shop-'+(D.key||D.title||'list');
+let st={m:'all',c:{}};
+try{const r=JSON.parse(localStorage.getItem(K));if(r&&r.c)st=r}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+document.getElementById('title').textContent=D.title||'Shopping list';
+document.getElementById('sub').textContent=D.subtitle||'';
+document.getElementById('foot').textContent=D.footnote||'';
+const seg=document.getElementById('seg');
+if(R.length>1){seg.innerHTML='<button data-m="all" id="m-all">All dishes</button>'+R.map(r=>'<button data-m="'+esc(r.id)+'" id="m-'+esc(r.id)+'">'+esc(r.short||r.name)+' only</button>').join('')}else{seg.style.display='none';st.m='all'}
+const uses=it=>st.m==='all'?Object.keys(it.need||{}).length>0||it.always:!!(it.need&&it.need[st.m]);
+const buy=it=>(it.buyBy&&st.m!=='all'&&it.buyBy[st.m])||it.buy||'';
+const link=it=>(it.urlBy&&st.m!=='all'&&it.urlBy[st.m])||it.url||'';
+const stores=D.stores||[];
+const secs=D.sections||[];
+const list=document.getElementById('list');
+function card(i){
+ const on=!!st.c[i.id];
+ const tags=Object.entries(i.need||{}).filter(([r])=>st.m==='all'||r===st.m).map(([r,a])=>{const c=col(r),rc=R.find(x=>x.id===r);return '<span class="tag" style="color:'+c[0]+';background:'+c[1]+'">'+esc(rc?(rc.short||rc.name):r)+': '+esc(a)+'</span>'}).join('');
+ const u=link(i);
+ return '<label class="item'+(on?' on':'')+'" for="c-'+esc(i.id)+'"><input type="checkbox" id="c-'+esc(i.id)+'" data-id="'+esc(i.id)+'"'+(on?' checked':'')+'><div><div class="nm">'+esc(i.name)+'</div>'+(i.label?'<div class="es">Label says: '+esc(i.label)+'</div>':'')+'<div class="buy">Grab: <b>'+esc(buy(i))+'</b></div>'+(tags?'<div class="tags">'+tags+'</div>':'')+(i.gem?'<div class="gem">Local tip: '+esc(i.gem)+'</div>':'')+(i.note?'<div class="note">'+esc(i.note)+'</div>':'')+(u?'<div class="lk"><a href="'+esc(u)+'" target="_blank" rel="noopener">See this product</a><span>'+esc(i.price||'')+'</span></div>':'')+'</div></label>';
+}
+function render(){
+ const vis=(D.items||[]).filter(uses);
+ let h='';
+ const home=vis.filter(i=>i.section==='home');
+ if(home.length)h+='<h2>Before you leave: check your kitchen</h2><p class="hint">Only buy these if you have none at home.</p>'+home.map(card).join('');
+ const st2=stores.length?stores:[{id:'_',name:''}];
+ st2.forEach(s=>{
+  const its=vis.filter(i=>i.section!=='home'&&(stores.length?i.store===s.id:true));
+  if(!its.length)return;
+  if(stores.length>1||s.name)h+='<h2>'+esc(s.name)+'</h2>'+(s.note?'<p class="hint">'+esc(s.note)+'</p>':'');
+  const order=secs.length?secs:[...new Set(its.map(i=>i.section))].map(x=>({id:x,name:x}));
+  order.forEach(sec=>{const g=its.filter(i=>i.section===sec.id);if(g.length)h+='<h3>'+esc(sec.name)+'</h3>'+g.map(card).join('')});
+ });
+ list.innerHTML=h;
+ const done=vis.filter(i=>st.c[i.id]).length;
+ document.getElementById('cnt').textContent=done+' of '+vis.length;
+ document.getElementById('fill').style.width=(vis.length?done/vis.length*100:0)+'%';
+ seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.m));
+}
+list.addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;st.c[id]=e.target.checked;save();render()});
+seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.m=b.dataset.m;save();render()});
+let prev=null,tm;const toast=document.getElementById('toast');
+document.getElementById('reset').addEventListener('click',()=>{prev=Object.assign({},st.c);st.c={};save();render();toast.style.display='flex';clearTimeout(tm);tm=setTimeout(()=>toast.style.display='none',6000)});
+document.getElementById('undo').addEventListener('click',()=>{if(prev){st.c=prev;save();render()}toast.style.display='none'});
+render();
+}
+</script>
+</body>
+</html>

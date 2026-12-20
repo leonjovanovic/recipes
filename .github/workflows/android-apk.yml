@@ -1,0 +1,70 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - run: npm ci
+
+      # Build N = version 1.0.N (shown in Android app info and in the app), version code N.
+      - name: Use the run number as the version
+        run: jq --argjson code "$GITHUB_RUN_NUMBER" --arg name "1.0.$GITHUB_RUN_NUMBER" '.expo.android.versionCode = $code | .expo.version = $name' app.json > app.json.tmp && mv app.json.tmp app.json
+
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Write the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/cookbook-release.keystore"
+
+      # Key alias "workout": same keystore as the workout app. No comments inside the command below:
+      # it is folded into one shell line, so a "#" would cut off the rest (the key password).
+      - name: Build the signed APK
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          EXPO_PUBLIC_BUILD_NUMBER: ${{ github.run_number }}
+        run: >-
+          ./gradlew app:assembleRelease
+          -PreactNativeArchitectures=arm64-v8a
+          -Pandroid.injected.signing.store.file="$RUNNER_TEMP/cookbook-release.keystore"
+          -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD"
+          -Pandroid.injected.signing.key.alias=workout
+          -Pandroid.injected.signing.key.password="$KEYSTORE_PASSWORD"
+
+      - name: Check it is signed with our key, not the debug key
+        run: |
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
+          "$apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | tee certs.txt
+          grep -q "CN=Leon" certs.txt
+
+      - name: Publish a GitHub Release with the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk="cookbook-build-$GITHUB_RUN_NUMBER.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$apk"
+          gh release create "build-$GITHUB_RUN_NUMBER" "$apk" \
+            --target "$GITHUB_SHA" \
+            --title "Cookbook build $GITHUB_RUN_NUMBER" \
+            --notes "Built from $GITHUB_SHA."

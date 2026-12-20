@@ -1,0 +1,20 @@
+# Cookbook
+
+Leon's personal cookbook app (Android): pick recipes, check the kitchen, shop, cook, say how it was. Offline-first, no accounts.
+
+## Run it
+
+1. Install Node.js 22.13+ and the **Expo Go** app on your Android phone.
+2. In this folder: `npm install`, then `npx expo start`.
+3. Scan the QR code with Expo Go. If it fails to load, use `npx expo start --tunnel ngrok`.
+
+## Docs
+
+| File | What's in it |
+| --- | --- |
+| [docs/STATUS.md](docs/STATUS.md) | **Start here**: where we are, what's next, open items, how Claude works on this repo |
+| [docs/02-app-brief.md](docs/02-app-brief.md) | What the app is for, Leon's loop, decisions |
+| [docs/01-cookbook-apps-teardown.md](docs/01-cookbook-apps-teardown.md) | Features of other cookbook apps, Leon decides per feature |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Code map and decisions |
+| [handover/README.md](handover/README.md) | The earlier chat: recipe skill draft, store gems, HTML shopping lists and cooking apps |
+| [AGENTS.md](AGENTS.md) | Rules for AI agents working on this repo |

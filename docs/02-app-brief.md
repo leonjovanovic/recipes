@@ -1,0 +1,61 @@
+# Cookbook app: brief (20 Dec 2026)
+
+What Leon wants, in his words turned short. Decisions are marked **Decided**. Everything else is open until Leon says yes.
+
+## The idea
+Not a classic cookbook. Most cookbook apps are bloated and their cooking modes are not ADHD-friendly.
+This app is built around Leon's own loop: **pick recipes → check kitchen → shop → cook → say how it was.**
+Recipes come from Claude's recipe skill. The app is where they live and get used.
+
+## The loop
+1. **Library.** Open the app, see my recipes. Want something new? Talk to Claude on the computer, use the recipe skill, make 2–3 recipes. They get added to the app.
+2. **Pick.** Choose the recipes for the next days (2, 3 or more).
+3. **Kitchen check (first, before any list).** Everything the picked recipes need: kitchenware (do I have it, and is it clean?) and ingredients. Tap an item to see the product photo with its English and Spanish name, to judge if what I have at home works instead. I can drop a recipe here (for example Claude made a mistake, or I miss a pan). Maybe in steps: kitchenware, then ingredients.
+4. **Shopping list.** Only what's left, merged for all picked recipes, grouped by store and aisle, with the exact pack, Spanish label name, price and product link. Tabs: one for all recipes, one per recipe (like the HTML lists).
+5. **Done shopping.** The app knows what's bought: these recipes are ready, these still need cooking.
+6. **Cook.** A new, much better cooking mode (see below).
+7. **Verdict.** After cooking, say how it was. Liked ones go into a "love it" kind of group, disliked ones get archived.
+
+## Cooking mode: what's wrong today and what it must do
+Problems with the HTML cooking apps and other apps:
+- No real prep check: pans and tools must be there **and clean** before starting. Cleaning mid-cook takes too long.
+- Parallel work is not clear. Leon starts something and forgets it.
+- No time estimates for each part, so parallel work is hard to plan.
+- Things scroll away. What still needs watching must stay on screen.
+- Timers exist but must always be visible.
+
+Must: visual, calm, modern, several things on screen at once. Simple but functional.
+Not needed: hands-free voice, fancy extras.
+Leon wants Claude's expert proposal here, not a copy of his sentences. Timers need their own discussion.
+
+## Recipes and data
+- One recipe format that holds everything (for the app and for Claude). How it reads to a human matters less.
+- **Decided:** verdict instead of star ratings, 4 groups: To try (new) · Favourite: make again · Everyday: good and easy · Not again: archived.
+- Recipe photos: maybe later, compressed.
+
+## Products and links
+- Findit links are fine. The store's own site in the browser is the backup.
+- Save each product's photo and names in the app (offline), so a deleted page doesn't matter.
+- Broken or expired product links: check and refresh them, for example when new recipes are added.
+- Later (v2): a fresh option next to frozen or canned (fresh salmon, fresh hake). Findit mostly shows packaged food.
+
+## Look
+- Its own look: not the Spanish app's violet, not the workout app's dark yellow.
+- Leon likes **Mela's colour palette**. None of the cookbook apps' layouts, they feel bloated.
+
+## Not wanted (so far)
+Calendar / meal-plan calendar, hands-free voice, social and discovery feeds.
+
+## How we build it
+- **Decided:** same stack as the Spanish and workout apps (Expo, Android, offline, SQLite, GitHub backup, APK workflow). AGENTS.md and CLAUDE.md copied from there.
+- **Decided:** one repo for the whole cookbook: app code + `content/` (recipes and products, each product saved once and reused by recipes, with a small compressed photo). The repo is **public**, so the app reads `content/` without sign-in.
+- **Decided:** Claude writes new recipes and products into `content/` with the recipe skill, Leon pushes. The app's Sync (on open + a button) downloads only new or changed files, checks them and saves them in the phone's database. No APK rebuild for new content.
+- **Decided:** Leon's progress (verdicts, ticks, bought, cooked) is backed up to a secret gist, like the other apps (GitHub sign-in, gist permission only).
+- **Decided:** app name **Cookbook**.
+- **Decided:** the store gems list lives in `content/`, next to recipes and products. The recipe skill reads and updates it.
+- **Decided:** the `handover/` folder is pushed too (public), so Claude can work from other computers.
+- **Decided:** step by step. Infrastructure first, then one feature at a time, each discussed first.
+- Small, fast and pretty. Only what Leon will really use.
+
+## Open questions
+- Cooking mode design (Claude proposes options).

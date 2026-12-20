@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pasta shopping list</title>
+<meta name="claude:search" content="A tick-off supermarket shopping list for two pasta dishes, shrimp pesto with cherry tomatoes and gambas al ajillo pasta, sized for four portions each. You switch between buying for both dishes or just one, and each item shows how much each recipe needs, which pack to grab, its exact Spanish product name, price and a link to the product page. Big checkboxes, grouped by store area, with a progress bar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121412);--ink:light-dark(#161816,#eef0ec);--soft:light-dark(#5b605a,#a9afa7);--line:light-dark(#e4e6e1,#2a2e29);--card:light-dark(#f6f7f4,#1b1e1a);--pesto:light-dark(#2e7d32,#7fc983);--pestobg:light-dark(#e3f1e3,#1d3320);--ajillo:light-dark(#c4421a,#ff9a6e);--ajillobg:light-dark(#fbe6dc,#3a2117);--done:light-dark(#9aa098,#5f655d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:20px max(16px,4vw) 48px}
+h1{font-size:clamp(32px,7vw,44px);line-height:1.05;font-weight:800;margin:4px 0 6px}
+h2{font-size:20px;font-weight:800;margin:28px 0 10px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ajillo);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.sub{color:var(--soft);margin:0 0 16px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card);padding:6px;border-radius:14px}
+.seg button{min-height:48px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-weight:600;font-size:15px;line-height:1.2;padding:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.prog{margin:18px 0 4px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.prog b{font-size:22px}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--pesto);transition:width .25s}
+.reset{border:0;background:none;color:var(--soft);text-decoration:underline;min-height:44px;padding:0 4px}
+</style>
+<h1>Pasta shopping list</h1>
+<p class="sub">4 portions of each dish (2 people, 2 lunches). Tick things off as they go in the basket.</p>
+
+<div class="seg" role="group" aria-label="Which dishes are you buying for?">
+  <button id="m-both" data-m="both">Both dishes</button>
+  <button id="m-p" data-m="p">Shrimp pesto only</button>
+  <button id="m-a" data-m="a">Ajillo only</button>
+</div>
+
+<div class="prog"><span><b id="cnt">0 of 0</b> done</span><button class="reset" id="reset">Untick all</button></div>
+<div class="bar"><i id="fill"></i></div>
+
+<style>
+.item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;padding:14px 12px;border-radius:14px;background:var(--card);margin-bottom:8px;cursor:pointer}
+.item input{appearance:none;width:44px;height:44px;margin:0;border:3px solid var(--ink);border-radius:10px;background:var(--bg);display:grid;place-content:center;cursor:pointer}
+.item input:checked{background:var(--pesto);border-color:var(--pesto)}
+.item input:checked::after{content:"";width:12px;height:22px;border:solid var(--bg);border-width:0 4px 4px 0;transform:translateY(-3px) rotate(45deg)}
+.nm{font-weight:800;font-size:18px;line-height:1.25}
+.es{color:var(--soft);font-size:15px}
+.buy{margin-top:6px;font-size:16px}
+.buy b{color:var(--ajillo)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:14px;font-weight:600;padding:3px 10px;border-radius:99px}
+.tp{background:var(--pestobg);color:var(--pesto)}
+.ta{background:var(--ajillobg);color:var(--ajillo)}
+.note{font-size:14px;color:var(--soft);margin-top:4px}
+.lk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px}
+.lk a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);color:var(--ink);font-weight:700;text-decoration:none}
+.lk span{color:var(--soft);font-size:15px}
+.item.on .nm,.item.on .buy{text-decoration:line-through;color:var(--done)}
+.item.on .buy b{color:var(--done)}
+.hint{color:var(--soft);font-size:15px;margin:-4px 0 10px}
+.foot{color:var(--soft);font-size:14px;margin-top:28px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;display:none;gap:10px;align-items:center}
+.toast button{border:0;background:var(--bg);color:var(--ink);border-radius:8px;min-height:40px;padding:0 14px;font-weight:600}
+</style>
+<div id="list"></div>
+<p class="foot">"See this product" opens the item on Findit, a price tracker that copies Mercadona's online shop: photo, exact name, size and price. Tap "Ver en la tienda" there to open it in Mercadona itself. Prices are online prices from December 2026 and can differ in your store. The green tag means shrimp pesto and the orange tag means gambas al ajillo.</p>
+</div>
+<div class="toast" id="toast"><span>All unticked</span><button id="undo">Undo</button></div>
+
+<script>
+{
+const S=[
+ {id:'home',t:'Before you leave: check your kitchen',h:'Only buy these if you have none at home.'},
+ {id:'fresh',t:'Fruit and veg'},
+ {id:'dry',t:'Pasta and sauces aisle'},
+ {id:'cold',t:'Fridge and freezer'}
+];
+const F='https://finditapp.es/product/';
+const I=[
+ {id:'oil',s:'home',n:'Olive oil',es:'Aceite de oliva virgen Hacendado, 1 l',pr:'about 4,45 €',u:F+'23332/aceite-de-oliva-virgen-hacendado',p:'2 tbsp',a:'6 tbsp',buy:'1 bottle'},
+ {id:'butter',s:'home',n:'Butter',es:'Mantequilla sin sal añadida Hacendado, 250 g',pr:'2,05 €',u:F+'22285/mantequilla-sin-sal-anadida-hacendado',a:'30 g (2 tbsp)',buy:'1 pack (250 g)'},
+ {id:'pim',s:'home',n:'Sweet paprika, ground powder',es:'Pimentón dulce Hacendado, 75 g',pr:'1,30 €',u:F+'7483396/pimenton-dulce-hacendado',a:'1 tsp',buy:'1 small jar (75 g)',note:'The red powder in a small jar in the spice aisle. Get "dulce" (sweet), not "picante" (hot) and not "de la Vera" (smoky).'},
+ {id:'chili',s:'home',n:'Ground cayenne (chilli)',es:'Cayena molida Hacendado',pr:'1,65 €',u:F+'19612/cayena-molida-hacendado',a:'¼ tsp',buy:'1 small jar',note:'Same spice aisle. It is hot, so a little goes a long way.'},
+ {id:'salt',s:'home',n:'Salt and black pepper',es:'Sal y pimienta negra',p:'a pinch',a:'a pinch',buy:'Only if you ran out'},
+ {id:'tom',s:'fresh',n:'Cherry tomatoes',es:'Tomates cherry pera kumato, 300 g',pr:'1,00 €',u:F+'19813/tomates-cherry-pera-kumato',p:'250 to 300 g',buy:'1 tub (300 g)',note:'These are a dark-red variety, that is normal. The plain "Tomates cherry 500 g" tub also works, you just use about half.'},
+ {id:'lemon',s:'fresh',n:'Lemon',es:'Limones',pr:'2,20 € a bag',u:F+'35788/limones',a:'1 lemon',buy:'1 lemon',note:'The link is the bag. You can also take just 1 loose lemon.'},
+ {id:'parsley',s:'fresh',n:'Fresh parsley, already chopped',es:'Perejil troceado, 40 g',pr:'0,95 €',u:F+'7465263/perejil-troceado',a:'1 bag (40 g)',buy:'1 small bag (40 g)',note:'Chilled bag near the salads, so there is nothing to chop.'},
+ {id:'pasta',s:'dry',n:'Spaghetti',es:'Spaghetti Hacendado',pr:'1 kg 1,20 € · 500 g 0,85 €',u:F+'35420/spaghetti-hacendado',u1:F+'35421/spaghetti-hacendado',p:'400 g',a:'400 g',buy:'1 bag of 1 kg',buy1:'1 bag of 500 g'},
+ {id:'pesto',s:'dry',n:'Pesto (green, basil), jar',es:'Salsa Pesto con albahaca Hacendado, 190 g',pr:'1,95 €',u:F+'7436571/salsa-pesto-con-albahaca-hacendado',p:'1 jar (190 g)',buy:'1 jar (190 g)',note:'Glass jar near the pasta sauces, not the fresh tub in the fridge.'},
+ {id:'prawn',s:'cold',n:'Raw peeled prawns, frozen',es:'Gamba pelada cruda tamaño mediano Hacendado ultracongelada, 360 g',pr:'4,90 € a bag',u:F+'22437/gamba-pelada-cruda-tamano-mediano-hacendado-ultracongelada',p:'1 bag (360 g)',a:'1 bag (360 g)',buy:'2 bags (360 g each)',buy1:'1 bag (360 g)',note:'Raw ("cruda"), not cooked ("cocida").'},
+ {id:'garlic',s:'cold',n:'Garlic, frozen and already chopped',es:'Ajo troceado Hacendado ultracongelado, 150 g',pr:'0,95 €',u:F+'22620/ajo-troceado-hacendado-ultracongelado',p:'1 tsp',a:'1 tbsp',buy:'1 bag (150 g), enough for both',buy1:'1 bag (150 g)',note:'Frozen aisle, so there is no peeling or chopping. A fresh head of garlic (ajo) from the veg section works too.'},
+ {id:'parm',s:'cold',n:'Grated parmesan-style cheese',es:'Queso en polvo grana padano Hacendado, 100 g',pr:'1,65 €',u:F+'20971/queso-en-polvo-grana-padano-hacendado',p:'40 g',a:'40 g',buy:'1 bag (100 g), enough for both',buy1:'1 bag (100 g)'}
+];
+const K='pasta-list-v1';
+let st={m:'both',c:{}};
+try{const r=JSON.parse(localStorage.getItem(K));if(r&&r.c)st=r}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const need=it=>st.m==='both'?(it.p||it.a):st.m==='p'?it.p:it.a;
+const buyTxt=it=>{
+ if(st.m==='p'&&it.buyp)return it.buyp;
+ if(st.m==='a'&&it.buya)return it.buya;
+ const two=it.p&&it.a;
+ if(st.m!=='both'&&two&&it.buy1)return it.buy1;
+ return it.buy;
+};
+const link=it=>(st.m!=='both'&&it.u1)?it.u1:it.u;
+const list=document.getElementById('list');
+function render(){
+ const vis=I.filter(need);
+ list.innerHTML=S.map(s=>{
+  const its=vis.filter(i=>i.s===s.id);
+  if(!its.length)return '';
+  return '<h2>'+esc(s.t)+'</h2>'+(s.h?'<p class="hint">'+esc(s.h)+'</p>':'')+its.map(i=>{
+   const on=!!st.c[i.id];
+   const tags=(st.m!=='a'&&i.p?'<span class="tag tp">Pesto: '+esc(i.p)+'</span>':'')+(st.m!=='p'&&i.a?'<span class="tag ta">Ajillo: '+esc(i.a)+'</span>':'');
+   return '<label class="item'+(on?' on':'')+'" for="c-'+i.id+'"><input type="checkbox" id="c-'+i.id+'" data-id="'+i.id+'"'+(on?' checked':'')+'><div><div class="nm">'+esc(i.n)+'</div><div class="es">Label says: '+esc(i.es)+'</div><div class="buy">Grab: <b>'+esc(buyTxt(i))+'</b></div><div class="tags">'+tags+'</div>'+(i.note?'<div class="note">'+esc(i.note)+'</div>':'')+'</div></label>';
+  }).join('');
+ }).join('');
+ const done=vis.filter(i=>st.c[i.id]).length;
+ document.getElementById('cnt').textContent=done+' of '+vis.length;
+ document.getElementById('fill').style.width=(vis.length?done/vis.length*100:0)+'%';
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.m));
+}
+list.addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;st.c[id]=e.target.checked;save();render()});
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{st.m=b.dataset.m;save();render()}));
+let prev=null,tm;
+const toast=document.getElementById('toast');
+document.getElementById('reset').addEventListener('click',()=>{prev=Object.assign({},st.c);st.c={};save();render();toast.style.display='flex';clearTimeout(tm);tm=setTimeout(()=>toast.style.display='none',6000)});
+document.getElementById('undo').addEventListener('click',()=>{if(prev){st.c=prev;save();render()}toast.style.display='none'});
+render();
+}
+</script>
+</body>
+</html>

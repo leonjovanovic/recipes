@@ -1,0 +1,9 @@
+node_modules
+.expo
+dist
+docs
+*.md
+package-lock.json
+src/data/migrations
+content
+handover

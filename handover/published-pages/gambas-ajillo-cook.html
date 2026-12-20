@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gambas al ajillo pasta, step by step</title>
+<meta name="claude:search" content="A step-by-step cooking checklist for garlic prawn pasta in the Spanish gambas al ajillo style, with paprika, lemon and parsley, four portions. One step is highlighted at a time with a big Done button, stove heat badges, built-in timers that beep, and clear markers for what to do while something else cooks. Like a guided recipe or cooking mode on a phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121412);--ink:light-dark(#161816,#eef0ec);--soft:light-dark(#5b605a,#a9afa7);--line:light-dark(#e4e6e1,#2a2e29);--card:light-dark(#f6f7f4,#1b1e1a);--basil:light-dark(#2e7d32,#7fc983);--basilbg:light-dark(#e3f1e3,#1d3320);--tom:light-dark(#c4421a,#ff9a6e);--tombg:light-dark(#fbe6dc,#3a2117);--amber:light-dark(#9a6200,#f2c25c);--amberbg:light-dark(#fdf0d5,#33280f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:16px max(16px,4vw) 120px}
+h1{font-size:clamp(30px,7vw,42px);line-height:1.05;font-weight:800;margin:4px 0 6px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.tbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:8px max(16px,4vw);display:none;flex-wrap:wrap;gap:8px}
+.tbar.on{display:flex}
+.tm{display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 12px;font-weight:700}
+.tm b{font-size:22px;font-variant-numeric:tabular-nums}
+.tm.done{background:var(--tom);color:#fff;animation:pulse 1s infinite}
+.tm button{border:0;border-radius:8px;min-height:40px;padding:0 12px;background:var(--bg);color:var(--ink);font-weight:600}
+@keyframes pulse{50%{opacity:.6}}
+</style>
+<div class="tbar" id="tbar" aria-live="polite"></div>
+
+<div class="wrap">
+<style>
+.sub{color:var(--soft);margin:0 0 12px}
+.ing{background:var(--card);border-radius:14px;padding:12px 16px;margin-bottom:8px}
+.ing summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.ing ul{margin:4px 0 8px;padding-left:20px}
+.prog{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0 6px}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;width:0;background:var(--basil);transition:width .25s}
+.reset{border:0;background:none;color:var(--soft);text-decoration:underline;min-height:44px}
+</style>
+<h1>Gambas al ajillo pasta</h1>
+<p class="sub">4 portions: 2 plates now, 2 lunch boxes. About 30 minutes. Do one highlighted step at a time and tap Done.</p>
+
+<details class="ing">
+<summary>What you need on the counter</summary>
+<ul>
+<li>400 g spaghetti (about two-thirds of what's left in the 1 kg bag)</li>
+<li>1 bag of prawns (360 g), thawing now</li>
+<li>1 heaped tbsp frozen chopped garlic</li>
+<li>6 tbsp olive oil</li>
+<li>30 g butter (2 tbsp)</li>
+<li>1 tsp pimentón dulce and ¼ tsp cayena molida</li>
+<li>1 lemon</li>
+<li>The bag of chopped parsley</li>
+<li>Salt. Grana padano is optional.</li>
+</ul>
+<ul>
+<li>Big pot with lid, big frying pan, colander, a mug, a small cup, tongs or a big fork, kitchen paper, a knife and board, 2 lunch boxes</li>
+</ul>
+</details>
+
+<div class="prog"><span><b id="cnt">0 of 0</b> steps done</span><button class="reset" id="reset">Start over</button></div>
+<div class="bar"><i id="fill"></i></div>
+
+<style>
+.grp{font-size:20px;font-weight:800;margin:26px 0 4px}
+.gnote{color:var(--soft);font-size:15px;margin:0 0 10px}
+.par{display:inline-block;background:var(--amberbg);color:var(--amber);font-weight:700;font-size:14px;border-radius:99px;padding:2px 10px;margin-bottom:6px}
+.st{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px;border:3px solid transparent}
+.st.now{border-color:var(--basil);background:var(--bg);box-shadow:0 6px 24px light-dark(#0002,#0008)}
+.st.done{opacity:.55}
+.st.done .body{display:none}
+.st.later{opacity:.8}
+.hd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.n{width:36px;height:36px;border-radius:50%;background:var(--line);display:grid;place-content:center;font-weight:800}
+.st.now .n{background:var(--basil);color:var(--bg)}
+.st.done .n{background:var(--basil);color:var(--bg)}
+.t{font-weight:800;font-size:19px;line-height:1.3}
+.st.done .t{text-decoration:line-through}
+.heat{display:inline-block;font-weight:800;font-size:14px;border-radius:8px;padding:3px 10px;margin-top:6px}
+.h-high{background:var(--tombg);color:var(--tom)}
+.h-med{background:var(--amberbg);color:var(--amber)}
+.h-off{background:var(--line);color:var(--soft)}
+.body{margin-top:8px}
+.body ul{margin:6px 0;padding-left:20px}
+.body li{margin:4px 0}
+.ok{background:var(--basilbg);color:var(--basil);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:16px}
+.warn{background:var(--tombg);color:var(--tom);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:16px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.go{border:0;border-radius:12px;min-height:52px;padding:0 22px;background:var(--basil);color:var(--bg);font-weight:800;font-size:18px}
+.tbtn{border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:12px;min-height:48px;padding:0 16px;font-weight:700}
+.undo{border:0;background:none;color:var(--soft);text-decoration:underline;min-height:44px}
+.mins{display:flex;align-items:center;gap:8px}
+.mins input{width:72px;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink)}
+.foot{color:var(--soft);font-size:14px;margin-top:24px}
+</style>
+<div id="steps"></div>
+<p class="foot">Timers beep from this page, so keep it open and your phone's sound on. If the beep doesn't play, watch the timer bar at the top.</p>
+</div>
+
+<script>
+{
+const G=[
+ {g:'Before you start',note:'It has been a week since you shopped, so do 2 quick checks first.'},
+ {g:'While the water heats up',note:'The water takes about 10 minutes to boil. Do these steps while you wait.',par:true},
+ {g:'Cook the pasta'},
+ {g:'While the pasta cooks: the garlic prawns',note:'Start the pan when the pasta timer shows about 7 minutes left. Everything in the pan goes fast, so stay next to it.',par:true},
+ {g:'Bring it together'},
+ {g:'Lunch boxes'}
+];
+const S=[
+ {g:0,t:'Check the parsley and the prawns',b:'<ul><li><b>Parsley bag:</b> look at the date and smell it. Slimy, dark or smelly? Skip it. The dish still works without it.</li><li><b>Prawns:</b> the second bag should still be in the freezer, frozen hard. Then it is fine.</li></ul>'},
+ {g:0,t:'Thaw the prawns, the same way as last time',b:'<ul><li>Keep the bag <b>closed</b> and run <b>cold</b> water over it. Never use warm or hot water.</li><li>Every 5 minutes, squeeze the bag a little so the prawns separate.</li><li>They need about 15 to 20 minutes, and they go in the pan at step 10.</li></ul>',timer:{id:'thaw',label:'Prawns thawing',min:15}},
+ {g:0,t:'Fill the big pot and turn the stove on',heat:['h-high','Pot burner: HIGH'],b:'<ul><li>Fill the big pot with about <b>4 litres</b> of water (about three-quarters full).</li><li>Put the lid on. It boils faster that way.</li><li>Turn the burner the pot is on to <b>high</b>. Turn the pot handle inwards.</li></ul>'},
+ {g:1,t:'Set up your station',b:'<ul><li>Colander in the sink, and a mug next to the stove for pasta water.</li><li>Kitchen paper, tongs or a big fork, salt, pepper, olive oil and a tablespoon next to the stove.</li><li>Cut the butter: a piece of about <b>30 g</b> (2 tablespoons, roughly an eighth of the block).</li><li>Cut the lemon in half.</li></ul>'},
+ {g:1,t:'Measure the spices into a small cup',b:'<ul><li>Into one small cup or egg cup: <b>1 teaspoon of pimentón dulce</b> and <b>¼ teaspoon of cayena molida</b>.</li></ul><div class="warn">Measure them now, not at the stove. Pimentón burns in seconds and turns bitter, so you need it ready to tip in at once.</div><div class="ok">Not into spicy? Use only a pinch of cayenne, or leave it out.</div>'},
+ {g:1,t:'Measure the pasta and read the bag',b:'<ul><li>Weigh <b>400 g</b> of spaghetti. No scale? Use about two-thirds of what is left in the 1 kg bag.</li><li>Find the cooking time on the bag. You\'ll enter it in step 8.</li></ul>'},
+ {g:1,t:'Dry the prawns',b:'<ul><li>Check them: soft, bendy, no ice in the middle? Then they\'re ready.</li><li>Open the bag over the sink and pour away the liquid.</li><li>Lay them on kitchen paper and press more paper on top until they are <b>dry</b>.</li><li>Sprinkle a small pinch of salt on them.</li></ul><div class="ok">Still icy? Leave them in the cold water. They aren\'t needed until step 10.</div>'},
+ {g:2,t:'Water boiling? Salt it, then add the pasta',heat:['h-high','Pot burner: stays HIGH'],b:'<ul><li>You need big rolling bubbles.</li><li>Take the lid off. Add <b>1 heaped tablespoon of salt</b>.</li><li>Add the spaghetti, push it under as it softens, and stir for 30 seconds.</li><li>Leave the lid <b>off</b>. If it foams up, turn the burner down a little.</li></ul><div class="ok">Set the timer to 1 minute less than the bag says. Stir once or twice while it cooks.</div>',timer:{id:'pasta',label:'Pasta',min:9,edit:true}},
+ {g:3,t:'Garlic and oil in the pan, then heat',heat:['h-med','Pan burner: MEDIUM'],b:'<ul><li>When the pasta timer shows <b>about 7 minutes left</b>: put the <b>cold</b> frying pan on a second burner.</li><li>Add <b>6 tablespoons of olive oil</b> and <b>1 heaped tablespoon of frozen garlic</b>, straight from the bag. Starting cold stops the garlic from spitting.</li><li>Turn that burner to <b>medium</b>. Stir now and then for about 2 to 3 minutes.</li></ul><div class="ok">Ready when the garlic sizzles gently and turns <b>pale golden</b>.</div><div class="warn">Brown garlic tastes bitter. If it starts going brown, move straight on to the next step.</div>'},
+ {g:3,t:'Prawns in, then flip after 2 minutes',heat:['h-med','Pan burner: MEDIUM-HIGH'],b:'<ul><li>Turn the pan burner up to <b>medium-high</b>.</li><li>Lay the prawns in <b>one layer</b> and leave them for about 2 minutes.</li><li>When the timer beeps, turn each prawn over and cook 1 to 2 minutes more.</li></ul><div class="ok">Done when there\'s no grey left: pink all over and curled into a loose <b>C</b>. A tight <b>O</b> means overcooked.</div>',timer:{id:'side1',label:'Prawns side 1',min:2}},
+ {g:3,t:'Pan OFF, then spices and butter',heat:['h-off','Pan burner: OFF'],b:'<ul><li>Turn the pan burner <b>off first</b>.</li><li>Tip in the cup of pimentón and cayenne and stir for 10 seconds. The leftover heat is enough.</li><li>Add the <b>butter</b> and stir until it melts. The oil turns a lovely orange-red.</li><li>Leave the pan there and wait for the pasta.</li></ul>'},
+ {g:4,t:'Pasta timer done? Taste, save water, drain',heat:['h-off','Pot burner: OFF'],b:'<ul><li>Bite one strand: soft, with a tiny bit of firmness in the middle. Too hard? Give it 1 more minute.</li><li>Turn the pot burner <b>off</b>.</li><li>Before draining, scoop <b>1 mug of pasta water</b>.</li><li>Pour the pasta into the colander. Don\'t rinse it.</li></ul><div class="warn">Pour away from you, because the steam is very hot.</div>'},
+ {g:4,t:'Mix it all in the pot',heat:['h-med','Pot burner: LOW, 1 minute'],b:'<ul><li>Put the pasta back in the pot.</li><li>Scrape in everything from the pan: prawns, garlic and all the orange oil.</li><li>Add <b>4 tablespoons of pasta water</b>.</li><li>Turn the pot burner to <b>low</b> and toss with the tongs for about 1 minute, until the oil and water turn into a shiny sauce that coats the pasta.</li><li>Looks dry? Add 1 to 2 tablespoons more pasta water. Then turn the burner <b>off</b>.</li></ul>'},
+ {g:4,t:'Lemon, parsley, taste',heat:['h-off','No heat'],b:'<ul><li>Squeeze <b>half the lemon</b> over the pasta. Squeeze it through your fingers to catch the seeds.</li><li>Add <b>most of the parsley</b>, about three-quarters of the bag, and toss.</li><li>Taste. Add salt only if it needs it. Want more zing? Squeeze in the other lemon half.</li></ul>'},
+ {g:4,t:'Eat',b:'<ul><li>Put 2 portions on plates and sprinkle over the rest of the parsley.</li><li>Cheese is optional here. It\'s not traditional, but a sprinkle of grana padano is nice if you like it.</li></ul>'},
+ {g:5,t:'Pack the lunch boxes',b:'<ul><li>Split the rest between 2 lunch boxes.</li><li>Let them cool with the lid off for <b>up to 1 hour</b>, then put the lids on and put them in the fridge.</li><li>Eat them within <b>2 days</b>. They contain seafood.</li><li>To reheat: add a splash of water, then microwave for 1.5 to 2 minutes, stirring halfway, until steaming hot all the way through. A squeeze of lemon after reheating perks it up.</li></ul><div class="warn">Thawed prawns can\'t be frozen again, so cook the whole bag today.</div>'}
+];
+const K='ajillo-cook-v1';
+let st={d:{},t:{},m:9};
+try{const r=JSON.parse(localStorage.getItem(K));if(r&&r.d)st=Object.assign(st,r)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+let ac=null,lock=null;
+function wake(){
+ try{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(C)ac=new C()}if(ac&&ac.state==='suspended')ac.resume()}catch(e){}
+ try{if(!lock&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{})}catch(e){}
+}
+function beep(){
+ try{if(!ac)return;for(let i=0;i<3;i++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+i*.35;g.gain.setValueAtTime(.3,s);g.gain.exponentialRampToValueAtTime(.001,s+.3);o.start(s);o.stop(s+.3)}}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+}
+const cur=()=>S.findIndex((s,i)=>!st.d[i]);
+const box=document.getElementById('steps');
+function render(){
+ const c=cur();
+ let html='',last=-1;
+ S.forEach((s,i)=>{
+  if(s.g!==last){last=s.g;const g=G[s.g];html+='<div class="grp">'+g.g+'</div>'+(g.par?'<span class="par">Do these at the same time as the step above</span>':'')+(g.note?'<p class="gnote">'+g.note+'</p>':'')}
+  const cls=st.d[i]?'done':i===c?'now':'later';
+  let acts='';
+  if(i===c){
+   if(s.timer){
+    const tm=s.timer;
+    acts+=tm.edit?'<span class="mins"><label for="pm">Minutes</label><input id="pm" type="number" inputmode="numeric" min="1" max="30" value="'+st.m+'"></span>':'';
+    acts+='<button class="tbtn" data-timer="'+tm.id+'" data-i="'+i+'">'+(st.t[tm.id]?'Restart':'Start')+' '+(tm.edit?'':tm.min+' min ')+'timer</button>';
+   }
+   acts+='<button class="go" data-done="'+i+'">Done, next step</button>';
+  }else if(st.d[i]){acts='<button class="undo" data-undo="'+i+'">Not done yet</button>'}
+  html+='<div class="st '+cls+'" id="s'+i+'"><div class="hd"><div class="n">'+(i+1)+'</div><div><div class="t">'+s.t+'</div>'+(s.heat?'<span class="heat '+s.heat[0]+'">'+s.heat[1]+'</span>':'')+'</div></div><div class="body">'+s.b+'</div>'+(acts?'<div class="acts">'+acts+'</div>':'')+'</div>';
+ });
+ box.innerHTML=html;
+ const n=Object.keys(st.d).filter(k=>st.d[k]).length;
+ document.getElementById('cnt').textContent=n+' of '+S.length;
+ document.getElementById('fill').style.width=(n/S.length*100)+'%';
+}
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const tbar=document.getElementById('tbar');
+const rung={};
+function tick(){
+ const ids=Object.keys(st.t);
+ tbar.classList.toggle('on',ids.length>0);
+ const now=Date.now();
+ tbar.innerHTML=ids.map(id=>{const t=st.t[id],left=t.end-now,done=left<=0;if(done&&!rung[id]){rung[id]=1;beep()}return '<div class="tm'+(done?' done':'')+'"><span>'+t.label+'</span><b>'+(done?'Done!':fmt(left))+'</b><button data-stop="'+id+'">'+(done?'OK':'Stop')+'</button></div>'}).join('');
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ wake();
+ if(b.dataset.done!=null){st.d[b.dataset.done]=true;save();render();const c=cur();if(c>=0){const el=document.getElementById('s'+c);el&&el.scrollIntoView({behavior:'smooth',block:'center'})}}
+ else if(b.dataset.undo!=null){delete st.d[b.dataset.undo];save();render()}
+ else if(b.dataset.timer){const s=S[b.dataset.i].timer;let m=s.min;if(s.edit){const v=parseFloat(document.getElementById('pm').value);if(v>0&&v<=30){m=v;st.m=v}}st.t[s.id]={end:Date.now()+m*60000,label:s.label};delete rung[s.id];save();render();tick()}
+ else if(b.dataset.stop){delete st.t[b.dataset.stop];delete rung[b.dataset.stop];save();tick()}
+ else if(b.id==='reset'){st={d:{},t:{},m:st.m};save();render();tick();window.scrollTo(0,0)}
+});
+render();tick();setInterval(tick,500);
+}
+</script>
+</body>
+</html>
