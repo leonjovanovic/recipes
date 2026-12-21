@@ -5,8 +5,8 @@ Leon's personal cookbook app (Android): pick recipes, check the kitchen, shop, c
 ## Run it
 
 1. Install Node.js 22.13+ and the **Expo Go** app on your Android phone.
-2. In this folder: `npm install`, then `npx expo start`.
-3. Scan the QR code with Expo Go. If it fails to load, use `npx expo start --tunnel ngrok`.
+2. In this folder: `npm install`. For the backup sign-in, make a `.env` like `.env.example` with the "Cookbook" OAuth App's id and secret (never commit it).
+3. `npx expo start --tunnel ngrok`, then scan the QR code with Expo Go.
 
 ## Docs
 
