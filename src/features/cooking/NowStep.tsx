@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   cardWaiting: { borderStyle: 'dashed', borderColor: colors.neutralText },
-  tool: { fontFamily: fonts.bold, fontSize: 12, letterSpacing: 0.4, color: colors.primaryText },
+  tool: { fontFamily: fonts.bold, fontSize: 12, letterSpacing: 0.4, color: colors.label },
   title: { fontFamily: fonts.title, fontSize: 25, lineHeight: 30, color: colors.text },
   wait: { backgroundColor: colors.amberSoft, borderRadius: radius.md, padding: spacing.md },
   waitText: {

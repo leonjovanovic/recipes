@@ -8,7 +8,7 @@ Personal preferences go in your own tool's personal file (Claude Code: ~/.claude
 
 # Project
 
-**New chat? Read `docs/STATUS.md` first** (where we are, what's next, open items, how Claude works on this repo), then `docs/02-app-brief.md`.
+**New chat? Read `docs/HANDOVER.md` first** (how to work with Leon, where things are, gotchas, next steps), then `docs/STATUS.md` and `docs/02-app-brief.md`.
 
 Personal cookbook app "Cookbook" for one user, Leon (beginner cook in Madrid, ADHD). Android first.
 Stack: Expo SDK 58 (React Native) + TypeScript (strict) + expo-sqlite/Drizzle. Offline-first. Progress backup to a secret GitHub gist.

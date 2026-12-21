@@ -1,6 +1,7 @@
 /**
- * Colors used across the app: "Warm kitchen" (Leon's pick, 20 Dec), built on Mela's coral.
- * White on `primary` is only 3.5:1, so text on it must be large and bold (18 px+).
+ * Colors used across the app: "Warm kitchen" (Leon's pick, 20 Dec). The accent is a muted
+ * terracotta (21 Dec; coral read as red, a bright orange was too flashy). Red is only for stop,
+ * cancel and errors. White on `primary` is 4.2:1.
  */
 export const colors = {
   background: '#FBF7F1',
@@ -8,18 +9,22 @@ export const colors = {
   border: '#EDE5D8',
   neutralSoft: '#F1EADF',
   neutralText: '#625850',
+  sand: '#EFE6D8',
   doneBlock: '#CFC6BA',
   text: '#2A2420',
   textMuted: '#7A6E64',
-  primary: '#E06050',
-  primarySoft: '#F9E3DE',
-  primaryText: '#B53D2F',
+  primary: '#B06A45',
+  primarySoft: '#F3E3D8',
+  primaryText: '#8A4E2C',
+  /** Small labels like "BIG POT · HEAT 9". */
+  label: '#9A4A12',
   onPrimary: '#FFFFFF',
   green: '#6B8A3A',
   greenSoft: '#E7EEDD',
   greenText: '#4E6328',
   amberSoft: '#FAEEDA',
   amberText: '#854F0B',
+  amberLight: '#E9C48F',
   red: '#B3261E',
   redLine: '#E5B2AC',
 } as const;

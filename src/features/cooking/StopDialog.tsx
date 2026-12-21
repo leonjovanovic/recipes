@@ -1,6 +1,7 @@
-import { Modal, Pressable, StyleSheet, Text } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import type { ReactNode } from 'react';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Button } from '@/ui/Button';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
 type StopDialogProps = {
@@ -20,42 +21,42 @@ export function StopDialog({ visible, title, onKeep, onNotAgain, onClose }: Stop
           <Text style={styles.title}>Stop cooking?</Text>
           <Text style={styles.text}>{title}. Its steps and timers will be cleared.</Text>
           <Choice
-            title="Keep it in This week"
+            title={
+              <View style={styles.titleRow}>
+                <Text style={styles.choiceTitle}>Keep it in</Text>
+                <View style={styles.weekTag}>
+                  <Ionicons name="calendar-outline" size={15} color={colors.text} />
+                  <Text style={styles.weekTagText}>This week</Text>
+                </View>
+              </View>
+            }
             text="Cook it another time"
-            look={styles.keep}
-            titleLook={styles.keepTitle}
             onPress={onKeep}
           />
           <Choice
-            title="I didn't like it"
+            title={<Text style={[styles.choiceTitle, styles.red]}>I didn&apos;t like it</Text>}
             text='Moves it to "Not again"'
-            look={styles.notAgain}
-            titleLook={styles.notAgainTitle}
             onPress={onNotAgain}
           />
-          <Button label="Keep cooking" onPress={onClose} />
+          <Pressable onPress={onClose} accessibilityRole="button" style={styles.keepCooking}>
+            <Text style={styles.keepCookingText}>Keep cooking</Text>
+          </Pressable>
         </Pressable>
       </Pressable>
     </Modal>
   );
 }
 
-type ChoiceProps = {
-  title: string;
-  text: string;
-  look: object;
-  titleLook: object;
-  onPress: () => void;
-};
+type ChoiceProps = { title: ReactNode; text: string; onPress: () => void };
 
-function Choice({ title, text, look, titleLook, onPress }: ChoiceProps) {
+function Choice({ title, text, onPress }: ChoiceProps) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.choice, look, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.choice, pressed && styles.pressed]}
     >
-      <Text style={[styles.choiceTitle, titleLook]}>{title}</Text>
+      {title}
       <Text style={styles.choiceText}>{text}</Text>
     </Pressable>
   );
@@ -89,11 +90,27 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     gap: 2,
   },
-  keep: { borderColor: colors.green },
-  keepTitle: { color: colors.greenText },
-  notAgain: { borderColor: colors.redLine },
-  notAgainTitle: { color: colors.red },
+  titleRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm },
+  weekTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    backgroundColor: colors.sand,
+  },
+  weekTagText: { fontFamily: fonts.title, fontSize: fontSize.md, color: colors.text },
+  red: { color: colors.red },
   pressed: { backgroundColor: colors.neutralSoft },
   choiceTitle: { fontFamily: fonts.medium, fontSize: fontSize.lg },
   choiceText: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.textMuted },
+  keepCooking: {
+    minHeight: 54,
+    borderRadius: radius.md,
+    backgroundColor: colors.text,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  keepCookingText: { fontFamily: fonts.bold, fontSize: fontSize.lg, color: colors.background },
 });

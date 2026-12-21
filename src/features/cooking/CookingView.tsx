@@ -11,7 +11,7 @@ import { ComingSteps } from './ComingSteps';
 import { NowStep } from './NowStep';
 import { StepsSheet } from './StepsSheet';
 import { StopDialog } from './StopDialog';
-import { TimersList } from './TimersList';
+import { RunningNow } from './RunningNow';
 import type { CookSession } from './useCookSession';
 
 const TIME_UP_BUZZ = [0, 400, 200, 400, 200, 400];
@@ -38,14 +38,13 @@ export function CookingView({ session }: { session: CookSession }) {
         <Text style={styles.meta}>ready at about {timeOfDay(session.finishAt)}</Text>
       </View>
       <Text style={styles.recipe}>{session.recipe.title}</Text>
-      <TimersList
-        timers={session.timers}
+      <RunningNow
+        items={session.timers}
         state={session.state}
         now={session.now}
         onReady={session.done}
         onPause={session.pause}
         onPlusMinute={session.plusMinute}
-        onStartTimer={session.startTimer}
       />
       <View style={styles.stepHead}>
         <Text style={styles.heading}>
