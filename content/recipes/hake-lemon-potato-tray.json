@@ -96,25 +96,38 @@
   ],
   "steps": [
     {
-      "text": "The night before: move the hake from the freezer to the fridge."
+      "text": "The night before: move the hake from the freezer to the fridge.",
+      "phase": "ahead"
     },
     {
       "text": "Heat the oven to 220 °C (200 °C with fan).",
-      "on": "oven"
+      "id": "oven",
+      "on": "oven",
+      "minutes": 10,
+      "timer": true,
+      "handsOff": true,
+      "watch": "About 10 minutes to heat up."
     },
     {
       "text": "Slice about 700 g potatoes into ½ cm rounds. In the bowl with 2 tbsp oil, 1 tbsp frozen garlic, ½ tsp salt and pepper.",
-      "on": "board"
+      "on": "board",
+      "minutes": 5
     },
     {
-      "text": "Microwave uncovered, stir halfway. Done when a knife slides in easily.",
+      "text": "Microwave uncovered.",
+      "id": "potatoes",
       "on": "microwave",
       "minutes": 8,
       "timer": true,
+      "handsOff": true,
+      "watch": "Stir halfway. Done when a knife slides in easily.",
       "why": "Part-cooking means the potatoes finish at the same time as the fish."
     },
     {
       "text": "Baking paper on the tray. Potatoes in 4 flat piles.",
+      "after": {
+        "step": "potatoes"
+      },
       "on": "tray"
     },
     {
@@ -122,10 +135,15 @@
       "why": "Dry fish lets the butter brown instead of steam."
     },
     {
-      "text": "Roast until the fish is white all the way through and flakes with a fork.",
+      "text": "Tray in the oven. Roast until the fish is white all the way through and flakes with a fork.",
+      "after": {
+        "step": "oven"
+      },
       "on": "oven",
       "minutes": 17,
-      "timer": true
+      "timer": true,
+      "handsOff": true,
+      "watch": "Check at 15 minutes."
     }
   ]
 }

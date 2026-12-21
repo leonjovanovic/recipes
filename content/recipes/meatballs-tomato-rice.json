@@ -57,9 +57,11 @@
   "steps": [
     {
       "text": "Start 300 g of rice in the rice cooker. Water to its line for that amount.",
+      "id": "rice",
       "on": "rice-cooker",
       "minutes": 25,
-      "timer": true
+      "timer": true,
+      "handsOff": true
     },
     {
       "text": "1 tbsp oil in the pan. Meatballs in one layer, brown them, turning every 2 minutes. They don't need to be cooked through yet.",
@@ -69,14 +71,20 @@
       "why": "Browning adds flavour and helps them hold together in the sauce."
     },
     {
-      "text": "Pour in the whole jar of sauce. Swirl about 100 ml of water in the jar and add it. Lid on, simmer, turn the meatballs once.",
+      "text": "Pour in the whole jar of sauce. Swirl about 100 ml of water in the jar and add it. Lid on.",
+      "id": "simmer",
       "on": "pan",
       "heat": 3,
       "minutes": 15,
-      "timer": true
+      "timer": true,
+      "handsOff": true,
+      "watch": "Turn the meatballs once."
     },
     {
-      "text": "Cut the biggest meatball in half. No pink in the middle? Done."
+      "text": "Cut the biggest meatball in half. No pink in the middle? Done.",
+      "after": {
+        "step": "simmer"
+      }
     }
   ]
 }

@@ -5,9 +5,7 @@
   "about": "Pasta tossed with jar pesto, golden prawns and cherry tomatoes.",
   "source": {
     "name": "Spend With Pennies",
-    "url": "https://www.spendwithpennies.com/shrimp-pesto-pasta/",
-    "rating": 5,
-    "votes": 1
+    "url": "https://www.spendwithpennies.com/shrimp-pesto-pasta/"
   },
   "minutes": {
     "total": 25,
@@ -95,33 +93,64 @@
   ],
   "steps": [
     {
-      "text": "Thaw the prawns: closed bag under cold water, never warm. Squeeze the bag every 5 minutes.",
+      "text": "Thaw the prawns: closed bag under cold water, never warm.",
+      "id": "thaw",
+      "phase": "prep",
       "minutes": 15,
-      "timer": true
+      "timer": true,
+      "handsOff": true,
+      "watch": "Squeeze the bag every 5 minutes so the prawns separate."
     },
     {
-      "text": "Fill the big pot with about 4 l of water, lid on, burner on high.",
-      "on": "pot",
-      "heat": 9,
-      "minutes": 10
-    },
-    {
-      "text": "While it heats: colander in the sink, mug by the stove, open the pesto. Halve the tomatoes. Weigh 400 g of spaghetti and read its cooking time.",
+      "text": "Rinse the cherry tomatoes and cut each one in half.",
+      "phase": "prep",
       "on": "board"
     },
     {
+      "text": "Weigh 400 g of spaghetti and read its cooking time on the bag.",
+      "phase": "prep"
+    },
+    {
+      "text": "Colander in the sink, a mug by the stove, open the pesto jar.",
+      "phase": "prep",
+      "on": "colander"
+    },
+    {
+      "text": "Fill the big pot with about 4 l of water, lid on, burner on high.",
+      "id": "boil",
+      "on": "pot",
+      "heat": 9,
+      "minutes": 10,
+      "timer": true,
+      "handsOff": true,
+      "watch": "Wait for big rolling bubbles."
+    },
+    {
       "text": "Dry the prawns well on kitchen paper. Pinch of salt and pepper.",
+      "after": {
+        "step": "thaw"
+      },
       "why": "Wet prawns spit and go rubbery instead of golden."
     },
     {
-      "text": "Water boiling hard: lid off, add 1 heaped tbsp salt and the spaghetti. Stir 30 seconds. Timer: 1 minute less than the bag says.",
+      "text": "Water boiling hard: lid off, add 1 heaped tbsp salt and the spaghetti. Stir 30 seconds.",
+      "id": "pasta",
+      "after": {
+        "step": "boil"
+      },
       "on": "pot",
       "heat": 9,
       "minutes": 9,
-      "timer": true
+      "timer": true,
+      "handsOff": true,
+      "watch": "Stir once or twice. Timer: 1 minute less than the bag says."
     },
     {
-      "text": "When the pasta has about 5 minutes left: frying pan on a second burner with 2 tbsp oil. Wait until it shimmers, about 1 minute.",
+      "text": "Frying pan on a second burner with 2 tbsp oil. Wait until it shimmers.",
+      "after": {
+        "step": "pasta",
+        "left": 5
+      },
       "on": "pan",
       "heat": 7,
       "minutes": 1
@@ -135,7 +164,7 @@
       "why": "Leaving them still lets them turn golden."
     },
     {
-      "text": "Flip them, add 1 tsp frozen garlic and the tomatoes. Stir about 2 minutes. Done when pink all over and curled into a loose C. Then pan off.",
+      "text": "Flip them, add 1 tsp frozen garlic and the tomatoes. Stir until pink all over and curled into a loose C. Then pan off.",
       "on": "pan",
       "heat": 7,
       "minutes": 2,
@@ -143,7 +172,11 @@
     },
     {
       "text": "Pasta done? Bite a strand. Pot off. Save 1 mug of pasta water, then drain. Don't rinse.",
-      "on": "pot"
+      "after": {
+        "step": "pasta"
+      },
+      "on": "pot",
+      "heat": 0
     },
     {
       "text": "Pasta back in the pot, burner off. Add the whole jar of pesto and 4 tbsp pasta water. Toss 1 minute until shiny.",

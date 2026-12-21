@@ -45,6 +45,37 @@ describe('parseRecipe', () => {
       { ...valid, ingredients: [{ amount: 1, unit: 'g' }] },
     ],
     ['a step using a pan not in kitchenware', { ...valid, steps: [{ text: 'Fry', on: 'wok' }] }],
+    ['a hands-off step without minutes', { ...valid, steps: [{ text: 'Boil', handsOff: true }] }],
+    [
+      'a step waiting for a step that comes later',
+      {
+        ...valid,
+        steps: [
+          { text: 'Drain', after: { step: 'boil' } },
+          { text: 'Boil', id: 'boil', minutes: 9 },
+        ],
+      },
+    ],
+    [
+      'two steps with the same id',
+      {
+        ...valid,
+        steps: [
+          { text: 'A', id: 'x' },
+          { text: 'B', id: 'x' },
+        ],
+      },
+    ],
+    [
+      'waiting for more minutes left than the step takes',
+      {
+        ...valid,
+        steps: [
+          { text: 'Boil', id: 'b', minutes: 5 },
+          { text: 'Pan', after: { step: 'b', left: 7 } },
+        ],
+      },
+    ],
   ])('rejects %s', (_, json) => {
     expect(() => parseRecipe(json)).toThrow(ContentError);
   });

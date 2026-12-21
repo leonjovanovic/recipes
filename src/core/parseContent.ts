@@ -8,6 +8,8 @@ import {
   type Product,
   type Recipe,
   type Step,
+  type StepAfter,
+  type StepPhase,
   type StoreId,
 } from './content';
 
@@ -24,6 +26,7 @@ const STORES: readonly StoreId[] = [
 const PACK_UNITS: readonly PackUnit[] = ['g', 'ml', 'piece'];
 const AMOUNT_UNITS: readonly AmountUnit[] = [...PACK_UNITS, 'tbsp', 'tsp', 'pinch'];
 const PRICE_PER = ['pack', 'kg', 'piece'] as const;
+const PHASES: readonly StepPhase[] = ['ahead', 'prep', 'cook'];
 
 /** Thrown when a content file doesn't match the content format. */
 export class ContentError extends Error {}
@@ -75,6 +78,7 @@ export function parseRecipe(json: unknown): Recipe {
     steps: list(f.steps, 'steps').map(parseStep),
   };
   checkStepTools(recipe);
+  checkStepLinks(recipe.steps);
   return recipe;
 }
 
@@ -114,17 +118,47 @@ function parseIngredient(value: unknown): Ingredient {
 
 function parseStep(value: unknown): Step {
   const f = fields(value, 'step');
-  if (f.timer !== undefined && typeof f.timer !== 'boolean') {
-    throw new ContentError('step.timer must be true or false');
-  }
-  return {
+  const step: Step = {
     text: str(f.text, 'step.text'),
+    id: optStr(f.id, 'step.id'),
+    phase: f.phase === undefined ? undefined : oneOf(f.phase, PHASES, 'step.phase'),
     on: optStr(f.on, 'step.on'),
     heat: optNum(f.heat, 'step.heat'),
     minutes: optNum(f.minutes, 'step.minutes'),
-    timer: f.timer,
+    timer: optBool(f.timer, 'step.timer'),
+    handsOff: optBool(f.handsOff, 'step.handsOff'),
+    after: f.after === undefined ? undefined : parseAfter(fields(f.after, 'step.after')),
+    watch: optStr(f.watch, 'step.watch'),
     why: optStr(f.why, 'step.why'),
   };
+  if (step.handsOff && step.minutes === undefined) {
+    throw new ContentError(`hands-off step "${step.text}" needs minutes`);
+  }
+  return step;
+}
+
+function parseAfter(f: Fields): StepAfter {
+  return { step: str(f.step, 'step.after.step'), left: optNum(f.left, 'step.after.left') };
+}
+
+function checkStepLinks(steps: readonly Step[]) {
+  const seen = new Map<string, Step>();
+  for (const step of steps) {
+    if (step.after) {
+      const target = seen.get(step.after.step);
+      if (!target)
+        throw new ContentError(`step waits for "${step.after.step}", which isn't an earlier step`);
+      if (step.after.left !== undefined && step.after.left > (target.minutes ?? 0)) {
+        throw new ContentError(
+          `step waits for ${step.after.left} min left of "${step.after.step}", which is shorter`,
+        );
+      }
+    }
+    if (step.id) {
+      if (seen.has(step.id)) throw new ContentError(`two steps have the id "${step.id}"`);
+      seen.set(step.id, step);
+    }
+  }
 }
 
 function checkStepTools(recipe: Recipe) {
@@ -160,6 +194,12 @@ function str(value: unknown, name: string): string {
 
 function optStr(value: unknown, name: string): string | undefined {
   return value === undefined ? undefined : str(value, name);
+}
+
+function optBool(value: unknown, name: string): boolean | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'boolean') throw new ContentError(`${name} must be true or false`);
+  return value;
 }
 
 function num(value: unknown, name: string): number {

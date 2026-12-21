@@ -102,39 +102,72 @@
   ],
   "steps": [
     {
-      "text": "Check the parsley: slimy or smelly? Skip it, the dish still works."
+      "text": "Check the parsley: slimy or smelly? Skip it, the dish still works.",
+      "phase": "prep"
     },
     {
-      "text": "Thaw the prawns: closed bag under cold water, never warm. Squeeze the bag every 5 minutes.",
+      "text": "Thaw the prawns: closed bag under cold water, never warm.",
+      "id": "thaw",
+      "phase": "prep",
       "minutes": 15,
-      "timer": true
-    },
-    {
-      "text": "Fill the big pot with about 4 l of water, lid on, burner on high.",
-      "on": "pot",
-      "heat": 9,
-      "minutes": 10
-    },
-    {
-      "text": "While it heats: colander in the sink, mug by the stove. Cut 30 g butter, halve the lemon. Weigh 400 g of spaghetti and read its cooking time."
+      "timer": true,
+      "handsOff": true,
+      "watch": "Squeeze the bag every 5 minutes so the prawns separate."
     },
     {
       "text": "Measure 1 tsp pimentón and ¼ tsp cayenne into the small cup.",
+      "phase": "prep",
       "on": "cup",
       "why": "Pimentón burns in seconds, so it must be ready to tip in at once."
     },
     {
-      "text": "Dry the prawns well on kitchen paper. Pinch of salt."
+      "text": "Cut 30 g butter and halve the lemon.",
+      "phase": "prep"
     },
     {
-      "text": "Water boiling hard: lid off, add 1 heaped tbsp salt and the spaghetti. Stir 30 seconds. Timer: 1 minute less than the bag says.",
+      "text": "Weigh 400 g of spaghetti and read its cooking time on the bag.",
+      "phase": "prep"
+    },
+    {
+      "text": "Colander in the sink, a mug by the stove.",
+      "phase": "prep",
+      "on": "colander"
+    },
+    {
+      "text": "Fill the big pot with about 4 l of water, lid on, burner on high.",
+      "id": "boil",
+      "on": "pot",
+      "heat": 9,
+      "minutes": 10,
+      "timer": true,
+      "handsOff": true,
+      "watch": "Wait for big rolling bubbles."
+    },
+    {
+      "text": "Dry the prawns well on kitchen paper. Pinch of salt.",
+      "after": {
+        "step": "thaw"
+      }
+    },
+    {
+      "text": "Water boiling hard: lid off, add 1 heaped tbsp salt and the spaghetti. Stir 30 seconds.",
+      "id": "pasta",
+      "after": {
+        "step": "boil"
+      },
       "on": "pot",
       "heat": 9,
       "minutes": 9,
-      "timer": true
+      "timer": true,
+      "handsOff": true,
+      "watch": "Stir once or twice. Timer: 1 minute less than the bag says."
     },
     {
-      "text": "When the pasta has about 7 minutes left: cold pan with 6 tbsp oil and 1 heaped tbsp frozen garlic, then burner on. Stir until pale golden, 2–3 minutes.",
+      "text": "Cold pan: 6 tbsp oil and 1 heaped tbsp frozen garlic, then burner on. Stir until pale golden.",
+      "after": {
+        "step": "pasta",
+        "left": 7
+      },
       "on": "pan",
       "heat": 5,
       "minutes": 3,
@@ -144,7 +177,7 @@
       "text": "Burner up. Prawns in, one layer, 2 minutes. Flip, 1–2 minutes more, until pink and a loose C.",
       "on": "pan",
       "heat": 7,
-      "minutes": 2,
+      "minutes": 4,
       "timer": true
     },
     {
@@ -154,10 +187,14 @@
     },
     {
       "text": "Pasta done? Bite a strand. Pot off. Save 1 mug of pasta water, then drain. Don't rinse.",
-      "on": "pot"
+      "after": {
+        "step": "pasta"
+      },
+      "on": "pot",
+      "heat": 0
     },
     {
-      "text": "Pasta back in the pot with everything from the pan and 4 tbsp pasta water. Low heat, toss 1 minute until shiny, then off.",
+      "text": "Pasta back in the pot with everything from the pan and 4 tbsp pasta water. Low heat, toss until shiny, then off.",
       "on": "pot",
       "heat": 3,
       "minutes": 1

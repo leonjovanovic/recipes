@@ -37,13 +37,27 @@ export type Ingredient = {
   readonly text?: string;
 };
 
+/** When a step happens: the day before, in "Before you start", or while cooking (the default). */
+export type StepPhase = 'ahead' | 'prep' | 'cook';
+
+/** A step waits for another one: until it's done, or until it has `left` minutes to go. */
+export type StepAfter = { readonly step: string; readonly left?: number };
+
 /** One cooking step. Heat is the induction setting, 0 = off. */
 export type Step = {
   readonly text: string;
+  /** Needed when another step points to this one with `after`. */
+  readonly id?: string;
+  readonly phase?: StepPhase;
   readonly on?: string;
   readonly heat?: number;
   readonly minutes?: number;
   readonly timer?: boolean;
+  /** Runs by itself once started (boiling, oven, rice cooker): its timer moves to the running cards. */
+  readonly handsOff?: boolean;
+  readonly after?: StepAfter;
+  /** What to keep an eye on while a hands-off step runs. */
+  readonly watch?: string;
   readonly why?: string;
 };
 

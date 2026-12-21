@@ -95,7 +95,19 @@ content/
 | `ingredients` | yes | Each one: `product` (a product id) or `name` (no product, e.g. salt, water), `amount` + `unit` (`g`, `ml`, `piece`, `tbsp`, `tsp`, `pinch`), and optional `text` (how to say it: "2 packs", "about two-thirds of the bag"). |
 | `steps` | yes | In order. `text` (required, short), `on` (a kitchenware id), `heat` (induction 1–9, 0 = burner off), `minutes` (how long it takes), `timer` (true: the app offers a timer for `minutes`), `why` (a few words, only where knowing why changes what Leon does). |
 
+### Step timing (optional fields, added 21 Dec for the cooking mode)
+
+| Field | What it is |
+|---|---|
+| `id` | Short name, e.g. `"pasta"`. Needed when another step waits for this one. Unique in the recipe. |
+| `phase` | `ahead` (the day before, e.g. thaw in the fridge), `prep` (the "Before you start" list: thaw under water, measure spices, check the parsley) or `cook` (default). |
+| `handsOff` | `true`: the step runs by itself once started (water boiling, pasta cooking, oven, rice cooker). Needs `minutes`. Its timer moves to the running cards and the next step can start right away. |
+| `after` | `{ "step": "<id>" }`: wait until that step is done. `{ "step": "<id>", "left": 7 }`: start when it has 7 minutes left (this is how parallel work is written). The id must be an earlier step. Without `after`, a step comes when the previous one is done. |
+| `watch` | What to keep an eye on while a hands-off step runs ("Stir once or twice"). |
+
+Example: `{ "id": "pasta", "text": "Salt the water, add the spaghetti.", "on": "pot", "heat": 9, "minutes": 9, "timer": true, "handsOff": true, "watch": "Stir once or twice." }`, then `{ "text": "Cold pan: oil and garlic, then burner on.", "after": { "step": "pasta", "left": 7 }, "on": "pan", "heat": 5, "minutes": 3 }`.
+
 ## Notes for later
-- Steps are simple on purpose. They get extended when the cooking mode is designed (parallel work, what to watch, prep). New fields get added to format 1 only if old files still read fine, otherwise format 2.
+- New fields get added to format 1 only if old files still read fine (like the step timing fields), otherwise format 2.
 - One product per ingredient for now. **Improvement noted:** allow other stores' versions of an ingredient (e.g. Dia garlic as a second choice).
 - Later (v2): a fresh option next to frozen or canned products.
