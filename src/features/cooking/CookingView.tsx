@@ -70,9 +70,7 @@ export function CookingView({ session }: { session: CookSession }) {
         </Text>
       )}
       <ComingSteps session={session} />
-      {session.allDone && (
-        <Button label="Done cooking → How was it?" onPress={session.doneCooking} />
-      )}
+      {session.allDone && <Button label="Finish & rate it →" onPress={session.doneCooking} />}
       <Text style={styles.stop} onPress={() => setStopping('ask')} accessibilityRole="button">
         ■ Stop cooking
       </Text>
