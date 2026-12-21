@@ -1,7 +1,9 @@
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { aisleName, euroText, STORE_NAMES } from '@/core/productText';
 import { Button } from '@/ui/Button';
+import { ConfirmDialog } from '@/ui/ConfirmDialog';
 import { goBackOrHome } from '@/ui/navigation';
 import { Screen } from '@/ui/Screen';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
@@ -12,13 +14,8 @@ import { useShoppingList } from './useShoppingList';
 /** Shopping list by store and aisle, with ticks, recipe tabs and "Done shopping". */
 export function ShoppingListScreen() {
   const list = useShoppingList();
-  const confirmFinish = () => {
-    if (list.unticked === 0) return list.finish();
-    Alert.alert(`${list.unticked} not ticked`, 'Done shopping anyway?', [
-      { text: 'Keep shopping', style: 'cancel' },
-      { text: 'Done', onPress: list.finish },
-    ]);
-  };
+  const [asking, setAsking] = useState(false);
+  const confirmFinish = () => (list.unticked.length === 0 ? list.finish() : setAsking(true));
   return (
     <Screen>
       <Text style={styles.back} onPress={goBackOrHome} accessibilityRole="button">
@@ -73,8 +70,42 @@ export function ShoppingListScreen() {
       <Text style={styles.link} onPress={list.editKitchenCheck} accessibilityRole="button">
         Edit kitchen check
       </Text>
+      <ConfirmDialog
+        visible={asking}
+        title={notTickedTitle(list.unticked.length)}
+        cancel={{ label: 'Keep shopping', onPress: () => setAsking(false) }}
+        confirm={{
+          label: 'Done',
+          onPress: () => {
+            setAsking(false);
+            list.finish();
+          },
+        }}
+        onClose={() => setAsking(false)}
+      >
+        <Text style={styles.dialogText}>Still not in the basket:</Text>
+        <View style={styles.missing}>
+          {list.unticked.slice(0, MISSING_SHOWN).map((item) => (
+            <Text key={item.key} style={styles.missingItem}>
+              • {item.name}
+            </Text>
+          ))}
+          {list.unticked.length > MISSING_SHOWN && (
+            <Text style={styles.meta}>and {list.unticked.length - MISSING_SHOWN} more</Text>
+          )}
+        </View>
+        <Text style={styles.dialogText}>
+          Done shopping anyway? You can still come back to the list.
+        </Text>
+      </ConfirmDialog>
     </Screen>
   );
+}
+
+const MISSING_SHOWN = 5;
+
+function notTickedTitle(count: number): string {
+  return count === 1 ? '1 thing not ticked' : `${count} things not ticked`;
 }
 
 function Tab({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
@@ -128,6 +159,19 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     marginTop: spacing.xs,
   },
+  dialogText: {
+    fontFamily: fonts.regular,
+    fontSize: fontSize.md,
+    lineHeight: 22,
+    color: colors.text,
+  },
+  missing: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    gap: spacing.xs,
+  },
+  missingItem: { fontFamily: fonts.medium, fontSize: fontSize.md, color: colors.text },
   link: {
     textAlign: 'center',
     fontFamily: fonts.medium,

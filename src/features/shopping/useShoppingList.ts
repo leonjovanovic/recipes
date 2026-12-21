@@ -29,7 +29,7 @@ export function useShoppingList() {
     groups: groupByStore(items),
     count: items.length,
     tickedCount: items.filter((item) => ticks.has(item.key)).length,
-    unticked: allItems.filter((item) => !ticks.has(item.key)).length,
+    unticked: allItems.filter((item) => !ticks.has(item.key)),
     total: totalEuro(items),
     isTicked: (key: string) => ticks.has(key),
     toggle: (key: string) => setTicked(db, key, !ticks.has(key)),
