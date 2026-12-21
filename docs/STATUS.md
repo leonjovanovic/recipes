@@ -2,6 +2,17 @@
 
 New chat? Read `docs/HANDOVER.md` first.
 
+## New in chat 4 (22 Dec 2026): new flow, waiting for Leon's test in Expo Go
+- **Tabs:** This week and Recipes at the bottom, round Profile button at the top right. Picked recipes no longer show twice on one page.
+- **This week:** road with three stops (Kitchen check → Shop → Cook; tap a done one to open it again), chalkboard card for the recipe being cooked, "Ready to cook" rows. Bar above the tabs on Recipes while cooking.
+- **Every other page:** back arrow + title on top and the main button at the bottom stay on screen (not the step button in cooking mode: it stays after the actions, so none is missed). "Start cooking" is quiet (sand) until every row is ticked.
+- **Fixed:** "‹ This week" on the kitchen check or shopping list could open the shopping list again; the phone's back button on Ingredients left the kitchen check; taking the last recipe out of This week kept the old kitchen answers and shopping ticks.
+- **Checked:** types, lint, 108 tests, Android bundle, and the whole loop in a browser at phone size. **Only on the phone:** the phone's back button, product photos in the new pages, touch feel.
+- **Next:** Leon tests → deep code check against `../spanish` and `../workout` (he doesn't trust the older model's code) → kitchen check, shopping and cooking pages if he wants drafts → recipe skill update.
+- **Claude can run the app itself:** `npx expo export --platform web` in the cloud copy with `productPhotos.ts` swapped for a web version, served with the two cross-origin headers, Chrome with `--enable-features=SharedArrayBuffer` and `Atomics.pause` removed, GitHub answers faked from the repo. Mock-ups as PNG pictures (real fonts and colours), looked at first: the chat widget showed white on white.
+
+The parts below about the Library, This week box and "‹ This week" links describe the state before this change.
+
 ## Where we are (21 Dec 2026, end of chat 3)
 The whole loop works in Expo Go and Leon tested it on his phone: Sync → Library / This week → kitchen check → shopping list → cooking mode → How was it (+ notes). Profile with recipe sync, gist backup and version. Everything is committed and pushed (last: `e1617c8`).
 
@@ -27,6 +38,8 @@ The whole loop works in Expo Go and Leon tested it on his phone: Sync → Librar
 APK (all 4 repo secrets are set) and test on the real app: timer alerts, banner, +1 / −1 timing, backup sign-in → update the recipe skill in Leon's Claude account → new recipes when Leon wants them → smaller items. Details: `docs/HANDOVER.md` section 5.
 
 ## Open items
+- A new recipe added mid-week keeps last time's shopping ticks, so something already bought (and maybe used up) shows as in the basket. Needs Leon's decision.
+- A timer started in "Before you start" doesn't show on This week or in the cooking bar until "Start cooking" is tapped (from the code; the phone alert should still ring in the APK).
 - Recipe skill: the repo copy is `skills/recipe-skill/SKILL.md`. The copy in Leon's Claude account is older: it misses the "amounts in every action" rule and `packMinutes` (chat 3). Offer the update with propose_skills (edits). Keep both the same when it changes.
 - Timer alerts and the banner are off in Expo Go (it refuses the channel, like in the workout app); test them in the APK. The APK has `USE_EXACT_ALARM` and a white pot notification icon (`assets/images/notification-icon.png`).
 - Done in chat 3: OAuth App "Cookbook" (gist scope; callbacks `cookbook://oauth` and the Mac's Expo Go address `exps://ftgmgj4-anonymous-8081.exp.direct/--/oauth`) and all 4 repo secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`). On the PC: a `.env` with the OAuth id + secret and the PC's Expo Go callback are still needed (`docs/HANDOVER.md` section 4).

@@ -3,10 +3,10 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { Product, Recipe } from '@/core/content';
 import { amountText } from '@/core/library';
+import { Button } from '@/ui/Button';
 import { HowList } from '@/ui/HowList';
-import { goBackOrHome } from '@/ui/navigation';
+import { PageScreen } from '@/ui/PageScreen';
 import { PickButton } from '@/ui/PickButton';
-import { Screen } from '@/ui/Screen';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 import { VerdictPill } from '@/ui/VerdictPill';
 
@@ -18,10 +18,12 @@ export function RecipeScreen({ id }: { id: string }) {
   const page = useRecipePage(id);
   const recipe = page.recipe;
   return (
-    <Screen>
-      <Text style={styles.back} onPress={goBackOrHome} accessibilityRole="button">
-        ‹ Recipes
-      </Text>
+    <PageScreen
+      title="Recipe"
+      footer={
+        recipe && !page.picked && <Button label="+ Add to this week" onPress={page.togglePick} />
+      }
+    >
       {!recipe ? (
         <Text style={styles.body}>This recipe isn&apos;t on the phone (any more).</Text>
       ) : (
@@ -38,7 +40,7 @@ export function RecipeScreen({ id }: { id: string }) {
             onDelete={page.deleteNote}
           />
           <Text style={styles.body}>{recipe.about}</Text>
-          <PickButton picked={page.picked} onPress={page.togglePick} long />
+          {page.picked && <PickButton picked onPress={page.togglePick} />}
           <Section title="Kitchenware">
             <Text style={styles.body}>
               {recipe.kitchenware.map((item) => item.name).join(' · ')}
@@ -65,7 +67,7 @@ export function RecipeScreen({ id }: { id: string }) {
           {recipe.keeps && <Text style={styles.meta}>Keeps: {recipe.keeps}</Text>}
         </>
       )}
-    </Screen>
+    </PageScreen>
   );
 }
 
@@ -102,12 +104,6 @@ function ingredientName(
 }
 
 const styles = StyleSheet.create({
-  back: {
-    marginTop: spacing.lg,
-    fontFamily: fonts.medium,
-    fontSize: fontSize.md,
-    color: colors.neutralText,
-  },
   head: { gap: spacing.sm },
   title: { fontFamily: fonts.title, fontSize: fontSize.xxl, color: colors.text },
   meta: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.textMuted },

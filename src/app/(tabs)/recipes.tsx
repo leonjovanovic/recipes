@@ -1,6 +1,6 @@
 import { LibraryScreen } from '@/features/library/LibraryScreen';
 
-/** Start screen: the recipe list. */
-export default function HomeRoute() {
+/** Second tab: all recipes. */
+export default function RecipesRoute() {
   return <LibraryScreen />;
 }

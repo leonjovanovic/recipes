@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, Vibration, View } from 'react-native';
 
 import { timeLeft } from '@/core/cooking';
-import { goBackOrHome } from '@/ui/navigation';
 import { Button } from '@/ui/Button';
 import { NoteDialog } from '@/ui/NoteDialog';
+import { PageScreen } from '@/ui/PageScreen';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 import { timeOfDay } from '@/ui/timeText';
 
@@ -17,7 +17,7 @@ import type { CookSession } from './useCookSession';
 
 const TIME_UP_BUZZ = [0, 400, 200, 400, 200, 400];
 
-/** The cooking screen: timers on top, the step to do now, what comes next, Stop cooking at the very bottom. */
+/** The cooking screen: timers on top, the step to do now, what comes next, Stop cooking last. The step's button comes after its actions (not pinned), so no action is missed. */
 export function CookingView({ session }: { session: CookSession }) {
   const [sheet, setSheet] = useState(false);
   const [stopping, setStopping] = useState<'ask' | 'note' | null>(null);
@@ -31,14 +31,13 @@ export function CookingView({ session }: { session: CookSession }) {
   }, [timeUpCount]);
   const current = session.current;
   return (
-    <>
-      <View style={styles.top}>
-        <Text style={styles.link} onPress={goBackOrHome} accessibilityRole="button">
-          ‹ This week
-        </Text>
-        <Text style={styles.meta}>ready at about {timeOfDay(session.finishAt)}</Text>
-      </View>
-      <Text style={styles.recipe}>{session.recipe.title}</Text>
+    <PageScreen
+      title={session.recipe.title}
+      subtitle={`ready at about ${timeOfDay(session.finishAt)}`}
+      footer={
+        session.allDone && <Button label="Finish & rate it →" onPress={session.doneCooking} />
+      }
+    >
       <RunningNow
         items={session.timers}
         state={session.state}
@@ -70,7 +69,6 @@ export function CookingView({ session }: { session: CookSession }) {
         </Text>
       )}
       <ComingSteps session={session} />
-      {session.allDone && <Button label="Finish & rate it →" onPress={session.doneCooking} />}
       <Text style={styles.stop} onPress={() => setStopping('ask')} accessibilityRole="button">
         ■ Stop cooking
       </Text>
@@ -111,30 +109,11 @@ export function CookingView({ session }: { session: CookSession }) {
         }}
         onClose={() => setStopping(null)}
       />
-    </>
+    </PageScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  top: {
-    marginTop: spacing.sm,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  link: {
-    fontFamily: fonts.medium,
-    fontSize: fontSize.md,
-    color: colors.neutralText,
-    paddingVertical: spacing.xs,
-  },
-  meta: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.textMuted },
-  recipe: {
-    marginTop: -spacing.sm,
-    fontFamily: fonts.title,
-    fontSize: fontSize.lg + 2,
-    color: colors.text,
-  },
   stepHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   heading: { flex: 1, fontFamily: fonts.bold, fontSize: fontSize.sm, color: colors.neutralText },
   allSteps: {

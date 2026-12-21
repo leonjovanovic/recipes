@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import type { Verdict } from '@/core/library';
 import { goBackOrHome } from '@/ui/navigation';
 import { NoteDialog } from '@/ui/NoteDialog';
+import { PageScreen } from '@/ui/PageScreen';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
 import type { CookSession } from './useCookSession';
@@ -33,8 +34,7 @@ const CHOICES: readonly { verdict: Verdict; title: string; text: string; ask: st
 export function FinishView({ session }: { session: CookSession }) {
   const [chosen, setChosen] = useState<(typeof CHOICES)[number] | null>(null);
   return (
-    <>
-      <Text style={styles.title}>Enjoy! How was it?</Text>
+    <PageScreen title="Enjoy! How was it?">
       <Text style={styles.meta}>
         {session.recipe.title} · cooked in {session.cookedMinutes} min
       </Text>
@@ -63,17 +63,11 @@ export function FinishView({ session }: { session: CookSession }) {
         }}
         onClose={() => setChosen(null)}
       />
-    </>
+    </PageScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  title: {
-    marginTop: spacing.xl,
-    fontFamily: fonts.title,
-    fontSize: fontSize.xxl,
-    color: colors.text,
-  },
   meta: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.textMuted },
   choice: {
     backgroundColor: colors.surface,

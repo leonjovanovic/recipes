@@ -3,8 +3,8 @@ import { StyleSheet, Text } from 'react-native';
 
 import { Button } from '@/ui/Button';
 import { ConfirmDialog } from '@/ui/ConfirmDialog';
-import { goBackOrHome } from '@/ui/navigation';
-import { colors, fonts, fontSize, spacing } from '@/ui/theme';
+import { PageScreen } from '@/ui/PageScreen';
+import { colors, fonts, fontSize } from '@/ui/theme';
 import { timeOfDay } from '@/ui/timeText';
 
 import { nextOpenKey, prepItems } from './prepItems';
@@ -13,7 +13,7 @@ import type { CookSession } from './useCookSession';
 
 /**
  * "Before you start": the day-before check, pans to wash and the prep steps, then Start cooking.
- * One row is open at a time with its actions; Done ticks it and opens the next one, unticking opens it.
+ * Start cooking stays at the bottom, quiet until everything is ticked. One row is open at a time with its actions; Done ticks it and opens the next one, unticking opens it.
  */
 export function BeforeYouStart({ session }: { session: CookSession }) {
   const [asking, setAsking] = useState(false);
@@ -22,14 +22,19 @@ export function BeforeYouStart({ session }: { session: CookSession }) {
   const notTicked = items.filter((item) => !item.ticked);
   const start = () => (notTicked.length === 0 ? session.startCooking() : setAsking(true));
   return (
-    <>
-      <Text style={styles.back} onPress={goBackOrHome} accessibilityRole="button">
-        ‹ This week
-      </Text>
-      <Text style={styles.title}>Before you start</Text>
+    <PageScreen
+      title="Before you start"
+      subtitle={session.recipe.title}
+      footer={
+        <Button
+          label="Start cooking →"
+          tone={notTicked.length === 0 ? 'primary' : 'soft'}
+          onPress={start}
+        />
+      }
+    >
       <Text style={styles.meta}>
-        {session.recipe.title} · {items.length} things · ready ≈ {timeOfDay(session.finishAt)} if
-        you start now
+        {items.length} things · ready ≈ {timeOfDay(session.finishAt)} if you start now
       </Text>
       {items.map((item) => (
         <PrepRow
@@ -48,7 +53,6 @@ export function BeforeYouStart({ session }: { session: CookSession }) {
         />
       ))}
       <Text style={styles.meta}>Tap any row to open it again. Done opens the next one.</Text>
-      <Button label="Start cooking →" onPress={start} />
       <Text style={styles.meta}>
         Ticking a timed step (like thawing) starts its timer. It keeps running while you cook.
       </Text>
@@ -74,24 +78,11 @@ export function BeforeYouStart({ session }: { session: CookSession }) {
         ))}
         <Text style={styles.text}>Start cooking anyway?</Text>
       </ConfirmDialog>
-    </>
+    </PageScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  back: {
-    marginTop: spacing.sm,
-    alignSelf: 'flex-start',
-    paddingVertical: spacing.xs,
-    fontFamily: fonts.medium,
-    fontSize: fontSize.md,
-    color: colors.neutralText,
-  },
-  title: {
-    fontFamily: fonts.title,
-    fontSize: fontSize.xxl,
-    color: colors.text,
-  },
   meta: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.textMuted },
   text: {
     flex: 1,

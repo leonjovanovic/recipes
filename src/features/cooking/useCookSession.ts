@@ -1,13 +1,12 @@
 import { router } from 'expo-router';
 
 import {
+  activeSteps,
   currentStep,
   planCooking,
-  runningSteps,
   stepsByPhase,
   upcomingSteps,
   finishTime,
-  timerBase,
   type PlannedStep,
 } from '@/core/cooking';
 import { mergeTools } from '@/core/kitchenCheck';
@@ -74,14 +73,7 @@ export function useCookSession(recipeId: string) {
     planned,
     phases,
     current,
-    timers: [
-      ...runningSteps(planned),
-      ...(current &&
-      !current.step.handsOff &&
-      timerBase(current.step, state.get(current.index)) !== undefined
-        ? [current]
-        : []),
-    ],
+    timers: activeSteps(planned, state),
     upcoming: upcomingSteps(planned, planned.length),
     finishAt: finishTime(planned),
     stepNumber: current ? current.index + 1 : recipe.steps.length,

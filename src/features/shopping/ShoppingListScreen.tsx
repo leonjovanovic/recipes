@@ -4,8 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { aisleName, euroText, STORE_NAMES } from '@/core/productText';
 import { Button } from '@/ui/Button';
 import { ConfirmDialog } from '@/ui/ConfirmDialog';
-import { goBackOrHome } from '@/ui/navigation';
-import { Screen } from '@/ui/Screen';
+import { PageScreen } from '@/ui/PageScreen';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
 import { ShoppingItemRow } from './ShoppingItemRow';
@@ -17,11 +16,11 @@ export function ShoppingListScreen() {
   const [asking, setAsking] = useState(false);
   const confirmFinish = () => (list.unticked.length === 0 ? list.finish() : setAsking(true));
   return (
-    <Screen>
-      <Text style={styles.back} onPress={goBackOrHome} accessibilityRole="button">
-        ‹ This week
-      </Text>
-      <Text style={styles.title}>Shopping list</Text>
+    <PageScreen
+      title="Shopping list"
+      subtitle={`${list.tickedCount} of ${list.count} in the basket · about ${euroText(list.total)}`}
+      footer={<Button label="Done shopping →" onPress={confirmFinish} />}
+    >
       <View style={styles.tabs}>
         <Tab label="All" active={!list.onlyRecipe} onPress={() => list.setOnlyRecipe(undefined)} />
         {list.recipes.map((recipe) => (
@@ -33,18 +32,13 @@ export function ShoppingListScreen() {
           />
         ))}
       </View>
-      <View style={styles.progressWrap}>
-        <Text style={styles.meta}>
-          {list.tickedCount} of {list.count} in the basket · about {euroText(list.total)}
-        </Text>
-        <View style={styles.track}>
-          <View
-            style={[
-              styles.fill,
-              { width: `${list.count ? (100 * list.tickedCount) / list.count : 0}%` },
-            ]}
-          />
-        </View>
+      <View style={styles.track}>
+        <View
+          style={[
+            styles.fill,
+            { width: `${list.count ? (100 * list.tickedCount) / list.count : 0}%` },
+          ]}
+        />
       </View>
       {list.count === 0 && <Text style={styles.meta}>Nothing to buy: you have everything.</Text>}
       {list.groups.map((group) => (
@@ -66,7 +60,6 @@ export function ShoppingListScreen() {
           ))}
         </View>
       ))}
-      <Button label="Done shopping →" onPress={confirmFinish} />
       <Text style={styles.link} onPress={list.editKitchenCheck} accessibilityRole="button">
         Edit kitchen check
       </Text>
@@ -98,7 +91,7 @@ export function ShoppingListScreen() {
           Done shopping anyway? You can still come back to the list.
         </Text>
       </ConfirmDialog>
-    </Screen>
+    </PageScreen>
   );
 }
 
@@ -124,13 +117,6 @@ function Tab({ label, active, onPress }: { label: string; active: boolean; onPre
 }
 
 const styles = StyleSheet.create({
-  back: {
-    marginTop: spacing.lg,
-    fontFamily: fonts.medium,
-    fontSize: fontSize.md,
-    color: colors.neutralText,
-  },
-  title: { fontFamily: fonts.title, fontSize: fontSize.xxl, color: colors.text },
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tab: {
     maxWidth: '100%',
@@ -142,7 +128,6 @@ const styles = StyleSheet.create({
   tabOn: { backgroundColor: colors.text },
   tabText: { fontFamily: fonts.medium, fontSize: fontSize.sm, color: colors.neutralText },
   tabTextOn: { color: colors.background },
-  progressWrap: { gap: spacing.xs },
   track: { height: 6, borderRadius: 3, backgroundColor: colors.neutralSoft },
   fill: { height: 6, borderRadius: 3, backgroundColor: colors.green },
   meta: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.textMuted },

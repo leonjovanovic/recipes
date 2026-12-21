@@ -1,7 +1,7 @@
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
-import { goBackOrHome } from '@/ui/navigation';
-import { Screen } from '@/ui/Screen';
+import { PageScreen } from '@/ui/PageScreen';
+import { colors, fonts, fontSize } from '@/ui/theme';
 
 import { BeforeYouStart } from './BeforeYouStart';
 import { CookingView } from './CookingView';
@@ -15,16 +15,16 @@ export function CookScreen({ id }: { id: string }) {
   useTimerAlerts(session);
   if (!session) {
     return (
-      <Screen>
-        <Text onPress={goBackOrHome}>This recipe isn&apos;t on the phone (any more). ‹ Back</Text>
-      </Screen>
+      <PageScreen title="Cooking">
+        <Text style={styles.text}>This recipe isn&apos;t on the phone (any more).</Text>
+      </PageScreen>
     );
   }
-  return (
-    <Screen>
-      {session.view === 'prep' && <BeforeYouStart session={session} />}
-      {session.view === 'cook' && <CookingView session={session} />}
-      {session.view === 'finish' && <FinishView session={session} />}
-    </Screen>
-  );
+  if (session.view === 'prep') return <BeforeYouStart session={session} />;
+  if (session.view === 'cook') return <CookingView session={session} />;
+  return <FinishView session={session} />;
 }
+
+const styles = StyleSheet.create({
+  text: { fontFamily: fonts.regular, fontSize: fontSize.md, color: colors.text },
+});

@@ -14,7 +14,8 @@ export const colors = {
   text: '#2A2420',
   textMuted: '#7A6E64',
   primary: '#B06A45',
-  primarySoft: '#F3E3D8',
+  /** Warm sand behind terracotta text (22 Dec: it was a rose tint, Leon didn't like it). */
+  primarySoft: '#EFE6D8',
   primaryText: '#8A4E2C',
   /** Small labels like "BIG POT · HEAT 9". */
   label: '#9A4A12',
@@ -25,6 +26,13 @@ export const colors = {
   amberSoft: '#FAEEDA',
   amberText: '#854F0B',
   amberLight: '#E9C48F',
+  /** The dark "chalkboard" of the recipe being cooked (card on This week, bar above the tabs). */
+  board: '#2A2420',
+  onBoard: '#FBF7F1',
+  boardMuted: '#E3DACD',
+  boardTrack: '#51463D',
+  boardGreen: '#9DBB6A',
+  boardGreenText: '#C3D6A0',
   red: '#B3261E',
   redLine: '#E5B2AC',
 } as const;

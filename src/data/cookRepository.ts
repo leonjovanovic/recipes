@@ -1,4 +1,4 @@
-import { and, desc, eq, isNotNull, like } from 'drizzle-orm';
+import { and, desc, eq, like } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo } from 'react';
 
@@ -7,10 +7,9 @@ import { stepsByPhase, timeLeft, timerBase, type CookState, type StepState } fro
 import type { RecipeNote, Verdict } from '@/core/library';
 
 import { useDatabase, type DbExecutor } from './db';
-import { clearKitchenCheck } from './kitchenCheckRepository';
 import { setVerdict } from './progressRepository';
-import { cookStep, cookTick, recipeNote, recipeProgress } from './schema';
-import { writeSetting } from './settingsRepository';
+import { cookStep, cookTick, recipeNote } from './schema';
+import { resetWeekIfEmpty } from './weekRepository';
 
 const MINUTE_MS = 60_000;
 
@@ -260,18 +259,6 @@ export function clearCooking(db: DbExecutor, recipeId: string) {
   db.delete(cookTick)
     .where(like(cookTick.key, `${recipeId}|%`))
     .run();
-}
-
-function resetWeekIfEmpty(db: DbExecutor) {
-  const stillPicked = db
-    .select()
-    .from(recipeProgress)
-    .where(isNotNull(recipeProgress.pickedAt))
-    .all();
-  if (stillPicked.length === 0) {
-    clearKitchenCheck(db);
-    writeSetting(db, 'weekStage', 'picking');
-  }
 }
 
 function save(db: DbExecutor, recipeId: string, stepIndex: number, own: StepState) {

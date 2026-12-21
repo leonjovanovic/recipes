@@ -95,6 +95,59 @@ export function runningSteps(planned: readonly PlannedStep[]): PlannedStep[] {
   return planned.filter((entry) => RUNNING.includes(entry.status)).sort((a, b) => a.end - b.end);
 }
 
+/** Everything running alongside: hands-off steps, and the step to do now when its own timer runs. */
+export function activeSteps(planned: readonly PlannedStep[], state: CookState): PlannedStep[] {
+  const current = currentStep(planned);
+  const ownTimer =
+    current &&
+    !current.step.handsOff &&
+    timerBase(current.step, state.get(current.index)) !== undefined;
+  return ownTimer ? [...runningSteps(planned), current] : runningSteps(planned);
+}
+
+/** The running step to keep an eye on, for the "Cooking now" card and bar. */
+export type WatchedStep = {
+  readonly title: string;
+  /** Time left on its timer in ms; undefined when it runs without a timer. */
+  readonly left?: number;
+  /** Share of the timer that is left (0–1). */
+  readonly share: number;
+  readonly paused: boolean;
+};
+
+/** What the recipe being cooked is doing: the timer that ends first (or a step without one), how many more run, and the step to do. */
+export type CookingSummary = {
+  readonly watched?: WatchedStep;
+  readonly moreRunning: number;
+  readonly current?: PlannedStep;
+  readonly allDone: boolean;
+};
+
+/** Sums up a recipe being cooked in a few lines. A running timer comes before a paused one and before a step without a timer. */
+export function cookingSummary(recipe: Recipe, state: CookState, now: number): CookingSummary {
+  const planned = planCooking(recipe, state, now);
+  const running = activeSteps(planned, state)
+    .map((entry) => watchedStep(entry, state.get(entry.index), now))
+    .sort((a, b) => urgency(a) - urgency(b));
+  return {
+    watched: running[0],
+    moreRunning: Math.max(0, running.length - 1),
+    current: currentStep(planned),
+    allDone: stepsByPhase(recipe).cook.every((index) => state.get(index)?.doneAt !== undefined),
+  };
+}
+
+function watchedStep(entry: PlannedStep, own: StepState | undefined, now: number): WatchedStep {
+  const left = timeLeft(entry.step, own, now);
+  const share = left === undefined ? 1 : left / barLength(entry.step, own);
+  return { title: entry.step.title, left, share, paused: own?.pausedAt !== undefined };
+}
+
+function urgency({ left, paused }: WatchedStep): number {
+  if (left === undefined) return Number.MAX_VALUE;
+  return paused ? Number.MAX_SAFE_INTEGER : left;
+}
+
 const RUNNING: readonly StepStatus[] = ['running', 'paused', 'timeUp'];
 
 /** Time left on a started timer, counting a pause; undefined when no timer runs (not started, or optional and not used). */

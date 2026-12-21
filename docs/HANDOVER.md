@@ -1,4 +1,4 @@
-# HANDOVER: read this first (updated 21 Dec 2026, end of chat 3)
+# HANDOVER: read this first (updated 22 Dec 2026, chat 4: see "New in chat 4" in STATUS)
 
 Next chat: read this file, then `docs/STATUS.md` (where we are, next steps, open items), `docs/02-app-brief.md` (what Leon wants, every decision), `docs/03-content-spec.md` (content format) and `AGENTS.md` (engineering rules). Don't re-ask what is decided in these files.
 
@@ -28,7 +28,7 @@ Cookbook (Expo 58, Android, offline, SQLite) is Leon's cooking loop, not a class
 
 - Decisions: `docs/02-app-brief.md`. Content format and writing rules: `docs/03-content-spec.md`. Code map and why: `docs/ARCHITECTURE.md`.
 - Content: `content/recipes/*.json` (4), `content/products/*.json` (18 Mercadona), `content/store-gems.md`.
-- Layers: `src/core` (pure logic + tests: parseContent, syncPlan, library, kitchenCheck, shoppingList, cooking, timerAlerts, cloudSync, packMinutes, …), `src/data` (SQLite, repositories, contentSync, timerNotifications, backup + gistBackup + githubAuth + secrets + cloudSyncService, packMinutesRepository, appVersion), `src/features/{library,recipe,kitchenCheck,shopping,cooking,timerBanner,profile,cloud,contentSync}`, `src/ui`.
+- Layers: `src/core` (pure logic + tests: parseContent, syncPlan, library, kitchenCheck, shoppingList, cooking, timerAlerts, cloudSync, packMinutes, …), `src/data` (SQLite, repositories, contentSync, timerNotifications, backup + gistBackup + githubAuth + secrets + cloudSyncService, packMinutesRepository, appVersion), `src/features/{week,library,recipe,kitchenCheck,shopping,cooking,timerBanner,profile,cloud,contentSync}`, `src/ui`.
 - Recipe skill: `skills/recipe-skill/SKILL.md` (repo copy is the newest; see STATUS open items).
 - The Spanish and workout apps sit next to this repo on both computers (`../spanish`, `../workout`). The backup code is copied from Spanish.
 

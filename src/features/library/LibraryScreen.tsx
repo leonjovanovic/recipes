@@ -1,36 +1,21 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
+import { useNeedsAttention } from '@/data/useNeedsAttention';
 import { Screen } from '@/ui/Screen';
-import { colors, fonts, fontSize, spacing } from '@/ui/theme';
+import { TabHeader } from '@/ui/TabHeader';
+import { colors, fonts, fontSize } from '@/ui/theme';
 
 import { FilterTabs } from './FilterTabs';
-import { ProfileButton } from './ProfileButton';
 import { RecipeRow } from './RecipeRow';
-import { ThisWeekBox } from './ThisWeekBox';
 import { useLibrary } from './useLibrary';
 
-/** Start screen: this week's recipes on top, then all recipes to add from. */
+/** Recipes tab: all recipes with filters, to read and to add to this week. */
 export function LibraryScreen() {
   const library = useLibrary();
   const notAgain = library.filter === 'not-again';
   return (
     <Screen>
-      <View style={styles.titleRow}>
-        <Text style={styles.title}>This week</Text>
-        <ProfileButton />
-      </View>
-      <ThisWeekBox
-        week={library.week}
-        stage={library.stage}
-        cookingId={library.cookingId}
-        toBuyCount={library.toBuyCount}
-        onShoppingList={library.openShoppingList}
-        onOpen={library.openRecipe}
-        onCook={library.openCook}
-        onRemove={library.togglePick}
-        onKitchenCheck={library.openKitchenCheck}
-      />
-      <Text style={styles.heading}>Your recipes</Text>
+      <TabHeader title="Recipes" dot={useNeedsAttention()} />
       {notAgain ? (
         <Text style={styles.subheading}>Not again</Text>
       ) : (
@@ -63,23 +48,6 @@ export function LibraryScreen() {
 }
 
 const styles = StyleSheet.create({
-  titleRow: {
-    marginTop: spacing.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  title: {
-    fontFamily: fonts.title,
-    fontSize: fontSize.xxl,
-    color: colors.text,
-  },
-  heading: {
-    marginTop: spacing.sm,
-    fontFamily: fonts.title,
-    fontSize: fontSize.xl,
-    color: colors.text,
-  },
   subheading: { fontFamily: fonts.medium, fontSize: fontSize.md, color: colors.textMuted },
   empty: { fontFamily: fonts.regular, fontSize: fontSize.md, color: colors.textMuted },
   footer: {

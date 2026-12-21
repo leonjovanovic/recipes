@@ -6,9 +6,9 @@ import { useDrainStyle, usePulseStyle, useShimmerStyle } from './motion';
 import { colors } from './theme';
 
 /** A small green dot that slowly pulses: "this is running". */
-export function PulseDot() {
+export function PulseDot({ color = colors.green }: { color?: string }) {
   const style = usePulseStyle();
-  return <Animated.View style={[styles.dot, style]} />;
+  return <Animated.View style={[styles.dot, { backgroundColor: color }, style]} />;
 }
 
 /** Thin bar at the bottom of a timer row: green is the time left, it empties from left to right. */
@@ -37,7 +37,7 @@ export function ShimmerBar() {
 }
 
 const styles = StyleSheet.create({
-  dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: colors.green },
+  dot: { width: 9, height: 9, borderRadius: 5 },
   track: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, overflow: 'hidden' },
   drain: { alignSelf: 'flex-end', height: 4, backgroundColor: colors.green },
   shimmer: { height: 4, borderRadius: 2, backgroundColor: colors.amberLight },

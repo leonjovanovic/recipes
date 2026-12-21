@@ -1,6 +1,7 @@
 import type { Recipe, Step } from './content';
 import {
   clockText,
+  cookingSummary,
   currentStep,
   finishTime,
   planCooking,
@@ -181,5 +182,38 @@ describe('clockText', () => {
     [-5_000, '0:00'],
   ])('%d ms → %s', (ms, out) => {
     expect(clockText(ms)).toBe(out);
+  });
+});
+
+describe('cookingSummary', () => {
+  const recipe = { steps: STEPS } as unknown as Recipe;
+
+  /** Risk: the card shows a long timer while the one about to end stays hidden. */
+  it('watches the timer that ends first and counts the others', () => {
+    const state: CookState = new Map([
+      [0, { startedAt: T0 }],
+      [2, { startedAt: T0 }],
+    ]);
+    const summary = cookingSummary(recipe, state, T0 + MIN);
+    expect(summary.watched).toMatchObject({ title: 'Boil water', left: 9 * MIN, share: 0.9 });
+    expect(summary.moreRunning).toBe(1);
+  });
+
+  /** Risk: a paused timer with little time left hides one that really runs out. */
+  it('puts a running timer before a paused one', () => {
+    const state: CookState = new Map([
+      [0, { startedAt: T0 }],
+      [2, { startedAt: T0, pausedAt: T0 + MIN }],
+    ]);
+    expect(cookingSummary(recipe, state, T0 + 2 * MIN).watched?.title).toBe('Thaw prawns');
+  });
+
+  /** Risk: "All steps done" never shows because a prep timer still runs. */
+  it('is all done once every cook step is done, also while a prep timer runs', () => {
+    const cooked = [2, 3, 4, 5, 6, 7].map((index): [number, StepState] => [index, { doneAt: T0 }]);
+    const state: CookState = new Map([[0, { startedAt: T0 }], ...cooked]);
+    const summary = cookingSummary(recipe, state, T0 + MIN);
+    expect(summary.allDone).toBe(true);
+    expect(summary.watched?.title).toBe('Thaw prawns');
   });
 });
