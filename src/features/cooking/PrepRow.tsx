@@ -4,6 +4,7 @@ import { Button } from '@/ui/Button';
 import { HowList } from '@/ui/HowList';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
+import { PackStepper } from './PackStepper';
 import type { PrepItem } from './prepItems';
 
 type PrepRowProps = {
@@ -47,6 +48,7 @@ export function PrepRow({ item, open, onToggle, onOpen, onDone }: PrepRowProps) 
         <Head item={item} onTick={item.ticked ? onToggle : onDone} bold />
       </Pressable>
       <HowList step={step} small />
+      {item.pack && <PackStepper value={item.pack} />}
       {step.why && <Text style={styles.why}>Why: {step.why}</Text>}
       {item.ticked ? (
         <Button label="Not done yet" tone="soft" onPress={onToggle} />

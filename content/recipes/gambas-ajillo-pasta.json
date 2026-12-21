@@ -150,9 +150,14 @@
       "title": "Weigh the pasta",
       "how": [
         "Weigh 400 g of spaghetti.",
-        "Find the cooking time on the bag (for example \"10 min\") and remember it."
+        "Find the cooking time on the bag (for example \"10 min\") and set it below."
       ],
-      "phase": "prep"
+      "phase": "prep",
+      "packMinutes": {
+        "step": "pasta",
+        "product": "mercadona-spaghetti-1kg",
+        "minus": 1
+      }
     },
     {
       "title": "Get the colander and a mug ready",

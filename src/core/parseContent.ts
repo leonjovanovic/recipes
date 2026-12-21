@@ -5,6 +5,7 @@ import {
   type HowItem,
   type Ingredient,
   type Kitchenware,
+  type PackMinutes,
   type PackUnit,
   type Product,
   type Recipe,
@@ -33,7 +34,7 @@ const PHASES: readonly StepPhase[] = ['ahead', 'prep', 'cook'];
  * Version of the checks below. Raise it whenever a check changes: the next Sync then downloads
  * and checks every file again, so nothing saved under older rules reaches the screens.
  */
-export const CONTENT_CHECK_VERSION = 4;
+export const CONTENT_CHECK_VERSION = 5;
 
 /** Thrown when a content file doesn't match the content format. */
 export class ContentError extends Error {}
@@ -86,6 +87,7 @@ export function parseRecipe(json: unknown): Recipe {
   };
   checkStepTools(recipe);
   checkStepLinks(recipe.steps);
+  checkPackMinutes(recipe);
   return recipe;
 }
 
@@ -140,6 +142,10 @@ function parseStep(value: unknown): Step {
     watch: optStr(f.watch, 'step.watch'),
     ready: optStr(f.ready, 'step.ready'),
     why: optStr(f.why, 'step.why'),
+    packMinutes:
+      f.packMinutes === undefined
+        ? undefined
+        : parsePackMinutes(fields(f.packMinutes, 'step.packMinutes')),
   };
   if (step.how.length === 0)
     throw new ContentError(`step "${step.title}" needs at least one action`);
@@ -168,6 +174,29 @@ function parseHowItem(value: unknown): HowItem {
   if (typeof value === 'string') return { text: str(value, 'step.how') };
   const f = fields(value, 'step.how item');
   return { text: str(f.text, 'step.how.text'), timer: optBool(f.timer, 'step.how.timer') };
+}
+
+function parsePackMinutes(f: Fields): PackMinutes {
+  return {
+    step: str(f.step, 'step.packMinutes.step'),
+    product: str(f.product, 'step.packMinutes.product'),
+    minus: num(f.minus, 'step.packMinutes.minus'),
+  };
+}
+
+function checkPackMinutes(recipe: Recipe) {
+  const products = new Set(recipe.ingredients.map((item) => item.product));
+  for (const step of recipe.steps) {
+    const pack = step.packMinutes;
+    if (!pack) continue;
+    const target = recipe.steps.find((other) => other.id === pack.step);
+    if (!target?.timer)
+      throw new ContentError(
+        `pack minutes point to "${pack.step}", which isn't a step with a timer`,
+      );
+    if (!products.has(pack.product))
+      throw new ContentError(`pack minutes use "${pack.product}", which isn't an ingredient`);
+  }
 }
 
 function parseAfter(f: Fields): StepAfter {

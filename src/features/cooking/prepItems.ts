@@ -1,5 +1,6 @@
 import type { Step } from '@/core/content';
 import { clockText, timeLeft } from '@/core/cooking';
+import { timerMinutesFor } from '@/core/packMinutes';
 
 import type { CookSession } from './useCookSession';
 
@@ -11,7 +12,17 @@ export type PrepItem = {
   ticked: boolean;
   timer?: string;
   step?: Step;
+  /** The "minutes on the pack" stepper, on a step that asks for them. */
+  pack?: PackStepperValue;
   onToggle: () => void;
+};
+
+/** What the pack stepper shows and changes. */
+export type PackStepperValue = {
+  minutes: number;
+  timerMinutes: number;
+  minus: number;
+  onChange: (minutes: number) => void;
 };
 
 /** The day-before checks, the pans to wash and the prep steps, in that order. */
@@ -49,10 +60,23 @@ export function prepItems(session: CookSession): PrepItem[] {
             ? `${step.minutes} min`
             : undefined,
       step,
+      pack: packStepper(session, step),
       onToggle: () => session.togglePrepStep(index),
     };
   });
   return [...ahead, ...wash, ...prep];
+}
+
+function packStepper(session: CookSession, step: Step): PackStepperValue | undefined {
+  const pack = step.packMinutes;
+  if (!pack) return undefined;
+  const minutes = session.packMinutes(pack);
+  return {
+    minutes,
+    timerMinutes: timerMinutesFor(pack, minutes),
+    minus: pack.minus,
+    onChange: (value) => session.setPackMinutes(pack, value),
+  };
 }
 
 /** The row to open next: the first one after `after` with actions that isn't ticked, else an earlier one. */

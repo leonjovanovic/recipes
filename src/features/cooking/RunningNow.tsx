@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { clockText, timeLeft, type CookState, type PlannedStep } from '@/core/cooking';
+import { clockText, timeLeft, timerLength, type CookState, type PlannedStep } from '@/core/cooking';
 import { DrainBar, PulseDot, ShimmerBar } from '@/ui/RunningMarks';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
@@ -12,11 +12,14 @@ type RunningNowProps = {
   onReady: (entry: PlannedStep) => void;
   onPause: (entry: PlannedStep) => void;
   onPlusMinute: (entry: PlannedStep) => void;
+  onMinusMinute: (entry: PlannedStep) => void;
 };
+
+const MINUTE_MS = 60_000;
 
 /**
  * Everything running alongside: timers and things to watch. Both use the same row (text + ✓); a
- * timer row also has its countdown on the left, and tapping it gives +1 minute and Pause.
+ * timer row also has its countdown on the left, and tapping it gives −1 minute, +1 minute and Pause.
  */
 export function RunningNow({ items, state, now, ...actions }: RunningNowProps) {
   const [open, setOpen] = useState<number | null>(null);
@@ -51,7 +54,7 @@ export function RunningNow({ items, state, now, ...actions }: RunningNowProps) {
             key={entry.index}
             entry={entry}
             up={up}
-            mark={<DrainBar share={left / ((entry.step.minutes ?? 1) * 60_000)} />}
+            mark={<DrainBar share={left / timerLength(entry.step, own)} />}
             lead={
               <Text style={[styles.clock, up && styles.clockUp]}>
                 {up ? 'Ready!' : clockText(left)}
@@ -62,6 +65,9 @@ export function RunningNow({ items, state, now, ...actions }: RunningNowProps) {
             below={
               open === entry.index && (
                 <View style={styles.actions}>
+                  {left > MINUTE_MS && (
+                    <Action label="−1 minute" onPress={() => actions.onMinusMinute(entry)} />
+                  )}
                   <Action label="+1 minute" onPress={() => actions.onPlusMinute(entry)} />
                   {!up && (
                     <Action

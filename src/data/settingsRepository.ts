@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 
 import type { CloudAccount } from '@/core/cloudSync';
+import type { PackMinutesById } from '@/core/packMinutes';
 import type { WeekStage } from '@/core/week';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 
@@ -17,6 +18,8 @@ type SettingValues = {
   contentCheckVersion: number;
   /** The GitHub account of the cloud backup; null = signed out. */
   cloudAccount: CloudAccount | null;
+  /** Minutes printed on packs (e.g. the spaghetti bag), by product id, as Leon set them. */
+  packMinutes: PackMinutesById;
 };
 
 type SettingKey = keyof SettingValues;

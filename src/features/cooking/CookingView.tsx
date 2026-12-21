@@ -3,6 +3,7 @@ import { StyleSheet, Text, Vibration, View } from 'react-native';
 
 import { timeLeft } from '@/core/cooking';
 import { goBackOrHome } from '@/ui/navigation';
+import { Button } from '@/ui/Button';
 import { NoteDialog } from '@/ui/NoteDialog';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 import { timeOfDay } from '@/ui/timeText';
@@ -45,12 +46,15 @@ export function CookingView({ session }: { session: CookSession }) {
         onReady={session.done}
         onPause={session.pause}
         onPlusMinute={session.plusMinute}
+        onMinusMinute={session.minusMinute}
       />
       <View style={styles.stepHead}>
         <Text style={styles.heading}>
           {current
             ? `Step ${session.stepNumber} of ${session.stepCount} · do this now`
-            : 'Waiting for the timers'}
+            : session.allDone
+              ? 'All steps done'
+              : 'Waiting for the timers'}
         </Text>
         <Text style={styles.allSteps} onPress={() => setSheet(true)} accessibilityRole="button">
           ☰ All steps
@@ -58,12 +62,17 @@ export function CookingView({ session }: { session: CookSession }) {
       </View>
       {current ? (
         <NowStep session={session} entry={current} />
+      ) : session.allDone ? (
+        <Text style={styles.waitAll}>Every step is done. Serve it when you&apos;re ready.</Text>
       ) : (
         <Text style={styles.waitAll}>
           Nothing to do right now. Tap ✓ on a timer when it&apos;s done.
         </Text>
       )}
       <ComingSteps session={session} />
+      {session.allDone && (
+        <Button label="Done cooking → How was it?" onPress={session.doneCooking} />
+      )}
       <Text style={styles.stop} onPress={() => setStopping('ask')} accessibilityRole="button">
         ■ Stop cooking
       </Text>
@@ -81,6 +90,7 @@ export function CookingView({ session }: { session: CookSession }) {
         }}
         onPause={session.pause}
         onPlusMinute={session.plusMinute}
+        onMinusMinute={session.minusMinute}
         onReady={session.done}
       />
       <StopDialog

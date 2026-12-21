@@ -47,6 +47,16 @@ export type StepAfter = { readonly step: string; readonly left?: number };
 export type HowItem = { readonly text: string; readonly timer?: boolean };
 
 /** One cooking step: a clear instruction as title, then numbered actions. Heat is the induction setting, 0 = off. */
+/**
+ * On a prep step: "set the minutes printed on the pack". They set `step`'s minutes (the pack's
+ * minutes less `minus`), and are remembered per `product`.
+ */
+export type PackMinutes = {
+  readonly step: string;
+  readonly product: string;
+  readonly minus: number;
+};
+
 export type Step = {
   readonly title: string;
   readonly how: readonly HowItem[];
@@ -67,6 +77,7 @@ export type Step = {
   /** What has happened when the timer runs out, e.g. "The pasta is cooked". Shown in the timer alert. */
   readonly ready?: string;
   readonly why?: string;
+  readonly packMinutes?: PackMinutes;
 };
 
 /** A recipe as written by the recipe skill. */

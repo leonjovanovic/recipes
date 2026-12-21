@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { Recipe } from '@/core/content';
-import type { CookState, PlannedStep, StepStatus } from '@/core/cooking';
+import { timeLeft, type CookState, type PlannedStep, type StepStatus } from '@/core/cooking';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
 import { HowList } from '@/ui/HowList';
@@ -19,8 +19,11 @@ type StepsSheetProps = {
   onJump: (entry: PlannedStep) => void;
   onPause: (entry: PlannedStep) => void;
   onPlusMinute: (entry: PlannedStep) => void;
+  onMinusMinute: (entry: PlannedStep) => void;
   onReady: (entry: PlannedStep) => void;
 };
+
+const MINUTE_MS = 60_000;
 
 const CHIP: Readonly<Record<StepStatus, { backgroundColor: string; color: string }>> = {
   done: { backgroundColor: colors.greenSoft, color: colors.greenText },
@@ -75,6 +78,8 @@ function StepRow({ entry, open, onToggle, recipe, state, now, ...actions }: Step
   const chip = CHIP[entry.status];
   const timer =
     entry.status === 'running' || entry.status === 'paused' || entry.status === 'timeUp';
+  const canTakeMinute =
+    timer && (timeLeft(entry.step, state.get(entry.index), now) ?? 0) > MINUTE_MS;
   return (
     <Pressable onPress={onToggle} style={[styles.row, entry.status === 'now' && styles.rowNow]}>
       <View style={styles.rowTop}>
@@ -104,6 +109,9 @@ function StepRow({ entry, open, onToggle, recipe, state, now, ...actions }: Step
                 label={entry.status === 'paused' ? 'Go on' : 'Pause'}
                 onPress={() => actions.onPause(entry)}
               />
+            )}
+            {canTakeMinute && (
+              <RowAction label="−1 minute" onPress={() => actions.onMinusMinute(entry)} />
             )}
             {timer && <RowAction label="+1 minute" onPress={() => actions.onPlusMinute(entry)} />}
             {timer && <RowAction label="✓ Done" onPress={() => actions.onReady(entry)} />}

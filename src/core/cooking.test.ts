@@ -7,6 +7,7 @@ import {
   runningSteps,
   stepsByPhase,
   timeLeft,
+  timerLength,
   upcomingSteps,
   type CookState,
   type StepState,
@@ -141,6 +142,15 @@ describe('planCooking', () => {
       [3, { startedAt: T0 + MIN }],
     ]);
     expect(currentStep(plan(s, T0 + MIN))?.status).toBe('now');
+  });
+
+  /** +1 / −1 minute must move the time left, the end in the plan and the bar's full length together. */
+  it('counts minutes added to a timer everywhere', () => {
+    const s = state([[2, { startedAt: T0, addedMs: 2 * MIN }]]);
+    const boil = plan(s, T0 + 4 * MIN).find((e) => e.index === 2);
+    expect(timeLeft(STEPS[2], s.get(2), T0 + 4 * MIN)).toBe(8 * MIN);
+    expect(boil?.end).toBe(T0 + 12 * MIN);
+    expect(timerLength(STEPS[2], s.get(2))).toBe(12 * MIN);
   });
 
   it('an optional timer only counts once Leon starts it', () => {

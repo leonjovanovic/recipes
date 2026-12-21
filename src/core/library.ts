@@ -3,11 +3,12 @@ import type { AmountUnit, Ingredient, Recipe } from './content';
 /** Leon's verdict on a recipe. New recipes are "to-try" until he cooks them and says how it was. */
 export type Verdict = 'to-try' | 'favourite' | 'everyday' | 'not-again';
 
-/** What a note is about: the verdict given after cooking, or stopping halfway. */
-export type NoteKind = Verdict | 'stopped';
+/** What a note is about: the verdict given after cooking, stopping halfway, or a note added on the recipe page. */
+export type NoteKind = Verdict | 'stopped' | 'note';
 
 /** One of Leon's notes on a recipe. */
 export type RecipeNote = {
+  readonly id: number;
   readonly kind: NoteKind;
   readonly text: string;
   readonly createdAt: string;

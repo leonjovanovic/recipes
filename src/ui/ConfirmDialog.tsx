@@ -13,6 +13,8 @@ type ConfirmDialogProps = {
   cancel: DialogButton;
   confirm: DialogButton;
   onClose: () => void;
+  /** Shown under the two buttons, e.g. a small "Delete" link. */
+  footer?: ReactNode;
 };
 
 /** Centered warm card asking one question, with two buttons side by side. Tapping outside closes it. */
@@ -23,6 +25,7 @@ export function ConfirmDialog({
   cancel,
   confirm,
   onClose,
+  footer,
 }: ConfirmDialogProps) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -34,6 +37,7 @@ export function ConfirmDialog({
             <DialogAction button={{ tone: 'quiet', ...cancel }} />
             <DialogAction button={{ tone: 'primary', ...confirm }} />
           </View>
+          {footer}
         </Pressable>
       </Pressable>
     </Modal>

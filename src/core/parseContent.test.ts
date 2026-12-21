@@ -91,6 +91,19 @@ describe('parseRecipe', () => {
         ],
       },
     ],
+    [
+      'pack minutes pointing to a step without a timer',
+      {
+        ...valid,
+        steps: [
+          {
+            title: 'Weigh',
+            how: ['Weigh'],
+            packMinutes: { step: 'nope', product: 'mercadona-spaghetti-1kg', minus: 1 },
+          },
+        ],
+      },
+    ],
   ])('rejects %s', (_, json) => {
     expect(() => parseRecipe(json)).toThrow(ContentError);
   });

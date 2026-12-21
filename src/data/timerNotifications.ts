@@ -19,6 +19,7 @@ const NO_ALERTS: TimerAlertPlan = { upcoming: [], ringing: [] };
 export type RangAlert = Pick<TimerAlert, 'recipeId' | 'stepIndex' | 'title' | 'body'>;
 
 let channelReady: Promise<unknown> | undefined;
+let lastSync: Promise<void> = Promise.resolve();
 
 /**
  * Sets up timer alerts once: their Android channel (pops up, sound and vibration, shown on the lock
@@ -53,9 +54,17 @@ export async function askForTimerNotifications(): Promise<void> {
   if (current.status === 'undetermined') await Notifications.requestPermissionsAsync();
 }
 
-/** Makes the phone's scheduled and shown alerts for one recipe match the plan. */
-export async function syncTimerAlerts(recipeId: string, plan: TimerAlertPlan): Promise<void> {
-  if (!ALERTS_ON) return;
+/**
+ * Makes the phone's scheduled and shown alerts for one recipe match the plan. Runs one after
+ * another: two quick changes (+1, +1) could otherwise overlap, and the older plan would win.
+ */
+export function syncTimerAlerts(recipeId: string, plan: TimerAlertPlan): Promise<void> {
+  if (!ALERTS_ON) return Promise.resolve();
+  lastSync = lastSync.catch(() => undefined).then(() => applyPlan(recipeId, plan));
+  return lastSync;
+}
+
+async function applyPlan(recipeId: string, plan: TimerAlertPlan): Promise<void> {
   await setUpTimerNotifications();
   const [scheduled, shown] = await Promise.all([
     Notifications.getAllScheduledNotificationsAsync(),

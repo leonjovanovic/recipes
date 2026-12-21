@@ -33,8 +33,7 @@ export function useKitchenCheck() {
   const tools = mergeTools(recipes);
   const food = mergeFood(recipes, products);
   const toolsDone = allToolsAnswered(tools, answers.tools);
-  const [chosenStep, setStep] = useState<KitchenStep | null>(null);
-  const step: KitchenStep = chosenStep ?? (toolsDone ? 'food' : 'tools');
+  const [step, setStep] = useState<KitchenStep>('tools');
 
   return {
     recipes,

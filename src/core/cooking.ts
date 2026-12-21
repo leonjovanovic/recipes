@@ -15,6 +15,8 @@ export type StepState = {
   readonly timerAt?: number;
   readonly pausedAt?: number;
   readonly doneAt?: number;
+  /** Time added (+1 minute) or taken off (−1 minute) the timer, in ms. */
+  readonly addedMs?: number;
 };
 
 /** Step index → its state. Indexes are positions in `recipe.steps`. */
@@ -100,7 +102,12 @@ export function timeLeft(step: Step, own: StepState | undefined, now: number): n
   const base = timerBase(step, own);
   if (base === undefined || own === undefined) return undefined;
   const clock = own.pausedAt ?? now;
-  return base + minutesOf(step) * MINUTE_MS - clock;
+  return base + timerLength(step, own) - clock;
+}
+
+/** The timer's whole length in ms: the step's minutes plus what +1 / −1 minute changed. */
+export function timerLength(step: Step, own: StepState | undefined): number {
+  return minutesOf(step) * MINUTE_MS + (own?.addedMs ?? 0);
 }
 
 /** Which time the step's timer counts from: the optional timer's start, or the step's start. */
@@ -160,7 +167,7 @@ function afterTime(step: Step, byId: ReadonlyMap<string, PlannedStep>): number {
 function endOf(step: Step, own: StepState, start: number, now: number): number {
   if (own.doneAt !== undefined) return own.doneAt;
   const pause = own.pausedAt !== undefined ? now - own.pausedAt : 0;
-  const planned = start + minutesOf(step) * MINUTE_MS + pause;
+  const planned = start + timerLength(step, own) + pause;
   if (step.handsOff) return planned;
   return own.startedAt !== undefined ? Math.max(planned, now) : planned;
 }

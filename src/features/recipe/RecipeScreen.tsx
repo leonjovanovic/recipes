@@ -2,14 +2,15 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Product, Recipe } from '@/core/content';
-import { amountText, type RecipeNote } from '@/core/library';
+import { amountText } from '@/core/library';
 import { HowList } from '@/ui/HowList';
 import { goBackOrHome } from '@/ui/navigation';
 import { PickButton } from '@/ui/PickButton';
 import { Screen } from '@/ui/Screen';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
-import { VerdictPill, verdictLabel } from '@/ui/VerdictPill';
+import { VerdictPill } from '@/ui/VerdictPill';
 
+import { NotesBox } from './NotesBox';
 import { useRecipePage } from './useRecipePage';
 
 /** Read-only recipe page: about, kitchenware, ingredients, steps. First version, to improve later. */
@@ -30,17 +31,12 @@ export function RecipeScreen({ id }: { id: string }) {
             <Text style={styles.meta}>{metaText(recipe)}</Text>
             <VerdictPill verdict={page.verdict} />
           </View>
-          {page.notes.length > 0 && (
-            <View style={styles.notes}>
-              <Text style={styles.sectionTitle}>Your notes</Text>
-              {page.notes.map((note) => (
-                <Text key={note.createdAt} style={styles.body}>
-                  <Text style={styles.noteKind}>{noteLabel(note.kind)}: </Text>
-                  {note.text}
-                </Text>
-              ))}
-            </View>
-          )}
+          <NotesBox
+            notes={page.notes}
+            onAdd={page.addNote}
+            onUpdate={page.updateNote}
+            onDelete={page.deleteNote}
+          />
           <Text style={styles.body}>{recipe.about}</Text>
           <PickButton picked={page.picked} onPress={page.togglePick} long />
           <Section title="Kitchenware">
@@ -80,10 +76,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       {children}
     </View>
   );
-}
-
-function noteLabel(kind: RecipeNote['kind']): string {
-  return kind === 'stopped' ? 'Stopped cooking' : verdictLabel(kind);
 }
 
 function metaText(recipe: Recipe): string {
@@ -129,12 +121,5 @@ const styles = StyleSheet.create({
   sectionTitle: { fontFamily: fonts.bold, fontSize: fontSize.sm, color: colors.textMuted },
   stepMain: { gap: spacing.sm, paddingVertical: spacing.sm },
   stepTitle: { fontFamily: fonts.bold, fontSize: fontSize.md + 1, color: colors.text },
-  notes: {
-    backgroundColor: colors.amberSoft,
-    borderRadius: radius.md,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  noteKind: { fontFamily: fonts.bold },
   why: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.greenText },
 });

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import { timeLeft } from '@/core/cooking';
-import { useRecipes } from '@/data/contentRepository';
 import { useCookState } from '@/data/cookRepository';
+import { useCookRecipe } from '@/data/packMinutesRepository';
 import {
   onTimerAlertWhileOpen,
   setUpTimerNotifications,
@@ -28,15 +28,20 @@ export function TimerBannerHost() {
   );
 }
 
-/** The banner for one alert. Closes by itself once the timer is ticked, given more time or stopped. */
+/**
+ * The banner for one alert. Closes by itself once the timer is ticked or given more time. The recipe
+ * and its timers load a moment after the banner opens; until then it stays open.
+ */
 function OpenBanner({ alert, onClose }: { alert: RangAlert; onClose: () => void }) {
-  const step = useRecipes().find((recipe) => recipe.id === alert.recipeId)?.steps[alert.stepIndex];
+  const step = useCookRecipe(alert.recipeId)?.steps[alert.stepIndex];
   const own = useCookState(alert.recipeId).get(alert.stepIndex);
   const now = useNow();
-  const stillUp =
-    step !== undefined && own?.doneAt === undefined && (timeLeft(step, own, now) ?? 1) <= 0;
+  const answered =
+    step !== undefined &&
+    own !== undefined &&
+    (own.doneAt !== undefined || (timeLeft(step, own, now) ?? 0) > 0);
   useEffect(() => {
-    if (!stillUp) onClose();
-  }, [stillUp, onClose]);
+    if (answered) onClose();
+  }, [answered, onClose]);
   return <TimerBanner title={alert.title} body={alert.body} onClose={onClose} />;
 }

@@ -1,0 +1,1 @@
+ALTER TABLE `cook_step` ADD `addedMs` integer DEFAULT 0 NOT NULL;

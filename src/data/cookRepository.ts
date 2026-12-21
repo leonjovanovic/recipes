@@ -3,7 +3,7 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo } from 'react';
 
 import type { Recipe } from '@/core/content';
-import { stepsByPhase, timerBase, type CookState, type StepState } from '@/core/cooking';
+import { stepsByPhase, timeLeft, timerBase, type CookState, type StepState } from '@/core/cooking';
 import type { RecipeNote, Verdict } from '@/core/library';
 
 import { useDatabase, type DbExecutor } from './db';
@@ -28,6 +28,7 @@ export function useCookState(recipeId: string): CookState {
             timerAt: row.timerAt ?? undefined,
             pausedAt: row.pausedAt ?? undefined,
             doneAt: row.doneAt ?? undefined,
+            addedMs: row.addedMs,
           },
         ]),
       ),
@@ -63,6 +64,7 @@ export function finishStep(
     startedAt: own?.startedAt ?? now,
     timerAt: own?.timerAt,
     doneAt: now,
+    addedMs: own?.addedMs,
   });
 }
 
@@ -74,7 +76,11 @@ export function undoStep(
   own: StepState | undefined,
 ) {
   if (recipe.steps[index].handsOff && own?.startedAt !== undefined) {
-    save(db, recipe.id, index, { startedAt: own.startedAt, timerAt: own.timerAt });
+    save(db, recipe.id, index, {
+      startedAt: own.startedAt,
+      timerAt: own.timerAt,
+      addedMs: own.addedMs,
+    });
   } else {
     db.delete(cookStep)
       .where(and(eq(cookStep.recipeId, recipe.id), eq(cookStep.stepIndex, index)))
@@ -101,10 +107,23 @@ export function togglePause(
   }
 }
 
-/** One more minute on a timer. */
+/** One more minute on a timer. Kept apart from the start time, so the draining bar stays right. */
 export function addMinute(db: DbExecutor, recipe: Recipe, index: number, own: StepState) {
   if (timerBase(recipe.steps[index], own) === undefined) return;
-  save(db, recipe.id, index, shiftTimer(recipe.steps[index], own, MINUTE_MS));
+  save(db, recipe.id, index, { ...own, addedMs: (own.addedMs ?? 0) + MINUTE_MS });
+}
+
+/** One minute less on a timer; does nothing when a minute or less is left. */
+export function removeMinute(
+  db: DbExecutor,
+  recipe: Recipe,
+  index: number,
+  own: StepState,
+  now: number,
+) {
+  const left = timeLeft(recipe.steps[index], own, now);
+  if (left === undefined || left <= MINUTE_MS) return;
+  save(db, recipe.id, index, { ...own, addedMs: (own.addedMs ?? 0) - MINUTE_MS });
 }
 
 function shiftTimer(step: Recipe['steps'][number], own: StepState, ms: number): StepState {
@@ -209,6 +228,26 @@ export function useNotes(recipeId: string): RecipeNote[] {
 /** Tick key that marks "Start cooking" was pressed. */
 export const STARTED_TICK = 'started';
 
+/** The cook tick set by "Done cooking": the recipe moves on to "How was it?". */
+export const FINISHED_TICK = 'finished';
+
+/** Adds a note written on the recipe page (not tied to cooking). Empty text adds nothing. */
+export function addRecipePageNote(db: DbExecutor, recipeId: string, text: string) {
+  addNote(db, recipeId, 'note', text);
+}
+
+/** Changes a note's text; empty text deletes the note. */
+export function updateNote(db: DbExecutor, id: number, text: string) {
+  const trimmed = text.trim();
+  if (trimmed === '') deleteNote(db, id);
+  else db.update(recipeNote).set({ text: trimmed }).where(eq(recipeNote.id, id)).run();
+}
+
+/** Deletes one note. */
+export function deleteNote(db: DbExecutor, id: number) {
+  db.delete(recipeNote).where(eq(recipeNote.id, id)).run();
+}
+
 function addNote(db: DbExecutor, recipeId: string, kind: RecipeNote['kind'], note: string) {
   const text = note.trim();
   if (text === '') return;
@@ -243,6 +282,7 @@ function save(db: DbExecutor, recipeId: string, stepIndex: number, own: StepStat
     timerAt: own.timerAt ?? null,
     pausedAt: own.pausedAt ?? null,
     doneAt: own.doneAt ?? null,
+    addedMs: own.addedMs ?? 0,
   };
   db.insert(cookStep)
     .values(values)

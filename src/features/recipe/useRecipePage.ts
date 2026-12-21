@@ -1,6 +1,6 @@
 import { progressOf } from '@/core/library';
 import { useProductsById, useRecipes } from '@/data/contentRepository';
-import { useNotes } from '@/data/cookRepository';
+import { addRecipePageNote, deleteNote, updateNote, useNotes } from '@/data/cookRepository';
 import { useDatabase } from '@/data/db';
 import { setPicked, useProgress } from '@/data/progressRepository';
 
@@ -18,5 +18,8 @@ export function useRecipePage(id: string) {
     verdict,
     picked,
     togglePick: () => setPicked(db, id, !picked),
+    addNote: (text: string) => addRecipePageNote(db, id, text),
+    updateNote: (noteId: number, text: string) => updateNote(db, noteId, text),
+    deleteNote: (noteId: number) => deleteNote(db, noteId),
   };
 }

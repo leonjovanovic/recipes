@@ -36,7 +36,7 @@ export const shoppingTick = sqliteTable('shopping_tick', {
   itemKey: text().primaryKey(),
 });
 
-/** Cooking progress per recipe step: when it was started, paused and done (ms since 1970, UTC). */
+/** Cooking progress per recipe step: when it was started, paused and done (ms since 1970, UTC), and minutes added to its timer. */
 export const cookStep = sqliteTable(
   'cook_step',
   {
@@ -46,6 +46,8 @@ export const cookStep = sqliteTable(
     timerAt: integer(),
     pausedAt: integer(),
     doneAt: integer(),
+    /** Minutes added (+) or taken off (−) the timer with +1 / −1 minute, in ms. */
+    addedMs: integer().notNull().default(0),
   },
   (table) => [primaryKey({ columns: [table.recipeId, table.stepIndex] })],
 );
