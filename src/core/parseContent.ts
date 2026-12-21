@@ -2,6 +2,7 @@ import {
   CONTENT_FORMAT,
   type AmountUnit,
   type ContentKind,
+  type HowItem,
   type Ingredient,
   type Kitchenware,
   type PackUnit,
@@ -27,6 +28,12 @@ const PACK_UNITS: readonly PackUnit[] = ['g', 'ml', 'piece'];
 const AMOUNT_UNITS: readonly AmountUnit[] = [...PACK_UNITS, 'tbsp', 'tsp', 'pinch'];
 const PRICE_PER = ['pack', 'kg', 'piece'] as const;
 const PHASES: readonly StepPhase[] = ['ahead', 'prep', 'cook'];
+
+/**
+ * Version of the checks below. Raise it whenever a check changes: the next Sync then downloads
+ * and checks every file again, so nothing saved under older rules reaches the screens.
+ */
+export const CONTENT_CHECK_VERSION = 2;
 
 /** Thrown when a content file doesn't match the content format. */
 export class ContentError extends Error {}
@@ -119,7 +126,8 @@ function parseIngredient(value: unknown): Ingredient {
 function parseStep(value: unknown): Step {
   const f = fields(value, 'step');
   const step: Step = {
-    text: str(f.text, 'step.text'),
+    title: str(f.title, 'step.title'),
+    how: list(f.how, 'step.how').map(parseHowItem),
     id: optStr(f.id, 'step.id'),
     phase: f.phase === undefined ? undefined : oneOf(f.phase, PHASES, 'step.phase'),
     on: optStr(f.on, 'step.on'),
@@ -131,10 +139,27 @@ function parseStep(value: unknown): Step {
     watch: optStr(f.watch, 'step.watch'),
     why: optStr(f.why, 'step.why'),
   };
+  if (step.how.length === 0)
+    throw new ContentError(`step "${step.title}" needs at least one action`);
   if (step.handsOff && step.minutes === undefined) {
-    throw new ContentError(`hands-off step "${step.text}" needs minutes`);
+    throw new ContentError(`hands-off step "${step.title}" needs minutes`);
+  }
+  const timerItems = step.how.filter((item) => item.timer).length;
+  if (timerItems !== (step.timer ? 1 : 0)) {
+    throw new ContentError(
+      `step "${step.title}" with a timer needs exactly one action with "timer"`,
+    );
+  }
+  if (step.timer && step.minutes === undefined) {
+    throw new ContentError(`step "${step.title}" has a timer but no minutes`);
   }
   return step;
+}
+
+function parseHowItem(value: unknown): HowItem {
+  if (typeof value === 'string') return { text: str(value, 'step.how') };
+  const f = fields(value, 'step.how item');
+  return { text: str(f.text, 'step.how.text'), timer: optBool(f.timer, 'step.how.timer') };
 }
 
 function parseAfter(f: Fields): StepAfter {
@@ -218,4 +243,20 @@ function oneOf<T extends string>(value: unknown, allowed: readonly T[], name: st
     throw new ContentError(`${name} must be one of: ${allowed.join(', ')}`);
   }
   return value as T;
+}
+
+/** Checks content saved on the phone again; undefined when it no longer passes (saved under older rules). */
+export function recheckSaved<Kind extends ContentKind>(
+  kind: Kind,
+  data: unknown,
+): (Kind extends 'recipe' ? Recipe : Product) | undefined {
+  try {
+    return parseContentFile(kind, {
+      format: CONTENT_FORMAT,
+      ...(data as object),
+    }) as Kind extends 'recipe' ? Recipe : Product;
+  } catch (error) {
+    if (error instanceof ContentError) return undefined;
+    throw error;
+  }
 }

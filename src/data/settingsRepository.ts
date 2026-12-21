@@ -12,6 +12,8 @@ type SettingValues = {
   lastSyncedAt: string;
   /** Where this week's recipes are: picking, shopping or cooking. */
   weekStage: WeekStage;
+  /** CONTENT_CHECK_VERSION of the last Sync; a different value makes Sync check every file again. */
+  contentCheckVersion: number;
 };
 
 type SettingKey = keyof SettingValues;
@@ -26,6 +28,15 @@ export function writeSetting<Key extends SettingKey>(
     .values({ key, value })
     .onConflictDoUpdate({ target: appSetting.key, set: { value } })
     .run();
+}
+
+/** A setting, read once; undefined when it was never saved. */
+export function readSetting<Key extends SettingKey>(
+  db: DbExecutor,
+  key: Key,
+): SettingValues[Key] | undefined {
+  const row = db.select().from(appSetting).where(eq(appSetting.key, key)).get();
+  return row?.value as SettingValues[Key] | undefined;
 }
 
 /** A setting, updating live; undefined when it was never saved. */

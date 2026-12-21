@@ -102,55 +102,109 @@
   ],
   "steps": [
     {
-      "text": "Check the parsley: slimy or smelly? Skip it, the dish still works.",
+      "title": "Check the parsley",
+      "how": [
+        "Look at the date on the parsley bag and smell it.",
+        "Slimy, dark or smelly? Leave it out. The dish still works without it."
+      ],
       "phase": "prep"
     },
     {
-      "text": "Thaw the prawns: closed bag under cold water, never warm.",
+      "title": "Thaw the prawns in cold water",
+      "how": [
+        "Keep the bag of prawns closed.",
+        "Put it in a bowl in the sink and let cold water run over it. Never warm water.",
+        {
+          "text": "Leave it for about 15 minutes. Squeeze the bag every 5 minutes so the prawns come apart.",
+          "timer": true
+        }
+      ],
       "id": "thaw",
       "phase": "prep",
       "minutes": 15,
       "timer": true,
       "handsOff": true,
-      "watch": "Squeeze the bag every 5 minutes so the prawns separate."
+      "watch": "Squeeze the bag every 5 minutes."
     },
     {
-      "text": "Measure 1 tsp pimentón and ¼ tsp cayenne into the small cup.",
+      "title": "Get the spices ready in a cup",
+      "how": [
+        "Put 1 teaspoon of pimentón dulce (sweet paprika) into a small cup.",
+        "Add ¼ teaspoon of cayenne. Less if you don't like spicy food.",
+        "Put the cup next to the stove."
+      ],
       "phase": "prep",
       "on": "cup",
-      "why": "Pimentón burns in seconds, so it must be ready to tip in at once."
+      "why": "Pimentón burns in a few seconds, so it has to be ready to tip in at once."
     },
     {
-      "text": "Cut 30 g butter and halve the lemon.",
+      "title": "Cut the butter and the lemon",
+      "how": [
+        "Cut a piece of butter of about 30 g (about 2 tablespoons).",
+        "Cut the lemon in half."
+      ],
       "phase": "prep"
     },
     {
-      "text": "Weigh 400 g of spaghetti and read its cooking time on the bag.",
+      "title": "Weigh the pasta",
+      "how": [
+        "Weigh 400 g of spaghetti.",
+        "Find the cooking time on the bag (for example \"10 min\") and remember it."
+      ],
       "phase": "prep"
     },
     {
-      "text": "Colander in the sink, a mug by the stove.",
+      "title": "Get the colander and a mug ready",
+      "how": [
+        "Put the colander in the sink.",
+        "Put a mug next to the stove. You will scoop pasta water with it later."
+      ],
       "phase": "prep",
       "on": "colander"
     },
     {
-      "text": "Fill the big pot with about 4 l of water, lid on, burner on high.",
+      "title": "Heat the water for the pasta",
+      "how": [
+        "Fill the big pot with about 4 litres of water (about three-quarters full).",
+        "Put the lid on, so it boils faster.",
+        "Turn that burner to 9 (high).",
+        {
+          "text": "It takes about 10 minutes until the water bubbles strongly.",
+          "timer": true
+        }
+      ],
       "id": "boil",
       "on": "pot",
       "heat": 9,
       "minutes": 10,
       "timer": true,
       "handsOff": true,
-      "watch": "Wait for big rolling bubbles."
+      "watch": "Wait for big, strong bubbles."
     },
     {
-      "text": "Dry the prawns well on kitchen paper. Pinch of salt.",
+      "title": "Dry the prawns",
+      "how": [
+        "Open the bag over the sink and pour away the water.",
+        "Lay the prawns on kitchen paper and press more paper on top until they are dry.",
+        "Sprinkle a small pinch of salt on them."
+      ],
       "after": {
         "step": "thaw"
-      }
+      },
+      "why": "Wet prawns spit in hot oil and turn rubbery instead of golden."
     },
     {
-      "text": "Water boiling hard: lid off, add 1 heaped tbsp salt and the spaghetti. Stir 30 seconds.",
+      "title": "Put the pasta in the boiling water",
+      "how": [
+        "Take the lid off.",
+        "Add 1 heaped tablespoon of salt to the water.",
+        "Add the spaghetti. Push it under the water as it softens.",
+        "Stir for 30 seconds so it doesn't stick together.",
+        {
+          "text": "Cook it for 1 minute less than the bag says. Stir once or twice.",
+          "timer": true
+        }
+      ],
       "id": "pasta",
       "after": {
         "step": "boil"
@@ -160,10 +214,20 @@
       "minutes": 9,
       "timer": true,
       "handsOff": true,
-      "watch": "Stir once or twice. Timer: 1 minute less than the bag says."
+      "watch": "Stir once or twice. Lid stays off."
     },
     {
-      "text": "Cold pan: 6 tbsp oil and 1 heaped tbsp frozen garlic, then burner on. Stir until pale golden.",
+      "title": "Put the garlic in a cold pan",
+      "how": [
+        "Put the big frying pan on a free burner. Don't turn it on yet.",
+        "Add 6 tablespoons of olive oil and 1 heaped tablespoon of frozen garlic.",
+        "Turn that burner to 5 (medium).",
+        {
+          "text": "Stir now and then for about 3 minutes.",
+          "timer": true
+        },
+        "It's ready when the garlic is light golden. If it starts to turn brown, go to the next step straight away."
+      ],
       "after": {
         "step": "pasta",
         "left": 7
@@ -171,22 +235,44 @@
       "on": "pan",
       "heat": 5,
       "minutes": 3,
+      "timer": true,
       "why": "Starting cold stops the garlic spitting. Brown garlic tastes bitter."
     },
     {
-      "text": "Burner up. Prawns in, one layer, 2 minutes. Flip, 1–2 minutes more, until pink and a loose C.",
+      "title": "Fry the prawns",
+      "how": [
+        "Turn the pan burner up to 7 (medium-high).",
+        "Put the prawns in the pan in one layer, not on top of each other.",
+        {
+          "text": "Leave them alone for 2 minutes.",
+          "timer": true
+        },
+        "Turn each prawn over and cook 1 to 2 minutes more.",
+        "They're ready when there is no grey left: pink all over and curled into a loose C. A tight O means overcooked."
+      ],
       "on": "pan",
       "heat": 7,
       "minutes": 4,
       "timer": true
     },
     {
-      "text": "Pan burner OFF first. Stir in the spice cup for 10 seconds, then the butter until melted.",
+      "title": "Turn the pan off, add spices and butter",
+      "how": [
+        "Turn the pan burner OFF first.",
+        "Tip in the cup with the spices and stir for 10 seconds. The heat left in the pan is enough.",
+        "Add the butter and stir until it has melted. The oil turns orange-red."
+      ],
       "on": "pan",
       "heat": 0
     },
     {
-      "text": "Pasta done? Bite a strand. Pot off. Save 1 mug of pasta water, then drain. Don't rinse.",
+      "title": "Drain the pasta",
+      "how": [
+        "Bite one strand: it should be soft, with a tiny bit of firmness in the middle. Too hard? Give it 1 more minute.",
+        "Turn the pot burner OFF.",
+        "Scoop 1 mug of the pasta water and keep it.",
+        "Pour the pasta into the colander. Don't rinse it. Pour away from you: the steam is very hot."
+      ],
       "after": {
         "step": "pasta"
       },
@@ -194,17 +280,34 @@
       "heat": 0
     },
     {
-      "text": "Pasta back in the pot with everything from the pan and 4 tbsp pasta water. Low heat, toss until shiny, then off.",
+      "title": "Mix everything in the pot",
+      "how": [
+        "Put the pasta back in the pot.",
+        "Scrape in everything from the pan: prawns, garlic and all the orange oil.",
+        "Add 4 tablespoons of the pasta water.",
+        "Turn the pot burner to 3 (low) and toss with tongs for about 1 minute, until it looks shiny. Then turn it off.",
+        "Looks dry? Add 1 to 2 tablespoons more pasta water."
+      ],
       "on": "pot",
       "heat": 3,
       "minutes": 1
     },
     {
-      "text": "Squeeze in half the lemon, add most of the parsley, toss. Taste, salt only if needed.",
+      "title": "Add lemon and parsley",
+      "how": [
+        "Squeeze half the lemon over the pasta. Squeeze through your fingers to catch the seeds.",
+        "Add about three-quarters of the parsley and toss.",
+        "Taste. Add salt only if it needs it."
+      ],
       "on": "tongs"
     },
     {
-      "text": "Plate 2 portions with the rest of the parsley. Pack 2 lunch boxes, cool with lids off up to 1 hour, then fridge."
+      "title": "Serve, and pack the lunch boxes",
+      "how": [
+        "Put 2 portions on plates with the rest of the parsley.",
+        "Split the rest between 2 lunch boxes.",
+        "Let them cool with the lid off for up to 1 hour, then close them and put them in the fridge."
+      ]
     }
   ]
 }

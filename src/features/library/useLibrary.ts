@@ -14,6 +14,7 @@ import {
 import { effectiveStage } from '@/core/week';
 import { useProductsById, useRecipes } from '@/data/contentRepository';
 import { runContentSync, useSyncStatus, type SyncStatus } from '@/data/contentSync';
+import { useCookingRecipeId } from '@/data/cookRepository';
 import { useDatabase } from '@/data/db';
 import { setPicked, useProgress } from '@/data/progressRepository';
 import { useKitchenAnswers } from '@/data/kitchenCheckRepository';
@@ -57,6 +58,7 @@ export function useLibrary() {
   return {
     week: weekRecipes.map(item),
     stage,
+    cookingId: useCookingRecipeId(),
     toBuyCount,
     list: filterRecipes(recipes, progress, filter).map(item),
     counts: filterCounts(recipes, progress),
@@ -66,6 +68,7 @@ export function useLibrary() {
     openRecipe: (id: string) => router.push({ pathname: '/recipe/[id]', params: { id } }),
     openKitchenCheck: () => router.push('/kitchen-check'),
     openShoppingList: () => router.push('/shopping-list'),
+    openCook: (id: string) => router.push({ pathname: '/cook/[id]', params: { id } }),
     lastSyncedAt,
     syncing: status.running,
     notice: noticeFor(status),

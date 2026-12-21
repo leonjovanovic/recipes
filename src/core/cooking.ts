@@ -8,8 +8,12 @@ export const DEFAULT_STEP_MINUTES = 1;
 /** The lane of a step without a pan or tool: Leon's own hands. */
 export const HANDS_LANE = 'you';
 
-/** What Leon did with one step: when he started it (hands-off timers) and when it was done. */
-export type StepState = { readonly startedAt?: number; readonly doneAt?: number };
+/** What Leon did with one step: when he started it, paused its timer, and when it was done. */
+export type StepState = {
+  readonly startedAt?: number;
+  readonly pausedAt?: number;
+  readonly doneAt?: number;
+};
 
 /** Step index → its state. Indexes are positions in `recipe.steps`. */
 export type CookState = ReadonlyMap<number, StepState>;
@@ -17,9 +21,11 @@ export type CookState = ReadonlyMap<number, StepState>;
 /**
  * Where a step is now. "timeUp": a hands-off timer has run out and waits for Leon to say it's ready.
  * "now": the step to do now. "waiting": the next step, but it may not start yet. "later": after that.
- * "prep": a hands-off prep step not started yet (it belongs to "Before you start").
+ * "prep": a hands-off prep step not started yet (it belongs to "Before you start"). "paused": a
+ * hands-off timer Leon paused.
  */
-export type StepStatus = 'done' | 'running' | 'timeUp' | 'now' | 'waiting' | 'later' | 'prep';
+export type StepStatus =
+  'done' | 'running' | 'paused' | 'timeUp' | 'now' | 'waiting' | 'later' | 'prep';
 
 /** A step placed on the clock: real times where Leon already acted, estimates for the rest. */
 export type PlannedStep = {
@@ -80,11 +86,18 @@ export function currentStep(planned: readonly PlannedStep[]): PlannedStep | unde
   return planned.find((entry) => entry.status === 'now' || entry.status === 'waiting');
 }
 
-/** Hands-off timers that are running or have run out, soonest first. */
+/** Hands-off timers that are running, paused or have run out, soonest first. */
 export function runningSteps(planned: readonly PlannedStep[]): PlannedStep[] {
-  return planned
-    .filter((entry) => entry.status === 'running' || entry.status === 'timeUp')
-    .sort((a, b) => a.end - b.end);
+  return planned.filter((entry) => RUNNING.includes(entry.status)).sort((a, b) => a.end - b.end);
+}
+
+const RUNNING: readonly StepStatus[] = ['running', 'paused', 'timeUp'];
+
+/** Time left on a started timer (hands-off or not), counting a pause; undefined when not started. */
+export function timeLeft(step: Step, own: StepState | undefined, now: number): number | undefined {
+  if (own?.startedAt === undefined) return undefined;
+  const clock = own.pausedAt ?? now;
+  return own.startedAt + minutesOf(step) * MINUTE_MS - clock;
 }
 
 /** The next few cook steps after the current one, with their estimated start. */
@@ -112,15 +125,18 @@ function placeHandsOffPrep(
   now: number,
 ): PlannedStep {
   const start = own?.startedAt ?? now;
-  const end = own?.doneAt ?? start + minutesOf(step) * MINUTE_MS;
-  const status: StepStatus = own?.doneAt
-    ? 'done'
-    : own?.startedAt
-      ? end <= now
-        ? 'timeUp'
-        : 'running'
-      : 'prep';
+  const end = endOf(step, own ?? {}, start, now);
+  const status: StepStatus =
+    own?.startedAt === undefined && own?.doneAt === undefined
+      ? 'prep'
+      : timerStatus(own ?? {}, end, now);
   return { index, step, lane: step.on ?? HANDS_LANE, start, end, status };
+}
+
+function timerStatus(own: StepState, end: number, now: number): StepStatus {
+  if (own.doneAt !== undefined) return 'done';
+  if (own.pausedAt !== undefined) return 'paused';
+  return end <= now ? 'timeUp' : 'running';
 }
 
 function afterTime(step: Step, byId: ReadonlyMap<string, PlannedStep>): number {
@@ -134,7 +150,8 @@ function afterTime(step: Step, byId: ReadonlyMap<string, PlannedStep>): number {
 
 function endOf(step: Step, own: StepState, start: number, now: number): number {
   if (own.doneAt !== undefined) return own.doneAt;
-  const planned = start + minutesOf(step) * MINUTE_MS;
+  const pause = own.pausedAt !== undefined ? now - own.pausedAt : 0;
+  const planned = start + minutesOf(step) * MINUTE_MS + pause;
   if (step.handsOff) return planned;
   return own.startedAt !== undefined ? Math.max(planned, now) : planned;
 }
@@ -148,8 +165,9 @@ function statusOf(
   earliest: number,
 ): StepStatus {
   if (own.doneAt !== undefined) return 'done';
-  if (step.handsOff && own.startedAt !== undefined) return end <= now ? 'timeUp' : 'running';
+  if (step.handsOff && own.startedAt !== undefined) return timerStatus(own, end, now);
   if (nowFound) return 'later';
+  if (own.startedAt !== undefined) return 'now';
   return earliest <= now ? 'now' : 'waiting';
 }
 

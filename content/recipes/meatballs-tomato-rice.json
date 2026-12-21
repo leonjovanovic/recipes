@@ -56,22 +56,51 @@
   ],
   "steps": [
     {
-      "text": "Start 300 g of rice in the rice cooker. Water to its line for that amount.",
+      "title": "Start the rice",
+      "how": [
+        "Put 300 g of rice in the rice cooker.",
+        "Fill water up to the line for that amount.",
+        {
+          "text": "Turn it on. It takes about 25 minutes.",
+          "timer": true
+        }
+      ],
       "id": "rice",
       "on": "rice-cooker",
       "minutes": 25,
       "timer": true,
-      "handsOff": true
+      "handsOff": true,
+      "watch": "It switches off by itself."
     },
     {
-      "text": "1 tbsp oil in the pan. Meatballs in one layer, brown them, turning every 2 minutes. They don't need to be cooked through yet.",
+      "title": "Brown the meatballs",
+      "how": [
+        "Put 1 tablespoon of olive oil in the big frying pan.",
+        "Turn that burner to 6 (medium-high).",
+        "Put in the meatballs in one layer.",
+        {
+          "text": "Brown them for about 7 minutes, turning them every 2 minutes.",
+          "timer": true
+        },
+        "They don't need to be cooked through yet: brown on the outside is enough."
+      ],
       "on": "pan",
       "heat": 6,
       "minutes": 7,
+      "timer": true,
       "why": "Browning adds flavour and helps them hold together in the sauce."
     },
     {
-      "text": "Pour in the whole jar of sauce. Swirl about 100 ml of water in the jar and add it. Lid on.",
+      "title": "Simmer the meatballs in the sauce",
+      "how": [
+        "Pour in the whole jar of tomato sauce.",
+        "Put about 100 ml of water in the empty jar, swirl it and pour it in too.",
+        "Put the lid on and turn the burner down to 3 (low).",
+        {
+          "text": "Simmer for 15 minutes. Turn the meatballs once.",
+          "timer": true
+        }
+      ],
       "id": "simmer",
       "on": "pan",
       "heat": 3,
@@ -81,7 +110,12 @@
       "watch": "Turn the meatballs once."
     },
     {
-      "text": "Cut the biggest meatball in half. No pink in the middle? Done.",
+      "title": "Check that the meatballs are cooked",
+      "how": [
+        "Cut the biggest meatball in half.",
+        "No pink in the middle? They're done.",
+        "Still pink? Simmer 3 more minutes and check again."
+      ],
       "after": {
         "step": "simmer"
       }

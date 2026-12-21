@@ -3,6 +3,16 @@ import type { AmountUnit, Ingredient, Recipe } from './content';
 /** Leon's verdict on a recipe. New recipes are "to-try" until he cooks them and says how it was. */
 export type Verdict = 'to-try' | 'favourite' | 'everyday' | 'not-again';
 
+/** What a note is about: the verdict given after cooking, or stopping halfway. */
+export type NoteKind = Verdict | 'stopped';
+
+/** One of Leon's notes on a recipe. */
+export type RecipeNote = {
+  readonly kind: NoteKind;
+  readonly text: string;
+  readonly createdAt: string;
+};
+
 /** Filter tabs of the recipe list. "not-again" is reached through its own link, not a tab. */
 export type LibraryFilter = 'all' | Verdict;
 

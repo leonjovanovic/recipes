@@ -11,7 +11,7 @@ function recipe(id: string, tools: string[], ingredients: Ingredient[]): Recipe 
     added: '2026-12-20',
     kitchenware: tools.map((name, index) => ({ id: `t${index}`, name })),
     ingredients,
-    steps: [{ text: 'Cook' }],
+    steps: [{ title: 'Cook', how: [{ text: 'Cook' }] }],
   };
 }
 

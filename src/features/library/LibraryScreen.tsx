@@ -19,9 +19,11 @@ export function LibraryScreen() {
       <ThisWeekBox
         week={library.week}
         stage={library.stage}
+        cookingId={library.cookingId}
         toBuyCount={library.toBuyCount}
         onShoppingList={library.openShoppingList}
         onOpen={library.openRecipe}
+        onCook={library.openCook}
         onRemove={library.togglePick}
         onKitchenCheck={library.openKitchenCheck}
       />

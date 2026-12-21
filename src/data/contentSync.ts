@@ -1,12 +1,13 @@
 import { useSyncExternalStore } from 'react';
 
-import { ContentError, parseContentFile } from '@/core/parseContent';
+import { CONTENT_CHECK_VERSION, ContentError, parseContentFile } from '@/core/parseContent';
 import { contentKindOf, planSync, type ContentFileRef } from '@/core/syncPlan';
 
 import { applyContentChanges, readContentRefs, type ContentRow } from './contentRepository';
+import { clearCooking } from './cookRepository';
 import type { DbExecutor } from './db';
 import { fetchContentFile, fetchRemoteContent, GitHubError } from './githubContent';
-import { writeSetting } from './settingsRepository';
+import { readSetting, writeSetting } from './settingsRepository';
 
 /** A file Sync couldn't use, and why. The saved older version (if any) stays. */
 export type SkippedFile = { readonly path: string; readonly reason: string };
@@ -23,13 +24,16 @@ type Downloaded = { row: ContentRow } | { skipped: SkippedFile };
 /** Makes the phone's content match GitHub: downloads new and changed files, removes deleted ones. */
 export async function syncContent(db: DbExecutor): Promise<SyncResult> {
   const remote = await fetchRemoteContent();
-  const plan = planSync(remote.files, readContentRefs(db));
+  const checkedAgain = readSetting(db, 'contentCheckVersion') === CONTENT_CHECK_VERSION;
+  const plan = planSync(remote.files, checkedAgain ? readContentRefs(db) : []);
   const results = await Promise.all(plan.download.map((file) => download(remote.commitSha, file)));
   const rows = results.flatMap((result) => ('row' in result ? [result.row] : []));
   const skipped = results.flatMap((result) => ('skipped' in result ? [result.skipped] : []));
   const syncedAt = new Date().toISOString();
   applyContentChanges(db, rows, plan.remove, syncedAt);
+  for (const row of rows) if (row.kind === 'recipe') clearCooking(db, row.data.id);
   writeSetting(db, 'lastSyncedAt', syncedAt);
+  writeSetting(db, 'contentCheckVersion', CONTENT_CHECK_VERSION);
   return { saved: rows.length, removed: plan.remove.length, skipped };
 }
 

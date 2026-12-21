@@ -74,10 +74,16 @@ content/
     { "name": "Salt", "amount": 1, "unit": "pinch" }
   ],
   "steps": [
-    { "text": "Start 300 g of rice in the rice cooker. Water to its line for that amount.", "on": "rice-cooker", "minutes": 25, "timer": true },
-    { "text": "Brown the meatballs in 1 tbsp oil, one layer, turning every 2 minutes.", "on": "pan", "heat": 6, "minutes": 7, "why": "Browning adds flavour and helps them hold together in the sauce." },
-    { "text": "Pour in the sauce and about 100 ml of water. Lid on, simmer, turn once.", "on": "pan", "heat": 3, "minutes": 15, "timer": true },
-    { "text": "Cut the biggest meatball in half. No pink in the middle? Done." }
+    {
+      "id": "rice", "title": "Start the rice",
+      "how": ["Put 300 g of rice in the rice cooker.", "Fill water up to the line for that amount.", { "text": "Turn it on. It takes about 25 minutes.", "timer": true }],
+      "on": "rice-cooker", "minutes": 25, "timer": true, "handsOff": true, "watch": "It switches off by itself."
+    },
+    {
+      "title": "Check that the meatballs are cooked",
+      "how": ["Cut the biggest meatball in half.", "No pink in the middle? They're done.", "Still pink? Simmer 3 more minutes and check again."],
+      "after": { "step": "simmer" }
+    }
   ]
 }
 ```
@@ -93,7 +99,7 @@ content/
 | `added` | yes | Date Claude added it. |
 | `kitchenware` | yes | Everything to have ready **and clean** before starting. `id` is used by steps. |
 | `ingredients` | yes | Each one: `product` (a product id) or `name` (no product, e.g. salt, water), `amount` + `unit` (`g`, `ml`, `piece`, `tbsp`, `tsp`, `pinch`), and optional `text` (how to say it: "2 packs", "about two-thirds of the bag"). |
-| `steps` | yes | In order. `text` (required, short), `on` (a kitchenware id), `heat` (induction 1–9, 0 = burner off), `minutes` (how long it takes), `timer` (true: the app offers a timer for `minutes`), `why` (a few words, only where knowing why changes what Leon does). |
+| `steps` | yes | In order. Each step: `title` (required: one clear instruction a beginner understands, e.g. "Put the garlic in a cold pan"), `how` (required: the actions as a numbered list, whole plain sentences; heat as number + word, "Turn that burner to 5 (medium)"; the last action says how you know it's done, in plain words), `on` (a kitchenware id), `heat` (induction 1–9, 0 = burner off), `minutes` (how long it takes), `timer` (true: the step has a timer; then exactly one `how` action is `{ "text": "…", "timer": true }` and gets the timer button), `why` (a few words, only where knowing why changes what Leon does). A `how` action is a plain string or `{ "text", "timer" }`. |
 
 ### Step timing (optional fields, added 21 Dec for the cooking mode)
 
@@ -105,7 +111,7 @@ content/
 | `after` | `{ "step": "<id>" }`: wait until that step is done. `{ "step": "<id>", "left": 7 }`: start when it has 7 minutes left (this is how parallel work is written). The id must be an earlier step. Without `after`, a step comes when the previous one is done. |
 | `watch` | What to keep an eye on while a hands-off step runs ("Stir once or twice"). |
 
-Example: `{ "id": "pasta", "text": "Salt the water, add the spaghetti.", "on": "pot", "heat": 9, "minutes": 9, "timer": true, "handsOff": true, "watch": "Stir once or twice." }`, then `{ "text": "Cold pan: oil and garlic, then burner on.", "after": { "step": "pasta", "left": 7 }, "on": "pan", "heat": 5, "minutes": 3 }`.
+Example: `{ "id": "pasta", "title": "Put the pasta in the boiling water", "how": […], "on": "pot", "heat": 9, "minutes": 9, "timer": true, "handsOff": true, "watch": "Stir once or twice." }`, then `{ "title": "Put the garlic in a cold pan", "how": […], "after": { "step": "pasta", "left": 7 }, "on": "pan", "heat": 5, "minutes": 3 }`.
 
 ## Notes for later
 - New fields get added to format 1 only if old files still read fine (like the step timing fields), otherwise format 2.

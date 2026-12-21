@@ -10,8 +10,10 @@ import type { LibraryItem } from './useLibrary';
 type ThisWeekBoxProps = {
   week: readonly LibraryItem[];
   stage: WeekStage;
+  cookingId?: string;
   toBuyCount: number;
   onOpen: (id: string) => void;
+  onCook: (id: string) => void;
   onRemove: (item: LibraryItem) => void;
   onKitchenCheck: () => void;
   onShoppingList: () => void;
@@ -41,7 +43,11 @@ export function ThisWeekBox(props: ThisWeekBoxProps) {
             <Text style={styles.time}>{timeText(item)}</Text>
           </Pressable>
           {stage === 'cooking' ? (
-            <Text style={styles.cook} onPress={() => props.onOpen(item.recipe.id)}>
+            <Text
+              style={styles.cook}
+              onPress={() => props.onCook(item.recipe.id)}
+              accessibilityRole="button"
+            >
               Cook →
             </Text>
           ) : (
@@ -119,6 +125,14 @@ const styles = StyleSheet.create({
     fontSize: fontSize.lg,
     color: colors.textMuted,
     paddingHorizontal: spacing.xs,
+  },
+  cooking: {
+    overflow: 'hidden',
+    borderRadius: radius.sm + 2,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.primary,
+    color: colors.onPrimary,
   },
   cook: {
     fontFamily: fonts.bold,

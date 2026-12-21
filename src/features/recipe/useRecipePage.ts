@@ -1,5 +1,6 @@
 import { progressOf } from '@/core/library';
 import { useProductsById, useRecipes } from '@/data/contentRepository';
+import { useNotes } from '@/data/cookRepository';
 import { useDatabase } from '@/data/db';
 import { setPicked, useProgress } from '@/data/progressRepository';
 
@@ -13,6 +14,7 @@ export function useRecipePage(id: string) {
   return {
     recipe,
     products,
+    notes: useNotes(id),
     verdict,
     picked,
     togglePick: () => setPicked(db, id, !picked),

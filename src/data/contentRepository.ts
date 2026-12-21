@@ -3,6 +3,7 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo } from 'react';
 
 import type { ContentKind, Product, Recipe } from '@/core/content';
+import { recheckSaved } from '@/core/parseContent';
 import type { ContentFileRef } from '@/core/syncPlan';
 
 import { useDatabase, type DbExecutor } from './db';
@@ -53,7 +54,10 @@ export function useRecipes(): readonly Recipe[] {
   return useMemo(
     () =>
       data
-        .map((row) => row.data as Recipe)
+        .flatMap((row) => {
+          const recipe = recheckSaved('recipe', row.data);
+          return recipe ? [recipe] : [];
+        })
         .sort((a, b) => (a.title < b.title ? -1 : a.title > b.title ? 1 : 0)),
     [data],
   );
@@ -66,7 +70,13 @@ export function useProductsById(): ReadonlyMap<string, Product> {
     db.select({ data: contentFile.data }).from(contentFile).where(eq(contentFile.kind, 'product')),
   );
   return useMemo(
-    () => new Map(data.map((row) => [(row.data as Product).id, row.data as Product])),
+    () =>
+      new Map(
+        data.flatMap((row) => {
+          const product = recheckSaved('product', row.data);
+          return product ? [[product.id, product] as const] : [];
+        }),
+      ),
     [data],
   );
 }

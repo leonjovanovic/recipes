@@ -93,47 +93,92 @@
   ],
   "steps": [
     {
-      "text": "Thaw the prawns: closed bag under cold water, never warm.",
+      "title": "Thaw the prawns in cold water",
+      "how": [
+        "Keep the bag of prawns closed.",
+        "Put it in a bowl in the sink and let cold water run over it. Never warm water.",
+        {
+          "text": "Leave it for about 15 minutes. Squeeze the bag every 5 minutes so the prawns come apart.",
+          "timer": true
+        }
+      ],
       "id": "thaw",
       "phase": "prep",
       "minutes": 15,
       "timer": true,
       "handsOff": true,
-      "watch": "Squeeze the bag every 5 minutes so the prawns separate."
+      "watch": "Squeeze the bag every 5 minutes."
     },
     {
-      "text": "Rinse the cherry tomatoes and cut each one in half.",
+      "title": "Cut the tomatoes",
+      "how": [
+        "Rinse the cherry tomatoes.",
+        "Cut each one in half and leave them on the board."
+      ],
       "phase": "prep",
       "on": "board"
     },
     {
-      "text": "Weigh 400 g of spaghetti and read its cooking time on the bag.",
+      "title": "Weigh the pasta",
+      "how": [
+        "Weigh 400 g of spaghetti.",
+        "Find the cooking time on the bag (for example \"10 min\") and remember it."
+      ],
       "phase": "prep"
     },
     {
-      "text": "Colander in the sink, a mug by the stove, open the pesto jar.",
+      "title": "Get the colander, a mug and the pesto ready",
+      "how": [
+        "Put the colander in the sink.",
+        "Put a mug next to the stove for pasta water.",
+        "Open the jar of pesto."
+      ],
       "phase": "prep",
       "on": "colander"
     },
     {
-      "text": "Fill the big pot with about 4 l of water, lid on, burner on high.",
+      "title": "Heat the water for the pasta",
+      "how": [
+        "Fill the big pot with about 4 litres of water (about three-quarters full).",
+        "Put the lid on, so it boils faster.",
+        "Turn that burner to 9 (high).",
+        {
+          "text": "It takes about 10 minutes until the water bubbles strongly.",
+          "timer": true
+        }
+      ],
       "id": "boil",
       "on": "pot",
       "heat": 9,
       "minutes": 10,
       "timer": true,
       "handsOff": true,
-      "watch": "Wait for big rolling bubbles."
+      "watch": "Wait for big, strong bubbles."
     },
     {
-      "text": "Dry the prawns well on kitchen paper. Pinch of salt and pepper.",
+      "title": "Dry the prawns",
+      "how": [
+        "Open the bag over the sink and pour away the water.",
+        "Lay the prawns on kitchen paper and press more paper on top until they are dry.",
+        "Sprinkle a small pinch of salt and pepper on them."
+      ],
       "after": {
         "step": "thaw"
       },
-      "why": "Wet prawns spit and go rubbery instead of golden."
+      "why": "Wet prawns spit in hot oil and turn rubbery instead of golden."
     },
     {
-      "text": "Water boiling hard: lid off, add 1 heaped tbsp salt and the spaghetti. Stir 30 seconds.",
+      "title": "Put the pasta in the boiling water",
+      "how": [
+        "Take the lid off.",
+        "Add 1 heaped tablespoon of salt to the water.",
+        "Add the spaghetti. Push it under the water as it softens.",
+        "Stir for 30 seconds so it doesn't stick together.",
+        {
+          "text": "Cook it for 1 minute less than the bag says. Stir once or twice.",
+          "timer": true
+        }
+      ],
       "id": "pasta",
       "after": {
         "step": "boil"
@@ -143,10 +188,16 @@
       "minutes": 9,
       "timer": true,
       "handsOff": true,
-      "watch": "Stir once or twice. Timer: 1 minute less than the bag says."
+      "watch": "Stir once or twice. Lid stays off."
     },
     {
-      "text": "Frying pan on a second burner with 2 tbsp oil. Wait until it shimmers.",
+      "title": "Heat the oil in the frying pan",
+      "how": [
+        "Put the big frying pan on a free burner.",
+        "Add 2 tablespoons of olive oil.",
+        "Turn that burner to 7 (medium-high).",
+        "Wait about 1 minute, until the oil looks shimmery and runny."
+      ],
       "after": {
         "step": "pasta",
         "left": 5
@@ -156,22 +207,44 @@
       "minutes": 1
     },
     {
-      "text": "Prawns in, one layer. Don't touch them.",
-      "on": "pan",
-      "heat": 7,
-      "minutes": 2,
-      "timer": true,
-      "why": "Leaving them still lets them turn golden."
-    },
-    {
-      "text": "Flip them, add 1 tsp frozen garlic and the tomatoes. Stir until pink all over and curled into a loose C. Then pan off.",
+      "title": "Fry the prawns",
+      "how": [
+        "Put the prawns in the pan in one layer, not on top of each other.",
+        {
+          "text": "Leave them alone for 2 minutes, so they turn golden underneath.",
+          "timer": true
+        }
+      ],
       "on": "pan",
       "heat": 7,
       "minutes": 2,
       "timer": true
     },
     {
-      "text": "Pasta done? Bite a strand. Pot off. Save 1 mug of pasta water, then drain. Don't rinse.",
+      "title": "Turn the prawns, add garlic and tomatoes",
+      "how": [
+        "Turn each prawn over.",
+        "Add 1 teaspoon of frozen garlic and all the halved tomatoes.",
+        {
+          "text": "Stir now and then for about 2 minutes.",
+          "timer": true
+        },
+        "They're ready when there is no grey left: pink all over and curled into a loose C.",
+        "Turn the pan burner OFF. Leave everything in the pan."
+      ],
+      "on": "pan",
+      "heat": 7,
+      "minutes": 2,
+      "timer": true
+    },
+    {
+      "title": "Drain the pasta",
+      "how": [
+        "Bite one strand: it should be soft, with a tiny bit of firmness in the middle. Too hard? Give it 1 more minute.",
+        "Turn the pot burner OFF.",
+        "Scoop 1 mug of the pasta water and keep it.",
+        "Pour the pasta into the colander. Don't rinse it. Pour away from you: the steam is very hot."
+      ],
       "after": {
         "step": "pasta"
       },
@@ -179,18 +252,34 @@
       "heat": 0
     },
     {
-      "text": "Pasta back in the pot, burner off. Add the whole jar of pesto and 4 tbsp pasta water. Toss 1 minute until shiny.",
+      "title": "Mix the pasta with the pesto",
+      "how": [
+        "Put the pasta back in the empty pot. The burner stays OFF.",
+        "Add the whole jar of pesto and 4 tablespoons of the pasta water.",
+        "Toss with tongs for about 1 minute, until every strand is shiny and green.",
+        "Looks dry? Add 1 to 2 tablespoons more pasta water."
+      ],
       "on": "pot",
       "heat": 0,
       "minutes": 1,
       "why": "Heat turns pesto dark and bitter. The hot pasta warms it enough."
     },
     {
-      "text": "Tip in the prawns, tomatoes and pan juices with half the cheese. Taste, add pepper. Salt only if needed.",
+      "title": "Add the prawns and cheese",
+      "how": [
+        "Tip in the prawns, tomatoes and the juices from the pan.",
+        "Add half the cheese (about 20 g) and toss gently.",
+        "Taste. Add pepper. Add salt only if it needs it: pesto and cheese are already salty."
+      ],
       "on": "tongs"
     },
     {
-      "text": "Plate 2 portions with the rest of the cheese. Pack 2 lunch boxes, cool with lids off up to 1 hour, then fridge."
+      "title": "Serve, and pack the lunch boxes",
+      "how": [
+        "Put 2 portions on plates with the rest of the cheese.",
+        "Split the rest between 2 lunch boxes.",
+        "Let them cool with the lid off for up to 1 hour, then close them and put them in the fridge."
+      ]
     }
   ]
 }

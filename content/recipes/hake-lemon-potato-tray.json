@@ -96,46 +96,87 @@
   ],
   "steps": [
     {
-      "text": "The night before: move the hake from the freezer to the fridge.",
+      "title": "Move the hake to the fridge the night before",
+      "how": [
+        "Take the bag of hake out of the freezer.",
+        "Put it in the fridge, so it thaws slowly overnight."
+      ],
       "phase": "ahead"
     },
     {
-      "text": "Heat the oven to 220 °C (200 °C with fan).",
+      "title": "Heat the oven",
+      "how": [
+        "Turn the oven to 220 °C (200 °C if it has a fan).",
+        {
+          "text": "It takes about 10 minutes to get hot.",
+          "timer": true
+        }
+      ],
       "id": "oven",
       "on": "oven",
       "minutes": 10,
       "timer": true,
       "handsOff": true,
-      "watch": "About 10 minutes to heat up."
+      "watch": "Heating up."
     },
     {
-      "text": "Slice about 700 g potatoes into ½ cm rounds. In the bowl with 2 tbsp oil, 1 tbsp frozen garlic, ½ tsp salt and pepper.",
+      "title": "Slice and season the potatoes",
+      "how": [
+        "Cut about 700 g of potatoes into thin slices, about ½ cm thick.",
+        "Put them in the microwave-safe bowl.",
+        "Add 2 tablespoons of olive oil, 1 tablespoon of frozen garlic, ½ teaspoon of salt and some pepper. Mix with your hands."
+      ],
       "on": "board",
       "minutes": 5
     },
     {
-      "text": "Microwave uncovered.",
+      "title": "Cook the potatoes in the microwave",
+      "how": [
+        "Put the bowl in the microwave, without a lid.",
+        {
+          "text": "Cook for 8 minutes. Stir once halfway.",
+          "timer": true
+        },
+        "They're ready when a knife slides in easily."
+      ],
       "id": "potatoes",
       "on": "microwave",
       "minutes": 8,
       "timer": true,
       "handsOff": true,
-      "watch": "Stir halfway. Done when a knife slides in easily.",
-      "why": "Part-cooking means the potatoes finish at the same time as the fish."
+      "watch": "Stir once halfway.",
+      "why": "Part-cooking the potatoes means they finish at the same time as the fish."
     },
     {
-      "text": "Baking paper on the tray. Potatoes in 4 flat piles.",
+      "title": "Make 4 piles of potatoes on the tray",
+      "how": [
+        "Put baking paper on the oven tray.",
+        "Lay the potatoes on it in 4 flat piles."
+      ],
       "after": {
         "step": "potatoes"
       },
       "on": "tray"
     },
     {
-      "text": "Pat the hake dry. A quarter on each pile, with butter pieces, a pinch of thyme and lemon slices.",
-      "why": "Dry fish lets the butter brown instead of steam."
+      "title": "Put the hake on the potatoes",
+      "how": [
+        "Pat the hake dry with kitchen paper.",
+        "Put a quarter of the hake on each pile.",
+        "On each piece: a few small pieces of butter, a pinch of thyme and a slice of lemon."
+      ],
+      "why": "Dry fish lets the butter brown instead of steaming."
     },
     {
-      "text": "Tray in the oven. Roast until the fish is white all the way through and flakes with a fork.",
+      "title": "Roast the tray in the oven",
+      "how": [
+        "Put the tray in the hot oven.",
+        {
+          "text": "Roast for about 17 minutes. Check at 15 minutes.",
+          "timer": true
+        },
+        "It's ready when the fish is white all the way through and flakes when you push it with a fork."
+      ],
       "after": {
         "step": "oven"
       },

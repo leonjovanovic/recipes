@@ -1,0 +1,240 @@
+import { and, desc, eq, isNotNull, like } from 'drizzle-orm';
+import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
+import { useMemo } from 'react';
+
+import type { Recipe } from '@/core/content';
+import { stepsByPhase, type CookState, type StepState } from '@/core/cooking';
+import type { RecipeNote, Verdict } from '@/core/library';
+
+import { useDatabase, type DbExecutor } from './db';
+import { clearKitchenCheck } from './kitchenCheckRepository';
+import { setVerdict } from './progressRepository';
+import { cookStep, cookTick, recipeNote, recipeProgress } from './schema';
+import { writeSetting } from './settingsRepository';
+
+const MINUTE_MS = 60_000;
+
+/** The cooking state of one recipe, updating live. */
+export function useCookState(recipeId: string): CookState {
+  const db = useDatabase();
+  const { data } = useLiveQuery(db.select().from(cookStep).where(eq(cookStep.recipeId, recipeId)));
+  return useMemo(
+    () =>
+      new Map(
+        data.map((row) => [
+          row.stepIndex,
+          {
+            startedAt: row.startedAt ?? undefined,
+            pausedAt: row.pausedAt ?? undefined,
+            doneAt: row.doneAt ?? undefined,
+          },
+        ]),
+      ),
+    [data],
+  );
+}
+
+/** Starts a step's timer (or a waiting step anyway). */
+export function startStep(db: DbExecutor, recipeId: string, index: number, now: number) {
+  save(db, recipeId, index, { startedAt: now, pausedAt: undefined, doneAt: undefined });
+}
+
+/** Marks a step done. */
+export function finishStep(
+  db: DbExecutor,
+  recipeId: string,
+  index: number,
+  own: StepState | undefined,
+  now: number,
+) {
+  save(db, recipeId, index, { startedAt: own?.startedAt ?? now, pausedAt: undefined, doneAt: now });
+}
+
+/** Takes back "done": a hands-off timer runs again, any other step goes back to not started. */
+export function undoStep(
+  db: DbExecutor,
+  recipe: Recipe,
+  index: number,
+  own: StepState | undefined,
+) {
+  if (recipe.steps[index].handsOff && own?.startedAt !== undefined) {
+    save(db, recipe.id, index, {
+      startedAt: own.startedAt,
+      pausedAt: undefined,
+      doneAt: undefined,
+    });
+  } else {
+    db.delete(cookStep)
+      .where(and(eq(cookStep.recipeId, recipe.id), eq(cookStep.stepIndex, index)))
+      .run();
+  }
+}
+
+/** Pauses a running timer, or carries it on from where it stopped. */
+export function togglePause(
+  db: DbExecutor,
+  recipeId: string,
+  index: number,
+  own: StepState,
+  now: number,
+) {
+  if (own.startedAt === undefined) return;
+  if (own.pausedAt === undefined) {
+    save(db, recipeId, index, { ...own, pausedAt: now });
+  } else {
+    save(db, recipeId, index, {
+      startedAt: own.startedAt + (now - own.pausedAt),
+      pausedAt: undefined,
+    });
+  }
+}
+
+/** One more minute on a timer. */
+export function addMinute(db: DbExecutor, recipeId: string, index: number, own: StepState) {
+  if (own.startedAt === undefined) return;
+  save(db, recipeId, index, { ...own, startedAt: own.startedAt + MINUTE_MS });
+}
+
+/** Jumps to a step: every earlier cook step not done yet counts as done; running timers keep running. */
+export function jumpTo(
+  db: DbExecutor,
+  recipe: Recipe,
+  target: number,
+  state: CookState,
+  now: number,
+) {
+  db.transaction((tx) => {
+    for (const index of stepsByPhase(recipe).cook) {
+      if (index >= target) break;
+      const own = state.get(index);
+      if (own?.doneAt !== undefined) continue;
+      if (recipe.steps[index].handsOff && own?.startedAt !== undefined) continue;
+      finishStep(tx, recipe.id, index, own, now);
+    }
+  });
+}
+
+/** "Before you start" ticks of a recipe that aren't steps, updating live. */
+export function useCookTicks(recipeId: string): ReadonlySet<string> {
+  const db = useDatabase();
+  const { data } = useLiveQuery(
+    db
+      .select()
+      .from(cookTick)
+      .where(like(cookTick.key, `${recipeId}|%`)),
+  );
+  return useMemo(
+    () => new Set(data.map((row) => row.key.slice(recipeId.length + 1))),
+    [data, recipeId],
+  );
+}
+
+/** Ticks or unticks a "Before you start" item that isn't a step. */
+export function setCookTick(db: DbExecutor, recipeId: string, key: string, on: boolean) {
+  const full = `${recipeId}|${key}`;
+  if (on) db.insert(cookTick).values({ key: full }).onConflictDoNothing().run();
+  else db.delete(cookTick).where(eq(cookTick.key, full)).run();
+}
+
+/**
+ * Ends cooking a recipe: saves the verdict (and the note, if any), takes it out of this week and
+ * forgets its cooking progress. When it was the last one, the week starts over.
+ */
+export function finishRecipe(db: DbExecutor, recipeId: string, verdict: Verdict, note: string) {
+  db.transaction((tx) => {
+    setVerdict(tx, recipeId, verdict);
+    addNote(tx, recipeId, verdict, note);
+    clearCooking(tx, recipeId);
+    resetWeekIfEmpty(tx);
+  });
+}
+
+/**
+ * Stops cooking halfway. "Keep" leaves the recipe in this week; "not again" archives it (with the
+ * note, if any). Either way its steps and timers are forgotten.
+ */
+export function stopCooking(db: DbExecutor, recipeId: string, notAgain: boolean, note: string) {
+  db.transaction((tx) => {
+    clearCooking(tx, recipeId);
+    if (notAgain) {
+      setVerdict(tx, recipeId, 'not-again');
+      addNote(tx, recipeId, 'stopped', note);
+      resetWeekIfEmpty(tx);
+    }
+  });
+}
+
+/** The recipe being cooked right now (started, not finished or stopped), updating live. */
+export function useCookingRecipeId(): string | undefined {
+  const db = useDatabase();
+  const { data } = useLiveQuery(
+    db
+      .select()
+      .from(cookTick)
+      .where(like(cookTick.key, `%|${STARTED_TICK}`)),
+  );
+  return data[0]?.key.slice(0, -STARTED_TICK.length - 1);
+}
+
+/** Leon's notes on a recipe, newest first, updating live. */
+export function useNotes(recipeId: string): RecipeNote[] {
+  const db = useDatabase();
+  const { data } = useLiveQuery(
+    db
+      .select()
+      .from(recipeNote)
+      .where(eq(recipeNote.recipeId, recipeId))
+      .orderBy(desc(recipeNote.createdAt)),
+  );
+  return data;
+}
+
+/** Tick key that marks "Start cooking" was pressed. */
+export const STARTED_TICK = 'started';
+
+function addNote(db: DbExecutor, recipeId: string, kind: RecipeNote['kind'], note: string) {
+  const text = note.trim();
+  if (text === '') return;
+  db.insert(recipeNote).values({ recipeId, kind, text, createdAt: new Date().toISOString() }).run();
+}
+
+/** Forgets a recipe's cooking steps and ticks (also when Sync brings a changed version of it). */
+export function clearCooking(db: DbExecutor, recipeId: string) {
+  db.delete(cookStep).where(eq(cookStep.recipeId, recipeId)).run();
+  db.delete(cookTick)
+    .where(like(cookTick.key, `${recipeId}|%`))
+    .run();
+}
+
+function resetWeekIfEmpty(db: DbExecutor) {
+  const stillPicked = db
+    .select()
+    .from(recipeProgress)
+    .where(isNotNull(recipeProgress.pickedAt))
+    .all();
+  if (stillPicked.length === 0) {
+    clearKitchenCheck(db);
+    writeSetting(db, 'weekStage', 'picking');
+  }
+}
+
+function save(db: DbExecutor, recipeId: string, stepIndex: number, own: StepState) {
+  const values = {
+    recipeId,
+    stepIndex,
+    startedAt: own.startedAt ?? null,
+    pausedAt: own.pausedAt ?? null,
+    doneAt: own.doneAt ?? null,
+  };
+  db.insert(cookStep)
+    .values(values)
+    .onConflictDoUpdate({ target: [cookStep.recipeId, cookStep.stepIndex], set: values })
+    .run();
+}
+
+/** Forgets a step completely (an unticked prep timer). */
+export function resetStep(db: DbExecutor, recipeId: string, index: number) {
+  db.delete(cookStep)
+    .where(and(eq(cookStep.recipeId, recipeId), eq(cookStep.stepIndex, index)))
+    .run();
+}

@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo } from 'react';
 
-import type { ProgressById } from '@/core/library';
+import type { ProgressById, Verdict } from '@/core/library';
 
 import { useDatabase, type DbExecutor } from './db';
 import { recipeProgress } from './schema';
@@ -30,5 +30,13 @@ export function setPicked(db: DbExecutor, recipeId: string, picked: boolean) {
   db.insert(recipeProgress)
     .values({ recipeId, verdict: 'to-try', pickedAt })
     .onConflictDoUpdate({ target: recipeProgress.recipeId, set: { pickedAt } })
+    .run();
+}
+
+/** Saves Leon's verdict after cooking and takes the recipe out of this week. */
+export function setVerdict(db: DbExecutor, recipeId: string, verdict: Verdict) {
+  db.insert(recipeProgress)
+    .values({ recipeId, verdict, pickedAt: null })
+    .onConflictDoUpdate({ target: recipeProgress.recipeId, set: { verdict, pickedAt: null } })
     .run();
 }

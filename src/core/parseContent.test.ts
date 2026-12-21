@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { ContentError, parseProduct, parseRecipe } from './parseContent';
+import { ContentError, parseProduct, parseRecipe, recheckSaved } from './parseContent';
 
 const CONTENT_DIR = join(__dirname, '..', '..', 'content');
 
@@ -44,25 +44,36 @@ describe('parseRecipe', () => {
       'an ingredient with neither product nor name',
       { ...valid, ingredients: [{ amount: 1, unit: 'g' }] },
     ],
-    ['a step using a pan not in kitchenware', { ...valid, steps: [{ text: 'Fry', on: 'wok' }] }],
-    ['a hands-off step without minutes', { ...valid, steps: [{ text: 'Boil', handsOff: true }] }],
+    [
+      'a step using a pan not in kitchenware',
+      { ...valid, steps: [{ title: 'Fry', how: ['Fry'], on: 'wok' }] },
+    ],
+    [
+      'a hands-off step without minutes',
+      { ...valid, steps: [{ title: 'Boil', how: ['Boil'], handsOff: true }] },
+    ],
     [
       'a step waiting for a step that comes later',
       {
         ...valid,
         steps: [
-          { text: 'Drain', after: { step: 'boil' } },
-          { text: 'Boil', id: 'boil', minutes: 9 },
+          { title: 'Drain', how: ['Drain'], after: { step: 'boil' } },
+          { title: 'Boil', how: ['Boil'], id: 'boil', minutes: 9 },
         ],
       },
+    ],
+    ['a step without actions', { ...valid, steps: [{ title: 'Boil', how: [] }] }],
+    [
+      'a timer step without an action that has the timer button',
+      { ...valid, steps: [{ title: 'Boil', how: ['Boil'], minutes: 9, timer: true }] },
     ],
     [
       'two steps with the same id',
       {
         ...valid,
         steps: [
-          { text: 'A', id: 'x' },
-          { text: 'B', id: 'x' },
+          { title: 'A', how: ['A'], id: 'x' },
+          { title: 'B', how: ['B'], id: 'x' },
         ],
       },
     ],
@@ -71,12 +82,22 @@ describe('parseRecipe', () => {
       {
         ...valid,
         steps: [
-          { text: 'Boil', id: 'b', minutes: 5 },
-          { text: 'Pan', after: { step: 'b', left: 7 } },
+          { title: 'Boil', how: ['Boil'], id: 'b', minutes: 5 },
+          { title: 'Pan', how: ['Pan'], after: { step: 'b', left: 7 } },
         ],
       },
     ],
   ])('rejects %s', (_, json) => {
     expect(() => parseRecipe(json)).toThrow(ContentError);
+  });
+});
+
+/** Recipes saved on the phone under older rules must not reach the screens (they crashed the recipe page). */
+describe('recheckSaved', () => {
+  it('drops a recipe saved before steps had a title and actions', () => {
+    const valid = readFolder('recipes')[0].json as Record<string, unknown>;
+    const old = { ...valid, steps: [{ text: 'Boil the water.' }] };
+    expect(recheckSaved('recipe', old)).toBeUndefined();
+    expect(recheckSaved('recipe', valid)?.title).toBe(valid.title);
   });
 });

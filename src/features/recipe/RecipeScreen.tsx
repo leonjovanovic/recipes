@@ -2,12 +2,13 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Product, Recipe } from '@/core/content';
-import { amountText } from '@/core/library';
+import { amountText, type RecipeNote } from '@/core/library';
+import { HowList } from '@/ui/HowList';
 import { goBackOrHome } from '@/ui/navigation';
 import { PickButton } from '@/ui/PickButton';
 import { Screen } from '@/ui/Screen';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
-import { VerdictPill } from '@/ui/VerdictPill';
+import { VerdictPill, verdictLabel } from '@/ui/VerdictPill';
 
 import { useRecipePage } from './useRecipePage';
 
@@ -29,6 +30,17 @@ export function RecipeScreen({ id }: { id: string }) {
             <Text style={styles.meta}>{metaText(recipe)}</Text>
             <VerdictPill verdict={page.verdict} />
           </View>
+          {page.notes.length > 0 && (
+            <View style={styles.notes}>
+              <Text style={styles.sectionTitle}>Your notes</Text>
+              {page.notes.map((note) => (
+                <Text key={note.createdAt} style={styles.body}>
+                  <Text style={styles.noteKind}>{noteLabel(note.kind)}: </Text>
+                  {note.text}
+                </Text>
+              ))}
+            </View>
+          )}
           <Text style={styles.body}>{recipe.about}</Text>
           <PickButton picked={page.picked} onPress={page.togglePick} long />
           <Section title="Kitchenware">
@@ -45,12 +57,12 @@ export function RecipeScreen({ id }: { id: string }) {
           </Section>
           <Section title="Steps">
             {recipe.steps.map((step, index) => (
-              <View key={index} style={styles.step}>
-                <Text style={styles.stepNumber}>{index + 1}</Text>
-                <View style={styles.stepMain}>
-                  <Text style={styles.body}>{step.text}</Text>
-                  {step.why && <Text style={styles.why}>Why: {step.why}</Text>}
-                </View>
+              <View key={index} style={styles.stepMain}>
+                <Text style={styles.stepTitle}>
+                  {index + 1}. {step.title}
+                </Text>
+                <HowList step={step} small />
+                {step.why && <Text style={styles.why}>Why: {step.why}</Text>}
               </View>
             ))}
           </Section>
@@ -68,6 +80,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       {children}
     </View>
   );
+}
+
+function noteLabel(kind: RecipeNote['kind']): string {
+  return kind === 'stopped' ? 'Stopped cooking' : verdictLabel(kind);
 }
 
 function metaText(recipe: Recipe): string {
@@ -111,13 +127,14 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   sectionTitle: { fontFamily: fonts.bold, fontSize: fontSize.sm, color: colors.textMuted },
-  step: { flexDirection: 'row', gap: spacing.md },
-  stepNumber: {
-    width: 20,
-    fontFamily: fonts.bold,
-    fontSize: fontSize.md,
-    color: colors.primaryText,
+  stepMain: { gap: spacing.sm, paddingVertical: spacing.sm },
+  stepTitle: { fontFamily: fonts.bold, fontSize: fontSize.md + 1, color: colors.text },
+  notes: {
+    backgroundColor: colors.amberSoft,
+    borderRadius: radius.md,
+    padding: spacing.lg,
+    gap: spacing.sm,
   },
-  stepMain: { flex: 1, gap: spacing.xs },
+  noteKind: { fontFamily: fonts.bold },
   why: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.greenText },
 });

@@ -11,7 +11,7 @@ function recipe(id: string): Recipe {
     added: '2026-12-20',
     kitchenware: [],
     ingredients: [],
-    steps: [{ text: 'Cook' }],
+    steps: [{ title: 'Cook', how: [{ text: 'Cook' }] }],
   };
 }
 

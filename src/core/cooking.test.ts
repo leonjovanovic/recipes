@@ -6,22 +6,52 @@ import {
   planCooking,
   runningSteps,
   stepsByPhase,
+  timeLeft,
   upcomingSteps,
   type CookState,
+  type StepState,
 } from './cooking';
 
 const MIN = 60_000;
 const T0 = 1_000_000_000_000;
 
 const STEPS: Step[] = [
-  { text: 'Thaw prawns', id: 'thaw', phase: 'prep', minutes: 15, handsOff: true },
-  { text: 'Weigh pasta', phase: 'prep' },
-  { text: 'Boil water', id: 'boil', on: 'pot', minutes: 10, handsOff: true },
-  { text: 'Dry prawns', after: { step: 'thaw' } },
-  { text: 'Pasta in', id: 'pasta', on: 'pot', minutes: 9, handsOff: true, after: { step: 'boil' } },
-  { text: 'Garlic', on: 'pan', minutes: 3, after: { step: 'pasta', left: 7 } },
-  { text: 'Prawns', on: 'pan', minutes: 4 },
-  { text: 'Drain', on: 'pot', after: { step: 'pasta' } },
+  {
+    title: 'Thaw prawns',
+    how: [{ text: 'Thaw prawns' }],
+    id: 'thaw',
+    phase: 'prep',
+    minutes: 15,
+    handsOff: true,
+  },
+  { title: 'Weigh pasta', how: [{ text: 'Weigh pasta' }], phase: 'prep' },
+  {
+    title: 'Boil water',
+    how: [{ text: 'Boil water' }],
+    id: 'boil',
+    on: 'pot',
+    minutes: 10,
+    handsOff: true,
+  },
+  { title: 'Dry prawns', how: [{ text: 'Dry prawns' }], after: { step: 'thaw' } },
+  {
+    title: 'Pasta in',
+    how: [{ text: 'Pasta in' }],
+    id: 'pasta',
+    on: 'pot',
+    minutes: 9,
+    handsOff: true,
+    after: { step: 'boil' },
+  },
+  {
+    title: 'Garlic',
+    how: [{ text: 'Garlic' }],
+    on: 'pan',
+    minutes: 3,
+    after: { step: 'pasta', left: 7 },
+  },
+  { title: 'Prawns', how: [{ text: 'Prawns' }], on: 'pan', minutes: 4 },
+  { title: 'Drain', how: [{ text: 'Drain' }], on: 'pot', after: { step: 'pasta' } },
 ];
 
 const recipe: Recipe = {
@@ -36,10 +66,9 @@ const recipe: Recipe = {
   steps: STEPS,
 };
 
-const state = (entries: [number, { startedAt?: number; doneAt?: number }][]): CookState =>
-  new Map(entries);
+const state = (entries: [number, StepState][]): CookState => new Map(entries);
 const plan = (s: CookState, now: number) => planCooking(recipe, s, now);
-const text = (entry?: { step: Step }) => entry?.step.text;
+const text = (entry?: { step: Step }) => entry?.step.title;
 
 /** Prep steps go to "Before you start", the rest is cooked in order. */
 describe('stepsByPhase', () => {
@@ -92,6 +121,23 @@ describe('planCooking', () => {
     const p = plan(state([]), T0);
     expect(upcomingSteps(p, 2).map(text)).toEqual(['Dry prawns', 'Pasta in']);
     expect(finishTime(p)).toBe(T0 + 15 * MIN + 1 * MIN + 9 * MIN + 1 * MIN);
+  });
+
+  it('a paused timer keeps its time left and pushes its end back', () => {
+    const s = state([[2, { startedAt: T0, pausedAt: T0 + 4 * MIN }]]);
+    const p = plan(s, T0 + 9 * MIN);
+    const boil = p.find((e) => e.index === 2);
+    expect(boil?.status).toBe('paused');
+    expect(boil?.end).toBe(T0 + 15 * MIN);
+    expect(timeLeft(STEPS[2], s.get(2), T0 + 9 * MIN)).toBe(6 * MIN);
+  });
+
+  it('"start anyway" makes a waiting step the one to do now', () => {
+    const s = state([
+      [2, { startedAt: T0 }],
+      [3, { startedAt: T0 + MIN }],
+    ]);
+    expect(currentStep(plan(s, T0 + MIN))?.status).toBe('now');
   });
 
   it('is finished when every cook step is done', () => {

@@ -43,9 +43,13 @@ export type StepPhase = 'ahead' | 'prep' | 'cook';
 /** A step waits for another one: until it's done, or until it has `left` minutes to go. */
 export type StepAfter = { readonly step: string; readonly left?: number };
 
-/** One cooking step. Heat is the induction setting, 0 = off. */
+/** One action inside a step. The action with `timer` shows the step's timer button. */
+export type HowItem = { readonly text: string; readonly timer?: boolean };
+
+/** One cooking step: a clear instruction as title, then numbered actions. Heat is the induction setting, 0 = off. */
 export type Step = {
-  readonly text: string;
+  readonly title: string;
+  readonly how: readonly HowItem[];
   /** Needed when another step points to this one with `after`. */
   readonly id?: string;
   readonly phase?: StepPhase;

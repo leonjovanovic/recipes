@@ -1,7 +1,7 @@
-import { sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 import type { ContentKind } from '@/core/content';
-import type { Verdict } from '@/core/library';
+import type { NoteKind, Verdict } from '@/core/library';
 
 /** Content files downloaded from GitHub: one row per recipe or product file, already checked. */
 export const contentFile = sqliteTable('content_file', {
@@ -34,4 +34,31 @@ export const kitchenAnswer = sqliteTable('kitchen_answer', {
 /** Shopping list items ticked as "in the basket". */
 export const shoppingTick = sqliteTable('shopping_tick', {
   itemKey: text().primaryKey(),
+});
+
+/** Cooking progress per recipe step: when it was started, paused and done (ms since 1970, UTC). */
+export const cookStep = sqliteTable(
+  'cook_step',
+  {
+    recipeId: text().notNull(),
+    stepIndex: integer().notNull(),
+    startedAt: integer(),
+    pausedAt: integer(),
+    doneAt: integer(),
+  },
+  (table) => [primaryKey({ columns: [table.recipeId, table.stepIndex] })],
+);
+
+/** Ticks of "Before you start" that aren't recipe steps (washing, the day before, cooking started). */
+export const cookTick = sqliteTable('cook_tick', {
+  key: text().primaryKey(),
+});
+
+/** Leon's notes on a recipe: why he picked a verdict, or why he stopped cooking. */
+export const recipeNote = sqliteTable('recipe_note', {
+  id: integer().primaryKey({ autoIncrement: true }),
+  recipeId: text().notNull(),
+  kind: text().$type<NoteKind>().notNull(),
+  text: text().notNull(),
+  createdAt: text().notNull(),
 });

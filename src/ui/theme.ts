@@ -8,6 +8,7 @@ export const colors = {
   border: '#EDE5D8',
   neutralSoft: '#F1EADF',
   neutralText: '#625850',
+  doneBlock: '#CFC6BA',
   text: '#2A2420',
   textMuted: '#7A6E64',
   primary: '#E06050',
@@ -20,6 +21,7 @@ export const colors = {
   amberSoft: '#FAEEDA',
   amberText: '#854F0B',
   red: '#B3261E',
+  redLine: '#E5B2AC',
 } as const;
 
 /** Font families (loaded in the root layout): Fraunces for titles, DM Sans for everything else. */
