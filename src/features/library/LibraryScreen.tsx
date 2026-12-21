@@ -1,10 +1,11 @@
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { formatAgo } from '@/core/ago';
 import { Screen } from '@/ui/Screen';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
 import { FilterTabs } from './FilterTabs';
+import { ProfileButton } from './ProfileButton';
 import { RecipeRow } from './RecipeRow';
 import { ThisWeekBox } from './ThisWeekBox';
 import { useLibrary, type SyncNotice } from './useLibrary';
@@ -15,7 +16,10 @@ export function LibraryScreen() {
   const notAgain = library.filter === 'not-again';
   return (
     <Screen>
-      <Text style={styles.title}>This week</Text>
+      <View style={styles.titleRow}>
+        <Text style={styles.title}>This week</Text>
+        <ProfileButton />
+      </View>
       <ThisWeekBox
         week={library.week}
         stage={library.stage}
@@ -83,8 +87,13 @@ function syncText(syncing: boolean, lastSyncedAt: string | undefined): string {
 }
 
 const styles = StyleSheet.create({
+  titleRow: {
+    marginTop: spacing.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   title: {
-    marginTop: spacing.xl,
     fontFamily: fonts.title,
     fontSize: fontSize.xxl,
     color: colors.text,

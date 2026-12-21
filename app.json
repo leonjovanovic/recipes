@@ -44,7 +44,9 @@
           "icon": "./assets/images/notification-icon.png",
           "color": "#B06A45"
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,

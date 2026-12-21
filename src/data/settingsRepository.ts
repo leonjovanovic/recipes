@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm';
 
+import type { CloudAccount } from '@/core/cloudSync';
 import type { WeekStage } from '@/core/week';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 
@@ -14,16 +15,22 @@ type SettingValues = {
   weekStage: WeekStage;
   /** CONTENT_CHECK_VERSION of the last Sync; a different value makes Sync check every file again. */
   contentCheckVersion: number;
+  /** The GitHub account of the cloud backup; null = signed out. */
+  cloudAccount: CloudAccount | null;
 };
 
 type SettingKey = keyof SettingValues;
 
-/** Saves a setting. */
+/** Saves a setting (null removes it). */
 export function writeSetting<Key extends SettingKey>(
   db: DbExecutor,
   key: Key,
   value: SettingValues[Key],
 ) {
+  if (value === null) {
+    db.delete(appSetting).where(eq(appSetting.key, key)).run();
+    return;
+  }
   db.insert(appSetting)
     .values({ key, value })
     .onConflictDoUpdate({ target: appSetting.key, set: { value } })

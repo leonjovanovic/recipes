@@ -1,0 +1,89 @@
+import { summarizeProgress, type ProgressSummary } from '@/core/cloudSync';
+import type { WeekStage } from '@/core/week';
+
+import type { Database, DbExecutor } from './db';
+import * as schema from './schema';
+import { readSetting, writeSetting } from './settingsRepository';
+
+const BACKUP_SCHEMA_VERSION = 1;
+const WEEK_STAGES: readonly WeekStage[] = ['picking', 'shopping', 'cooking'];
+
+type RowOf<Table extends { $inferSelect: unknown }> = Table['$inferSelect'];
+
+/**
+ * Leon's progress, to rebuild it on any phone: verdicts and picks, notes, kitchen check answers,
+ * shopping ticks and the week's stage. Recipes come from GitHub; cooking progress stays on the phone.
+ */
+export type BackupFile = {
+  schemaVersion: number;
+  exportedAt: string;
+  recipeProgress: RowOf<typeof schema.recipeProgress>[];
+  recipeNotes: RowOf<typeof schema.recipeNote>[];
+  kitchenAnswers: RowOf<typeof schema.kitchenAnswer>[];
+  shoppingTicks: RowOf<typeof schema.shoppingTick>[];
+  weekStage?: WeekStage;
+};
+
+/** Reads the progress tables into one backup object. */
+export function createBackup(db: Database): BackupFile {
+  return {
+    schemaVersion: BACKUP_SCHEMA_VERSION,
+    exportedAt: new Date().toISOString(),
+    recipeProgress: db.select().from(schema.recipeProgress).all(),
+    recipeNotes: db.select().from(schema.recipeNote).all(),
+    kitchenAnswers: db.select().from(schema.kitchenAnswer).all(),
+    shoppingTicks: db.select().from(schema.shoppingTick).all(),
+    weekStage: readSetting(db, 'weekStage'),
+  };
+}
+
+/** Thrown when a backup was made by a newer app version than this one. */
+export class BackupTooNewError extends Error {}
+
+/** Parses backup JSON and checks that this app version can read it. */
+export function parseBackup(json: string): BackupFile {
+  const backup = JSON.parse(json) as BackupFile;
+  if (backup.schemaVersion > BACKUP_SCHEMA_VERSION) {
+    throw new BackupTooNewError('This backup is from a newer app version. Update the app first.');
+  }
+  const lists = [
+    backup.recipeProgress,
+    backup.recipeNotes,
+    backup.kitchenAnswers,
+    backup.shoppingTicks,
+  ];
+  if (!lists.every(Array.isArray)) {
+    throw new Error('This file is not a backup this app version can read.');
+  }
+  return backup;
+}
+
+/** The backup's data as text, without the time it was made: same data → same text. */
+export function backupComparisonText(backup: BackupFile): string {
+  return JSON.stringify({ ...backup, exportedAt: undefined });
+}
+
+/** What a backup holds, counted for the "pick a side" popup and the Profile. */
+export function summarizeBackup(backup: BackupFile): ProgressSummary {
+  return summarizeProgress(backup.recipeProgress, backup.recipeNotes.length);
+}
+
+/** Replaces all progress on this phone with the backup, in one transaction. Cooking progress stays. */
+export function restoreBackup(db: Database, backup: BackupFile) {
+  db.transaction((tx: DbExecutor) => {
+    tx.delete(schema.recipeProgress).run();
+    tx.delete(schema.recipeNote).run();
+    tx.delete(schema.kitchenAnswer).run();
+    tx.delete(schema.shoppingTick).run();
+    if (backup.recipeProgress.length > 0)
+      tx.insert(schema.recipeProgress).values(backup.recipeProgress).run();
+    if (backup.recipeNotes.length > 0)
+      tx.insert(schema.recipeNote).values(backup.recipeNotes).run();
+    if (backup.kitchenAnswers.length > 0)
+      tx.insert(schema.kitchenAnswer).values(backup.kitchenAnswers).run();
+    if (backup.shoppingTicks.length > 0)
+      tx.insert(schema.shoppingTick).values(backup.shoppingTicks).run();
+    if (backup.weekStage && WEEK_STAGES.includes(backup.weekStage))
+      writeSetting(tx, 'weekStage', backup.weekStage);
+  });
+}

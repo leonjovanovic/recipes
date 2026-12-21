@@ -43,6 +43,8 @@ jobs:
         working-directory: android
         env:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          EXPO_PUBLIC_GITHUB_CLIENT_ID: ${{ secrets.OAUTH_CLIENT_ID }}
+          EXPO_PUBLIC_GITHUB_CLIENT_SECRET: ${{ secrets.OAUTH_CLIENT_SECRET }}
           EXPO_PUBLIC_BUILD_NUMBER: ${{ github.run_number }}
         run: >-
           ./gradlew app:assembleRelease
