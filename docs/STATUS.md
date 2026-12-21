@@ -2,23 +2,25 @@
 
 New chat? Read `docs/HANDOVER.md` first.
 
-## Where we are (21 Dec 2026, chat 2)
+## Where we are (21 Dec 2026, end of chat 2)
 The whole loop works in Expo Go and Leon tested it on his phone: Sync → Library / This week → kitchen check → shopping list → cooking mode → How was it (+ notes).
 
-- **Content:** format 1 (`docs/03-content-spec.md`): 4 recipes (gambas al ajillo, shrimp pesto, hake tray, meatballs) with clear step titles, numbered actions, timing (`phase`, `handsOff`, `after`, `watch`, `timerOptional`, `ready`); 18 Mercadona products (no photos yet); `content/store-gems.md`.
+- **Content:** format 1 (`docs/03-content-spec.md`): 4 recipes (gambas al ajillo, shrimp pesto, hake tray, meatballs) with clear step titles, numbered actions, timing (`phase`, `handsOff`, `after`, `watch`, `timerOptional`, `ready`); 18 Mercadona products, all with a checked photo link; `content/store-gems.md`.
 - **Look:** Warm kitchen colours with a muted terracotta accent (pastel apricot noted as an alternative), Fraunces + DM Sans, pot icon (icon and splash still coral).
 - **Sync:** GitHub tree + raw files by commit, only changed files, every file checked; result shown under Your recipes; saved content re-checked when read.
 - **Library:** This week box (shows only the next step: Kitchen check → Shopping list → Cook / ● Continue), Your recipes with filters and + Add, Not again link, recipe page (notes on top, steps with numbered actions).
 - **Kitchen check:** kitchenware (Ready / Wash first / Don't have) and ingredients (tick what you have), merged across recipes.
 - **Shopping list:** by store → aisle, "Grab 2 × 360 g", price, label, recipe tabs, ticks, Done shopping (asks once).
 - **Cooking mode:** Before you start (day-before check, Wash first pans, prep steps), Running now (timer rows with draining bar, watch rows with shimmer, pulsing dot; ✓ / +1 minute / Pause), the step to do now (tool + heat label, title, numbered actions, optional timer button only for optional timers, Why box, one main button), coming steps in words grouped "While …", All steps panel (Undo / Jump here), Stop cooking (keep in This week, or "I didn't like it" + note), How was it (verdict + note). Phone vibrates when a timer is up (screen open).
-- **Product photos (chat 2, to test on the phone):** all 18 products have a checked `photo` link (prices of oil, butter and cherry tomatoes updated). Sync saves the photos on the phone; small photo in the kitchen check, big photo in the shopping list, tap = full size with name, label, note, link.
+- **Product photos (chat 2, Leon tested: works):** all 18 products have a checked `photo` link (prices of oil, butter and cherry tomatoes updated). Sync saves the photos on the phone; small photo in the kitchen check, big photo in the shopping list, tap = full size with name, label, note, link.
 - **Timer alerts (chat 2, real app only, test with the first APK):** screen stays on in cooking mode. Each running timer is a scheduled notification ("The pasta is cooked / Now: Drain the pasta") that rings when the phone is locked or Cookbook is closed. Pause, +1 minute, ✓, Undo, Stop and finishing move or cancel it. App open: sound + white banner card at the top on any screen (✕, closes by itself on ✓ or +1 minute). Permission is asked at the first Start cooking (or first prep timer).
 
 ## Next
-Recipe skill rewritten (`skills/recipe-skill/SKILL.md`); new recipes postponed (Leon has 2 to test first). Product photos built. Next: gist backup → APK (then test the timer alerts there) → smaller items.
+Gist backup → APK (then test the timer alerts there) → new recipes when Leon wants them → smaller items. Details: `docs/HANDOVER.md` section 5.
 
 ## Open items
+- Recipe skill: the repo copy is `skills/recipe-skill/SKILL.md`; it was also offered as a skill for Leon's Claude account (not known whether he saved it). Keep both the same when it changes.
+- `.git/stale-maintenance-lock`: a leftover lock file from chat 2, safe to delete.
 - Timer alerts are off in Expo Go (it refuses the channel, like in the workout app); test them in the first APK. The APK has `USE_EXACT_ALARM` and a white pot notification icon (`assets/images/notification-icon.png`).
 - Leon: OAuth App "Cookbook" (gist scope) and the APK secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, same keystore as workout, alias `workout`) when we get there.
 - The content test (`src/core/parseContent.test.ts`) uses Node's `fs` through `@types/node`, which is only there as a dependency of other packages, not listed in package.json.
