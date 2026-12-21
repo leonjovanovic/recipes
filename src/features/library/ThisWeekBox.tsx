@@ -44,11 +44,11 @@ export function ThisWeekBox(props: ThisWeekBoxProps) {
           </Pressable>
           {stage === 'cooking' ? (
             <Text
-              style={styles.cook}
+              style={[styles.cook, item.recipe.id === props.cookingId && styles.cooking]}
               onPress={() => props.onCook(item.recipe.id)}
               accessibilityRole="button"
             >
-              Cook →
+              {item.recipe.id === props.cookingId ? '● Continue' : 'Cook →'}
             </Text>
           ) : (
             <Pressable
