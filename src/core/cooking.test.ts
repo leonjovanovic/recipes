@@ -1,0 +1,112 @@
+import type { Recipe, Step } from './content';
+import {
+  clockText,
+  currentStep,
+  finishTime,
+  planCooking,
+  runningSteps,
+  stepsByPhase,
+  upcomingSteps,
+  type CookState,
+} from './cooking';
+
+const MIN = 60_000;
+const T0 = 1_000_000_000_000;
+
+const STEPS: Step[] = [
+  { text: 'Thaw prawns', id: 'thaw', phase: 'prep', minutes: 15, handsOff: true },
+  { text: 'Weigh pasta', phase: 'prep' },
+  { text: 'Boil water', id: 'boil', on: 'pot', minutes: 10, handsOff: true },
+  { text: 'Dry prawns', after: { step: 'thaw' } },
+  { text: 'Pasta in', id: 'pasta', on: 'pot', minutes: 9, handsOff: true, after: { step: 'boil' } },
+  { text: 'Garlic', on: 'pan', minutes: 3, after: { step: 'pasta', left: 7 } },
+  { text: 'Prawns', on: 'pan', minutes: 4 },
+  { text: 'Drain', on: 'pot', after: { step: 'pasta' } },
+];
+
+const recipe: Recipe = {
+  id: 'gambas',
+  title: 'Gambas',
+  about: 'x',
+  minutes: { total: 30, active: 20 },
+  portions: 4,
+  added: '2026-12-21',
+  kitchenware: [],
+  ingredients: [],
+  steps: STEPS,
+};
+
+const state = (entries: [number, { startedAt?: number; doneAt?: number }][]): CookState =>
+  new Map(entries);
+const plan = (s: CookState, now: number) => planCooking(recipe, s, now);
+const text = (entry?: { step: Step }) => entry?.step.text;
+
+/** Prep steps go to "Before you start", the rest is cooked in order. */
+describe('stepsByPhase', () => {
+  it('splits prep from cook steps', () => {
+    expect(stepsByPhase(recipe)).toEqual({ ahead: [], prep: [0, 1], cook: [2, 3, 4, 5, 6, 7] });
+  });
+});
+
+/** The screen must always show one clear thing to do, and what's running beside it. */
+describe('planCooking', () => {
+  it('starts with the first cook step', () => {
+    expect(text(currentStep(plan(state([]), T0)))).toBe('Boil water');
+  });
+
+  it('moves on once a hands-off step is started, and shows its timer as running', () => {
+    const p = plan(
+      state([
+        [0, { startedAt: T0 }],
+        [2, { startedAt: T0 }],
+      ]),
+      T0 + MIN,
+    );
+    expect(runningSteps(p).map(text)).toEqual(['Boil water', 'Thaw prawns']);
+    const now = currentStep(p);
+    expect(text(now)).toBe('Dry prawns');
+    expect(now?.status).toBe('waiting');
+    expect(now?.start).toBe(T0 + 15 * MIN);
+  });
+
+  it('marks a hands-off timer as time up until Leon says it is ready', () => {
+    const p = plan(state([[2, { startedAt: T0 }]]), T0 + 11 * MIN);
+    expect(p.find((e) => e.index === 2)?.status).toBe('timeUp');
+  });
+
+  it('lets a step start when another has N minutes left (parallel work)', () => {
+    const s = state([
+      [0, { startedAt: T0, doneAt: T0 + 15 * MIN }],
+      [2, { startedAt: T0, doneAt: T0 + 10 * MIN }],
+      [3, { doneAt: T0 + 16 * MIN }],
+      [4, { startedAt: T0 + 16 * MIN }],
+    ]);
+    const early = plan(s, T0 + 17 * MIN);
+    expect(text(currentStep(early))).toBe('Garlic');
+    expect(currentStep(early)?.status).toBe('waiting');
+    expect(currentStep(early)?.start).toBe(T0 + 18 * MIN);
+    expect(currentStep(plan(s, T0 + 18 * MIN))?.status).toBe('now');
+  });
+
+  it('lists what comes next and when the meal is ready', () => {
+    const p = plan(state([]), T0);
+    expect(upcomingSteps(p, 2).map(text)).toEqual(['Dry prawns', 'Pasta in']);
+    expect(finishTime(p)).toBe(T0 + 15 * MIN + 1 * MIN + 9 * MIN + 1 * MIN);
+  });
+
+  it('is finished when every cook step is done', () => {
+    const all = state(STEPS.map((_, index) => [index, { startedAt: T0, doneAt: T0 }]));
+    expect(currentStep(plan(all, T0))).toBeUndefined();
+  });
+});
+
+/** Timers read like a kitchen timer. */
+describe('clockText', () => {
+  it.each([
+    [462_000, '7:42'],
+    [59_100, '1:00'],
+    [-5_000, '0:00'],
+  ])('%d ms → %s', (ms, out) => {
+    expect(clockText(ms)).toBe(out);
+  });
+});

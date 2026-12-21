@@ -1,0 +1,158 @@
+import type { Recipe, Step } from './content';
+
+const MINUTE_MS = 60_000;
+
+/** Minutes a step takes when the recipe doesn't say. */
+export const DEFAULT_STEP_MINUTES = 1;
+
+/** The lane of a step without a pan or tool: Leon's own hands. */
+export const HANDS_LANE = 'you';
+
+/** What Leon did with one step: when he started it (hands-off timers) and when it was done. */
+export type StepState = { readonly startedAt?: number; readonly doneAt?: number };
+
+/** Step index → its state. Indexes are positions in `recipe.steps`. */
+export type CookState = ReadonlyMap<number, StepState>;
+
+/**
+ * Where a step is now. "timeUp": a hands-off timer has run out and waits for Leon to say it's ready.
+ * "now": the step to do now. "waiting": the next step, but it may not start yet. "later": after that.
+ * "prep": a hands-off prep step not started yet (it belongs to "Before you start").
+ */
+export type StepStatus = 'done' | 'running' | 'timeUp' | 'now' | 'waiting' | 'later' | 'prep';
+
+/** A step placed on the clock: real times where Leon already acted, estimates for the rest. */
+export type PlannedStep = {
+  readonly index: number;
+  readonly step: Step;
+  readonly lane: string;
+  readonly start: number;
+  readonly end: number;
+  readonly status: StepStatus;
+};
+
+/** Step indexes by phase, in recipe order. */
+export function stepsByPhase(recipe: Recipe): { ahead: number[]; prep: number[]; cook: number[] } {
+  const phases = { ahead: [] as number[], prep: [] as number[], cook: [] as number[] };
+  recipe.steps.forEach((step, index) => phases[step.phase ?? 'cook'].push(index));
+  return phases;
+}
+
+/**
+ * Puts every timed prep step and every cook step on the clock. Cook steps go in recipe order: each
+ * starts when the one before has been started (hands-off) or done, and when its `after` allows.
+ */
+export function planCooking(recipe: Recipe, state: CookState, now: number): PlannedStep[] {
+  const byId = new Map<string, PlannedStep>();
+  const planned: PlannedStep[] = [];
+  const add = (entry: PlannedStep) => {
+    planned.push(entry);
+    if (entry.step.id) byId.set(entry.step.id, entry);
+  };
+  const { prep, cook } = stepsByPhase(recipe);
+  for (const index of prep) {
+    const step = recipe.steps[index];
+    if (step.handsOff) add(placeHandsOffPrep(index, step, state.get(index), now));
+  }
+  let released = now;
+  let nowFound = false;
+  for (const index of cook) {
+    const step = recipe.steps[index];
+    const own = state.get(index) ?? {};
+    const earliest = Math.max(released, afterTime(step, byId), now);
+    const start = own.startedAt ?? own.doneAt ?? earliest;
+    const end = endOf(step, own, start, now);
+    const status = statusOf(step, own, end, now, nowFound, earliest);
+    if (status === 'now' || status === 'waiting') nowFound = true;
+    add({ index, step, lane: step.on ?? HANDS_LANE, start, end, status });
+    released = step.handsOff ? start : end;
+  }
+  return planned;
+}
+
+/** When the meal is ready, by the plan. */
+export function finishTime(planned: readonly PlannedStep[]): number {
+  return planned.reduce((latest, entry) => Math.max(latest, entry.end), 0);
+}
+
+/** The step to do now (or waiting to be allowed), undefined when every cook step is done. */
+export function currentStep(planned: readonly PlannedStep[]): PlannedStep | undefined {
+  return planned.find((entry) => entry.status === 'now' || entry.status === 'waiting');
+}
+
+/** Hands-off timers that are running or have run out, soonest first. */
+export function runningSteps(planned: readonly PlannedStep[]): PlannedStep[] {
+  return planned
+    .filter((entry) => entry.status === 'running' || entry.status === 'timeUp')
+    .sort((a, b) => a.end - b.end);
+}
+
+/** The next few cook steps after the current one, with their estimated start. */
+export function upcomingSteps(planned: readonly PlannedStep[], count: number): PlannedStep[] {
+  return planned.filter((entry) => entry.status === 'later').slice(0, count);
+}
+
+/** Steps grouped by lane (pan, pot, oven, hands), lanes in order of first use. */
+export function lanes(planned: readonly PlannedStep[]): { lane: string; steps: PlannedStep[] }[] {
+  const byLane = new Map<string, PlannedStep[]>();
+  for (const entry of planned) byLane.set(entry.lane, [...(byLane.get(entry.lane) ?? []), entry]);
+  return [...byLane].map(([lane, steps]) => ({ lane, steps }));
+}
+
+/** Minutes and seconds left, e.g. "7:42"; "0:00" once it's over. */
+export function clockText(ms: number): string {
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function placeHandsOffPrep(
+  index: number,
+  step: Step,
+  own: StepState | undefined,
+  now: number,
+): PlannedStep {
+  const start = own?.startedAt ?? now;
+  const end = own?.doneAt ?? start + minutesOf(step) * MINUTE_MS;
+  const status: StepStatus = own?.doneAt
+    ? 'done'
+    : own?.startedAt
+      ? end <= now
+        ? 'timeUp'
+        : 'running'
+      : 'prep';
+  return { index, step, lane: step.on ?? HANDS_LANE, start, end, status };
+}
+
+function afterTime(step: Step, byId: ReadonlyMap<string, PlannedStep>): number {
+  if (!step.after) return 0;
+  const target = byId.get(step.after.step);
+  if (!target) return 0;
+  if (step.after.left === undefined) return target.end;
+  if (target.status === 'done') return target.end;
+  return target.end - step.after.left * MINUTE_MS;
+}
+
+function endOf(step: Step, own: StepState, start: number, now: number): number {
+  if (own.doneAt !== undefined) return own.doneAt;
+  const planned = start + minutesOf(step) * MINUTE_MS;
+  if (step.handsOff) return planned;
+  return own.startedAt !== undefined ? Math.max(planned, now) : planned;
+}
+
+function statusOf(
+  step: Step,
+  own: StepState,
+  end: number,
+  now: number,
+  nowFound: boolean,
+  earliest: number,
+): StepStatus {
+  if (own.doneAt !== undefined) return 'done';
+  if (step.handsOff && own.startedAt !== undefined) return end <= now ? 'timeUp' : 'running';
+  if (nowFound) return 'later';
+  return earliest <= now ? 'now' : 'waiting';
+}
+
+function minutesOf(step: Step): number {
+  return step.minutes ?? DEFAULT_STEP_MINUTES;
+}
