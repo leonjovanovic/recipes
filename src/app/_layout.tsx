@@ -11,6 +11,7 @@ import { useEffect } from 'react';
 
 import { DatabaseGate } from '@/data/DatabaseGate';
 import { CloudSyncHost } from '@/features/cloud/CloudSyncHost';
+import { ContentSyncHost } from '@/features/contentSync/ContentSyncHost';
 import { TimerBannerHost } from '@/features/timerBanner/TimerBannerHost';
 import { navigationTheme } from '@/ui/navigation';
 
@@ -41,6 +42,7 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false }} />
           <TimerBannerHost />
           <CloudSyncHost />
+          <ContentSyncHost />
         </ThemeProvider>
       </DatabaseGate>
     </>

@@ -7,6 +7,7 @@ import {
   runningSteps,
   stepsByPhase,
   timeLeft,
+  barLength,
   timerLength,
   upcomingSteps,
   type CookState,
@@ -151,6 +152,13 @@ describe('planCooking', () => {
     expect(timeLeft(STEPS[2], s.get(2), T0 + 4 * MIN)).toBe(8 * MIN);
     expect(boil?.end).toBe(T0 + 12 * MIN);
     expect(timerLength(STEPS[2], s.get(2))).toBe(12 * MIN);
+  });
+
+  /** 15 min with −1 ×10 must show ⅓ left, not a full bar; +5 makes 20 the new whole. */
+  it('measures the bar against the longer of the original and the changed timer', () => {
+    const fifteen: Step = { ...STEPS[2], minutes: 15 };
+    expect(barLength(fifteen, { startedAt: T0, addedMs: -10 * MIN })).toBe(15 * MIN);
+    expect(barLength(fifteen, { startedAt: T0, addedMs: 5 * MIN })).toBe(20 * MIN);
   });
 
   it('an optional timer only counts once Leon starts it', () => {

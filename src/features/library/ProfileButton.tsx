@@ -3,18 +3,20 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { needsAttention, useCloudSync } from '@/data/cloudSyncService';
+import { contentNeedsAttention, useSyncStatus } from '@/data/contentSync';
 import { colors } from '@/ui/theme';
 
-/** Round button to the Profile. A terracotta dot shows when the backup needs Leon. */
+/** Round button to the Profile. A terracotta dot shows when the backup or the recipe sync needs Leon. */
 export function ProfileButton() {
   const { status } = useCloudSync();
-  const dot = needsAttention(status);
+  const contentStatus = useSyncStatus();
+  const dot = needsAttention(status) || contentNeedsAttention(contentStatus);
   return (
     <Pressable
       onPress={() => router.push('/profile')}
       style={styles.button}
       accessibilityRole="button"
-      accessibilityLabel={dot ? 'Profile, backup needs you' : 'Profile'}
+      accessibilityLabel={dot ? 'Profile, something needs you' : 'Profile'}
     >
       <Ionicons name="person-outline" size={22} color={colors.neutralText} />
       {dot && <View style={styles.dot} />}

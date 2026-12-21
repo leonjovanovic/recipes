@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { clockText, timeLeft, timerLength, type CookState, type PlannedStep } from '@/core/cooking';
+import { clockText, timeLeft, barLength, type CookState, type PlannedStep } from '@/core/cooking';
 import { DrainBar, PulseDot, ShimmerBar } from '@/ui/RunningMarks';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
@@ -54,7 +54,7 @@ export function RunningNow({ items, state, now, ...actions }: RunningNowProps) {
             key={entry.index}
             entry={entry}
             up={up}
-            mark={<DrainBar share={left / timerLength(entry.step, own)} />}
+            mark={<DrainBar share={left / barLength(entry.step, own)} />}
             lead={
               <Text style={[styles.clock, up && styles.clockUp]}>
                 {up ? 'Ready!' : clockText(left)}

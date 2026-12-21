@@ -11,7 +11,7 @@ export function PulseDot() {
   return <Animated.View style={[styles.dot, style]} />;
 }
 
-/** Thin bar at the bottom of a timer row that empties as the time runs out. */
+/** Thin bar at the bottom of a timer row: green is the time left, it empties from left to right. */
 export function DrainBar({ share }: { share: number }) {
   const style = useDrainStyle(share);
   return (
@@ -39,6 +39,6 @@ export function ShimmerBar() {
 const styles = StyleSheet.create({
   dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: colors.green },
   track: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, overflow: 'hidden' },
-  drain: { height: 4, backgroundColor: colors.green },
+  drain: { alignSelf: 'flex-end', height: 4, backgroundColor: colors.green },
   shimmer: { height: 4, borderRadius: 2, backgroundColor: colors.amberLight },
 });

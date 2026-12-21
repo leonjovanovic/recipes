@@ -7,8 +7,9 @@ import { Screen } from '@/ui/Screen';
 import { colors, fonts, fontSize, spacing } from '@/ui/theme';
 
 import { BackupCard } from './BackupCard';
+import { RecipesCard } from './RecipesCard';
 
-/** Profile: the cloud backup and the app version; more settings get their own card here later. */
+/** Profile: recipes from GitHub, the cloud backup and the app version; more get their own card later. */
 export function ProfileScreen() {
   return (
     <Screen>
@@ -23,6 +24,7 @@ export function ProfileScreen() {
       <Text style={styles.title} accessibilityRole="header">
         Profile
       </Text>
+      <RecipesCard />
       <BackupCard />
       <Text style={styles.version}>{versionText()}</Text>
     </Screen>

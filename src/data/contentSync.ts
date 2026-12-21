@@ -85,7 +85,11 @@ export type SyncStatus = {
   readonly last?: { readonly result: SyncResult } | { readonly error: string };
 };
 
+/** Automatic syncs wait this long after the last one: GitHub allows 60 requests an hour without sign-in. */
+const AUTO_SYNC_GAP_MS = 30_000;
+
 let status: SyncStatus = { running: false };
+let lastRunAt = 0;
 const listeners = new Set<() => void>();
 
 function setStatus(next: SyncStatus) {
@@ -96,6 +100,7 @@ function setStatus(next: SyncStatus) {
 /** Runs Sync unless one is already running, and keeps the status for useSyncStatus. */
 export async function runContentSync(db: DbExecutor): Promise<void> {
   if (status.running) return;
+  lastRunAt = Date.now();
   setStatus({ ...status, running: true });
   try {
     setStatus({ running: false, last: { result: await syncContent(db) } });
@@ -106,6 +111,19 @@ export async function runContentSync(db: DbExecutor): Promise<void> {
     }
     setStatus({ running: false, last: { error: error.message } });
   }
+}
+
+/** Runs Sync unless one started less than 30 seconds ago (app opens, comes back, Profile opens). */
+export function syncContentIfDue(db: DbExecutor): Promise<void> {
+  if (Date.now() - lastRunAt < AUTO_SYNC_GAP_MS) return Promise.resolve();
+  return runContentSync(db);
+}
+
+/** True when the last Sync failed or couldn't read a file: Leon should look at the Profile. */
+export function contentNeedsAttention(current: SyncStatus): boolean {
+  const last = current.last;
+  if (!last) return false;
+  return 'error' in last || last.result.skipped.length > 0;
 }
 
 /** The current Sync status, updating live. */

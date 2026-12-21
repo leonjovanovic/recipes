@@ -105,6 +105,14 @@ export function timeLeft(step: Step, own: StepState | undefined, now: number): n
   return base + timerLength(step, own) - clock;
 }
 
+/**
+ * What the draining bar measures against: the timer's original length, or its current length when
+ * +1 minute made it longer. −1 minute never shrinks it, so the bar shows how much is really done.
+ */
+export function barLength(step: Step, own: StepState | undefined): number {
+  return Math.max(minutesOf(step) * MINUTE_MS, timerLength(step, own));
+}
+
 /** The timer's whole length in ms: the step's minutes plus what +1 / −1 minute changed. */
 export function timerLength(step: Step, own: StepState | undefined): number {
   return minutesOf(step) * MINUTE_MS + (own?.addedMs ?? 0);
