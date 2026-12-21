@@ -57,6 +57,8 @@ export type Step = {
   readonly heat?: number;
   readonly minutes?: number;
   readonly timer?: boolean;
+  /** The timer is a help, not a must: Leon can see when it's done (water bubbling, garlic golden). */
+  readonly timerOptional?: boolean;
   /** Runs by itself once started (boiling, oven, rice cooker): its timer moves to the running cards. */
   readonly handsOff?: boolean;
   readonly after?: StepAfter;

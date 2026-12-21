@@ -16,7 +16,7 @@ type TreeResponse = { tree: { path: string; type: string; sha: string }[]; trunc
 
 /** Lists the recipe and product files on GitHub (2 requests). */
 export async function fetchRemoteContent(): Promise<RemoteContent> {
-  const commit = await getJson<CommitResponse>(latestCommitUrl);
+  const commit = await getJson<CommitResponse>(`${latestCommitUrl}?fresh=${Date.now()}`);
   const tree = await getJson<TreeResponse>(treeUrl(commit.commit.tree.sha));
   if (tree.truncated) throw new GitHubError('GitHub sent only part of the file list.');
   const files = tree.tree
@@ -38,7 +38,11 @@ async function getText(url: string): Promise<string> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const response = await fetch(url, { signal: controller.signal });
+    const response = await fetch(url, {
+      signal: controller.signal,
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache' },
+    });
     if (!response.ok) throw new GitHubError(`GitHub answered ${response.status}.`);
     return await response.text();
   } catch (error) {

@@ -11,6 +11,8 @@ export const HANDS_LANE = 'you';
 /** What Leon did with one step: when he started it, paused its timer, and when it was done. */
 export type StepState = {
   readonly startedAt?: number;
+  /** When an optional timer was started (a required timer starts with the step). */
+  readonly timerAt?: number;
   readonly pausedAt?: number;
   readonly doneAt?: number;
 };
@@ -93,11 +95,18 @@ export function runningSteps(planned: readonly PlannedStep[]): PlannedStep[] {
 
 const RUNNING: readonly StepStatus[] = ['running', 'paused', 'timeUp'];
 
-/** Time left on a started timer (hands-off or not), counting a pause; undefined when not started. */
+/** Time left on a started timer, counting a pause; undefined when no timer runs (not started, or optional and not used). */
 export function timeLeft(step: Step, own: StepState | undefined, now: number): number | undefined {
-  if (own?.startedAt === undefined) return undefined;
+  const base = timerBase(step, own);
+  if (base === undefined || own === undefined) return undefined;
   const clock = own.pausedAt ?? now;
-  return own.startedAt + minutesOf(step) * MINUTE_MS - clock;
+  return base + minutesOf(step) * MINUTE_MS - clock;
+}
+
+/** Which time the step's timer counts from: the optional timer's start, or the step's start. */
+export function timerBase(step: Step, own: StepState | undefined): number | undefined {
+  if (!step.timer) return undefined;
+  return step.timerOptional ? own?.timerAt : own?.startedAt;
 }
 
 /** The next few cook steps after the current one, with their estimated start. */

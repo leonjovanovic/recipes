@@ -67,7 +67,12 @@ export function LibraryScreen() {
 }
 
 function Notice({ notice }: { notice: SyncNotice }) {
-  const tone = notice.tone === 'error' ? styles.noticeError : styles.noticeWarn;
+  const tone =
+    notice.tone === 'error'
+      ? styles.noticeError
+      : notice.tone === 'warn'
+        ? styles.noticeWarn
+        : styles.noticeInfo;
   return <Text style={[styles.notice, tone]}>{notice.text}</Text>;
 }
 
@@ -105,6 +110,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: fontSize.sm,
   },
+  noticeInfo: { backgroundColor: colors.neutralSoft, color: colors.neutralText },
   noticeWarn: { backgroundColor: colors.primarySoft, color: colors.primaryText },
   noticeError: { backgroundColor: colors.primarySoft, color: colors.red },
 });

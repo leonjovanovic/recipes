@@ -153,7 +153,8 @@
       "minutes": 10,
       "timer": true,
       "handsOff": true,
-      "watch": "Wait for big, strong bubbles."
+      "watch": "Wait for big, strong bubbles.",
+      "timerOptional": true
     },
     {
       "title": "Dry the prawns",
@@ -235,7 +236,8 @@
       "on": "pan",
       "heat": 7,
       "minutes": 2,
-      "timer": true
+      "timer": true,
+      "timerOptional": true
     },
     {
       "title": "Drain the pasta",

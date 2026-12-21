@@ -22,7 +22,7 @@ import { useSetting } from '@/data/settingsRepository';
 import { useWeekStage } from '@/data/weekRepository';
 
 /** A message under the recipe list: GitHub couldn't be reached, or files were skipped. */
-export type SyncNotice = { readonly tone: 'warn' | 'error'; readonly text: string };
+export type SyncNotice = { readonly tone: 'info' | 'warn' | 'error'; readonly text: string };
 
 /** A recipe row: the recipe, its verdict and whether it's in this week. */
 export type LibraryItem = {
@@ -81,9 +81,10 @@ function noticeFor(status: SyncStatus): SyncNotice | null {
   if ('error' in status.last) {
     return { tone: 'error', text: `${status.last.error} Showing the recipes saved on this phone.` };
   }
-  const { skipped } = status.last.result;
-  if (skipped.length === 0) return null;
-  const lines = skipped.map((file) => `${file.path}: ${file.reason}`);
-  const count = skipped.length === 1 ? '1 file' : `${skipped.length} files`;
-  return { tone: 'warn', text: `${count} couldn't be read:\n${lines.join('\n')}` };
+  const result = status.last.result;
+  const summary = `Last sync: ${result.recipesOnGitHub} recipes and ${result.productsOnGitHub} products on GitHub, ${result.saved} files updated.`;
+  if (result.skipped.length === 0) return { tone: 'info', text: summary };
+  const lines = result.skipped.map((file) => `• ${file.path}: ${file.reason}`);
+  const count = result.skipped.length === 1 ? '1 file' : `${result.skipped.length} files`;
+  return { tone: 'warn', text: `${summary}\n${count} couldn't be read:\n${lines.join('\n')}` };
 }

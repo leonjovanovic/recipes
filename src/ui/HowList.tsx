@@ -5,7 +5,7 @@ import { colors, fonts, fontSize, radius, spacing } from './theme';
 
 type HowListProps = {
   step: Step;
-  /** "start": show the timer button; "running": say it runs above; undefined: no button (preview). */
+  /** "start": show the timer button (optional timers only); "running": say it runs above; undefined: nothing. */
   timer?: 'start' | 'running';
   onStartTimer?: () => void;
   small?: boolean;

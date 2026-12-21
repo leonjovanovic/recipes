@@ -43,6 +43,7 @@ export const cookStep = sqliteTable(
     recipeId: text().notNull(),
     stepIndex: integer().notNull(),
     startedAt: integer(),
+    timerAt: integer(),
     pausedAt: integer(),
     doneAt: integer(),
   },

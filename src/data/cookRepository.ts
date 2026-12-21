@@ -3,7 +3,7 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo } from 'react';
 
 import type { Recipe } from '@/core/content';
-import { stepsByPhase, type CookState, type StepState } from '@/core/cooking';
+import { stepsByPhase, timerBase, type CookState, type StepState } from '@/core/cooking';
 import type { RecipeNote, Verdict } from '@/core/library';
 
 import { useDatabase, type DbExecutor } from './db';
@@ -25,6 +25,7 @@ export function useCookState(recipeId: string): CookState {
           row.stepIndex,
           {
             startedAt: row.startedAt ?? undefined,
+            timerAt: row.timerAt ?? undefined,
             pausedAt: row.pausedAt ?? undefined,
             doneAt: row.doneAt ?? undefined,
           },
@@ -39,6 +40,17 @@ export function startStep(db: DbExecutor, recipeId: string, index: number, now: 
   save(db, recipeId, index, { startedAt: now, pausedAt: undefined, doneAt: undefined });
 }
 
+/** Starts a step's optional timer (and the step itself, if it wasn't started yet). */
+export function startTimer(
+  db: DbExecutor,
+  recipeId: string,
+  index: number,
+  own: StepState | undefined,
+  now: number,
+) {
+  save(db, recipeId, index, { startedAt: own?.startedAt ?? now, timerAt: now });
+}
+
 /** Marks a step done. */
 export function finishStep(
   db: DbExecutor,
@@ -47,7 +59,11 @@ export function finishStep(
   own: StepState | undefined,
   now: number,
 ) {
-  save(db, recipeId, index, { startedAt: own?.startedAt ?? now, pausedAt: undefined, doneAt: now });
+  save(db, recipeId, index, {
+    startedAt: own?.startedAt ?? now,
+    timerAt: own?.timerAt,
+    doneAt: now,
+  });
 }
 
 /** Takes back "done": a hands-off timer runs again, any other step goes back to not started. */
@@ -58,11 +74,7 @@ export function undoStep(
   own: StepState | undefined,
 ) {
   if (recipe.steps[index].handsOff && own?.startedAt !== undefined) {
-    save(db, recipe.id, index, {
-      startedAt: own.startedAt,
-      pausedAt: undefined,
-      doneAt: undefined,
-    });
+    save(db, recipe.id, index, { startedAt: own.startedAt, timerAt: own.timerAt });
   } else {
     db.delete(cookStep)
       .where(and(eq(cookStep.recipeId, recipe.id), eq(cookStep.stepIndex, index)))
@@ -73,26 +85,31 @@ export function undoStep(
 /** Pauses a running timer, or carries it on from where it stopped. */
 export function togglePause(
   db: DbExecutor,
-  recipeId: string,
+  recipe: Recipe,
   index: number,
   own: StepState,
   now: number,
 ) {
-  if (own.startedAt === undefined) return;
+  if (timerBase(recipe.steps[index], own) === undefined) return;
   if (own.pausedAt === undefined) {
-    save(db, recipeId, index, { ...own, pausedAt: now });
+    save(db, recipe.id, index, { ...own, pausedAt: now });
   } else {
-    save(db, recipeId, index, {
-      startedAt: own.startedAt + (now - own.pausedAt),
+    save(db, recipe.id, index, {
+      ...shiftTimer(recipe.steps[index], own, now - own.pausedAt),
       pausedAt: undefined,
     });
   }
 }
 
 /** One more minute on a timer. */
-export function addMinute(db: DbExecutor, recipeId: string, index: number, own: StepState) {
-  if (own.startedAt === undefined) return;
-  save(db, recipeId, index, { ...own, startedAt: own.startedAt + MINUTE_MS });
+export function addMinute(db: DbExecutor, recipe: Recipe, index: number, own: StepState) {
+  if (timerBase(recipe.steps[index], own) === undefined) return;
+  save(db, recipe.id, index, shiftTimer(recipe.steps[index], own, MINUTE_MS));
+}
+
+function shiftTimer(step: Recipe['steps'][number], own: StepState, ms: number): StepState {
+  if (step.timerOptional && own.timerAt !== undefined) return { ...own, timerAt: own.timerAt + ms };
+  return { ...own, startedAt: (own.startedAt ?? 0) + ms };
 }
 
 /** Jumps to a step: every earlier cook step not done yet counts as done; running timers keep running. */
@@ -223,6 +240,7 @@ function save(db: DbExecutor, recipeId: string, stepIndex: number, own: StepStat
     recipeId,
     stepIndex,
     startedAt: own.startedAt ?? null,
+    timerAt: own.timerAt ?? null,
     pausedAt: own.pausedAt ?? null,
     doneAt: own.doneAt ?? null,
   };

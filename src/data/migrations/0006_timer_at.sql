@@ -1,0 +1,1 @@
+ALTER TABLE `cook_step` ADD `timerAt` integer;

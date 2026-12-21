@@ -1,5 +1,6 @@
 import { Modal, Pressable, StyleSheet, Text } from 'react-native';
 
+import { Button } from '@/ui/Button';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
 type StopDialogProps = {
@@ -32,9 +33,7 @@ export function StopDialog({ visible, title, onKeep, onNotAgain, onClose }: Stop
             titleLook={styles.notAgainTitle}
             onPress={onNotAgain}
           />
-          <Pressable onPress={onClose} accessibilityRole="button" style={styles.cancel}>
-            <Text style={styles.cancelText}>Keep cooking</Text>
-          </Pressable>
+          <Button label="Keep cooking" onPress={onClose} />
         </Pressable>
       </Pressable>
     </Modal>
@@ -82,20 +81,19 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     color: colors.textMuted,
   },
-  choice: { borderRadius: radius.md, borderWidth: 2, padding: spacing.lg, gap: 2 },
-  keep: { backgroundColor: colors.greenSoft, borderColor: colors.green },
-  keepTitle: { color: colors.greenText },
-  notAgain: { backgroundColor: colors.surface, borderColor: colors.red },
-  notAgainTitle: { color: colors.red },
-  pressed: { opacity: 0.8 },
-  choiceTitle: { fontFamily: fonts.bold, fontSize: fontSize.lg },
-  choiceText: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.textMuted },
-  cancel: {
-    minHeight: 54,
+  choice: {
+    backgroundColor: colors.surface,
     borderRadius: radius.md,
-    backgroundColor: colors.text,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    padding: spacing.lg,
+    gap: 2,
   },
-  cancelText: { fontFamily: fonts.bold, fontSize: fontSize.lg, color: colors.background },
+  keep: { borderColor: colors.green },
+  keepTitle: { color: colors.greenText },
+  notAgain: { borderColor: colors.redLine },
+  notAgainTitle: { color: colors.red },
+  pressed: { backgroundColor: colors.neutralSoft },
+  choiceTitle: { fontFamily: fonts.medium, fontSize: fontSize.lg },
+  choiceText: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.textMuted },
 });

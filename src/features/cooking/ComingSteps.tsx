@@ -97,9 +97,9 @@ const styles = StyleSheet.create({
   more: { marginTop: spacing.sm, gap: spacing.sm },
   toggle: {
     textAlign: 'center',
-    fontFamily: fonts.medium,
-    fontSize: fontSize.md,
-    color: colors.primaryText,
+    fontFamily: fonts.bold,
+    fontSize: fontSize.sm,
+    color: colors.neutralText,
     paddingVertical: spacing.sm,
   },
 });

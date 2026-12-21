@@ -14,6 +14,9 @@ export type SkippedFile = { readonly path: string; readonly reason: string };
 
 /** What one Sync changed on the phone. */
 export type SyncResult = {
+  /** Recipe and product files on GitHub. */
+  readonly recipesOnGitHub: number;
+  readonly productsOnGitHub: number;
   readonly saved: number;
   readonly removed: number;
   readonly skipped: readonly SkippedFile[];
@@ -34,7 +37,13 @@ export async function syncContent(db: DbExecutor): Promise<SyncResult> {
   for (const row of rows) if (row.kind === 'recipe') clearCooking(db, row.data.id);
   writeSetting(db, 'lastSyncedAt', syncedAt);
   writeSetting(db, 'contentCheckVersion', CONTENT_CHECK_VERSION);
-  return { saved: rows.length, removed: plan.remove.length, skipped };
+  return {
+    recipesOnGitHub: remote.files.filter((file) => contentKindOf(file.path) === 'recipe').length,
+    productsOnGitHub: remote.files.filter((file) => contentKindOf(file.path) === 'product').length,
+    saved: rows.length,
+    removed: plan.remove.length,
+    skipped,
+  };
 }
 
 async function download(commitSha: string, file: ContentFileRef): Promise<Downloaded> {

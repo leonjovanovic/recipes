@@ -45,6 +45,7 @@ export function CookingView({ session }: { session: CookSession }) {
         onReady={session.done}
         onPause={session.pause}
         onPlusMinute={session.plusMinute}
+        onStartTimer={session.startTimer}
       />
       <View style={styles.stepHead}>
         <Text style={styles.heading}>

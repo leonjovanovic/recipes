@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { PlannedStep } from '@/core/cooking';
+import { timerBase, type PlannedStep } from '@/core/cooking';
 import { Button } from '@/ui/Button';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
@@ -12,7 +12,8 @@ import type { CookSession } from './useCookSession';
 export function NowStep({ session, entry }: { session: CookSession; entry: PlannedStep }) {
   const { step } = entry;
   const waiting = entry.status === 'waiting';
-  const started = session.state.get(entry.index)?.startedAt !== undefined;
+  const own = session.state.get(entry.index);
+  const timerRuns = timerBase(step, own) !== undefined;
   const tool = toolName(step, session.recipe);
   const heat = heatText(step);
   const label = [tool, heat].filter(Boolean).join(' · ');
@@ -27,22 +28,61 @@ export function NowStep({ session, entry }: { session: CookSession; entry: Plann
       )}
       <HowList
         step={step}
-        timer={waiting ? undefined : started ? 'running' : 'start'}
-        onStartTimer={() => session.start(entry)}
+        timer={timerHint(step, waiting, timerRuns)}
+        onStartTimer={() => session.startTimer(entry)}
       />
       {step.why && <Text style={styles.why}>Why: {step.why}</Text>}
-      {waiting ? (
-        <Button label="Start now anyway" tone="soft" onPress={() => session.start(entry)} />
-      ) : step.handsOff ? (
-        <Button
-          label={`Start ${step.minutes}-minute timer, next step`}
-          onPress={() => session.start(entry)}
-        />
-      ) : (
-        <Button label="Done, next step" onPress={() => session.done(entry)} />
-      )}
+      <MainButton session={session} entry={entry} waiting={waiting} timerRuns={timerRuns} />
     </View>
   );
+}
+
+/**
+ * The timer button inside the list is only for optional timers. A required timer is started by the
+ * main button, so the list doesn't offer it a second time.
+ */
+function timerHint(
+  step: PlannedStep['step'],
+  waiting: boolean,
+  timerRuns: boolean,
+): 'start' | 'running' | undefined {
+  if (waiting || !step.timer) return undefined;
+  if (timerRuns) return 'running';
+  return step.timerOptional ? 'start' : undefined;
+}
+
+type MainButtonProps = {
+  session: CookSession;
+  entry: PlannedStep;
+  waiting: boolean;
+  timerRuns: boolean;
+};
+
+/**
+ * The step's one big button. A required timer is part of it ("Start 9-minute timer, next step");
+ * an optional timer never is: then it's "Done, next step", and the timer button sits in the list.
+ */
+function MainButton({ session, entry, waiting, timerRuns }: MainButtonProps) {
+  const { step } = entry;
+  if (waiting)
+    return <Button label="Start now anyway" tone="soft" onPress={() => session.start(entry)} />;
+  const requiredTimer = step.timer && !step.timerOptional;
+  if (step.handsOff) {
+    return requiredTimer ? (
+      <Button
+        label={`Start ${step.minutes}-minute timer, next step`}
+        onPress={() => session.start(entry)}
+      />
+    ) : (
+      <Button label="Done, next step" onPress={() => session.start(entry)} />
+    );
+  }
+  if (requiredTimer && !timerRuns) {
+    return (
+      <Button label={`Start ${step.minutes}-minute timer`} onPress={() => session.start(entry)} />
+    );
+  }
+  return <Button label="Done, next step" onPress={() => session.done(entry)} />;
 }
 
 const styles = StyleSheet.create({

@@ -110,6 +110,7 @@ content/
 | `handsOff` | `true`: the step runs by itself once started (water boiling, pasta cooking, oven, rice cooker). Needs `minutes`. Its timer moves to the running cards and the next step can start right away. |
 | `after` | `{ "step": "<id>" }`: wait until that step is done. `{ "step": "<id>", "left": 7 }`: start when it has 7 minutes left (this is how parallel work is written). The id must be an earlier step. Without `after`, a step comes when the previous one is done. |
 | `watch` | What to keep an eye on while a hands-off step runs ("Stir once or twice"). |
+| `timerOptional` | `true` when Leon can see when it's done (water bubbling, garlic light golden, meatballs brown, rice cooker switches off): the timer button says "(optional)" and the main button is just "Done, next step". Leave it out when he can't see it (pasta, prawns frying, oven, simmering): then the main button starts the timer. |
 
 Example: `{ "id": "pasta", "title": "Put the pasta in the boiling water", "how": […], "on": "pot", "heat": 9, "minutes": 9, "timer": true, "handsOff": true, "watch": "Stir once or twice." }`, then `{ "title": "Put the garlic in a cold pan", "how": […], "after": { "step": "pasta", "left": 7 }, "on": "pan", "heat": 5, "minutes": 3 }`.
 

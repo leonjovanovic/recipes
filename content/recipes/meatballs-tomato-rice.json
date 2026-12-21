@@ -70,7 +70,8 @@
       "minutes": 25,
       "timer": true,
       "handsOff": true,
-      "watch": "It switches off by itself."
+      "watch": "It switches off by itself.",
+      "timerOptional": true
     },
     {
       "title": "Brown the meatballs",
@@ -88,7 +89,8 @@
       "heat": 6,
       "minutes": 7,
       "timer": true,
-      "why": "Browning adds flavour and helps them hold together in the sauce."
+      "why": "Browning adds flavour and helps them hold together in the sauce.",
+      "timerOptional": true
     },
     {
       "title": "Simmer the meatballs in the sauce",

@@ -7,6 +7,7 @@ import {
   stepsByPhase,
   upcomingSteps,
   finishTime,
+  timerBase,
   type PlannedStep,
 } from '@/core/cooking';
 import { mergeTools } from '@/core/kitchenCheck';
@@ -21,6 +22,7 @@ import {
   setCookTick,
   STARTED_TICK,
   startStep,
+  startTimer,
   stopCooking,
   togglePause,
   undoStep,
@@ -67,7 +69,9 @@ export function useCookSession(recipeId: string) {
     current,
     timers: [
       ...runningSteps(planned),
-      ...(current && !current.step.handsOff && state.get(current.index)?.startedAt !== undefined
+      ...(current &&
+      !current.step.handsOff &&
+      timerBase(current.step, state.get(current.index)) !== undefined
         ? [current]
         : []),
     ],
@@ -88,13 +92,18 @@ export function useCookSession(recipeId: string) {
     },
     startCooking: () => setCookTick(db, recipe.id, STARTED_TICK, true),
     start: (entry: PlannedStep) => startStep(db, recipe.id, entry.index, now),
+    startTimer: (entry: PlannedStep) => {
+      if (entry.step.timerOptional)
+        startTimer(db, recipe.id, entry.index, state.get(entry.index), now);
+      else startStep(db, recipe.id, entry.index, now);
+    },
     done: (entry: PlannedStep) =>
       finishStep(db, recipe.id, entry.index, state.get(entry.index), now),
     undo: (entry: PlannedStep) => undoStep(db, recipe, entry.index, state.get(entry.index)),
     pause: (entry: PlannedStep) =>
-      togglePause(db, recipe.id, entry.index, state.get(entry.index) ?? {}, now),
+      togglePause(db, recipe, entry.index, state.get(entry.index) ?? {}, now),
     plusMinute: (entry: PlannedStep) =>
-      addMinute(db, recipe.id, entry.index, state.get(entry.index) ?? {}),
+      addMinute(db, recipe, entry.index, state.get(entry.index) ?? {}),
     jump: (entry: PlannedStep) => jumpTo(db, recipe, entry.index, state, now),
     finish: (verdict: Verdict, note: string) => {
       finishRecipe(db, recipe.id, verdict, note);

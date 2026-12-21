@@ -41,11 +41,11 @@ export function statusChipText(entry: PlannedStep, state: CookState, now: number
     case 'done':
       return `✓ Done at ${timeOfDay(entry.end)}`;
     case 'running':
-      return `Timer: ${clockText(left ?? 0)} left`;
+      return left === undefined ? 'Running, no timer' : `Timer: ${clockText(left)} left`;
     case 'paused':
       return `Paused: ${clockText(left ?? 0)} left`;
     case 'timeUp':
-      return 'Timer is up';
+      return left === undefined ? 'Running, no timer' : 'Timer is up';
     case 'now':
       return 'Do this now';
     case 'waiting':

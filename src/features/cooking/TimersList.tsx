@@ -11,6 +11,7 @@ type TimersListProps = {
   onReady: (entry: PlannedStep) => void;
   onPause: (entry: PlannedStep) => void;
   onPlusMinute: (entry: PlannedStep) => void;
+  onStartTimer: (entry: PlannedStep) => void;
 };
 
 /** Every running timer, one row each, so 3 or 4 simply stack. Tap a row for +1 min and Pause. */
@@ -21,8 +22,10 @@ export function TimersList({ timers, state, now, ...actions }: TimersListProps) 
     <View style={styles.wrap}>
       <Text style={styles.heading}>Timers</Text>
       {timers.map((entry) => {
-        const left = timeLeft(entry.step, state.get(entry.index), now) ?? 0;
-        const up = left <= 0 && entry.status !== 'paused';
+        const timed = timeLeft(entry.step, state.get(entry.index), now);
+        const left = timed ?? 0;
+        const noTimer = timed === undefined;
+        const up = !noTimer && left <= 0 && entry.status !== 'paused';
         const paused = entry.status === 'paused';
         return (
           <Pressable
@@ -31,18 +34,12 @@ export function TimersList({ timers, state, now, ...actions }: TimersListProps) 
             style={[styles.row, up && styles.rowUp]}
           >
             <View style={styles.top}>
-              <Text style={[styles.clock, up && styles.clockUp]}>
-                {up ? 'Ready!' : clockText(left)}
+              <Text style={[styles.clock, up && styles.clockUp, noTimer && styles.clockNone]}>
+                {noTimer ? 'No timer' : up ? 'Ready!' : clockText(left)}
               </Text>
               <View style={styles.main}>
                 <Text style={styles.name}>{entry.step.title}</Text>
-                <Text style={styles.watch}>
-                  {paused
-                    ? 'Paused'
-                    : up
-                      ? 'Time is up. Tap ✓ when done.'
-                      : (entry.step.watch ?? 'Running')}
-                </Text>
+                <Text style={styles.watch}>{watchText(entry, noTimer, paused, up)}</Text>
               </View>
               <Pressable
                 onPress={() => actions.onReady(entry)}
@@ -56,12 +53,21 @@ export function TimersList({ timers, state, now, ...actions }: TimersListProps) 
             </View>
             {open === entry.index && (
               <View style={styles.actions}>
-                <Action label="+1 minute" onPress={() => actions.onPlusMinute(entry)} />
-                {!up && (
+                {noTimer ? (
                   <Action
-                    label={paused ? 'Go on' : 'Pause'}
-                    onPress={() => actions.onPause(entry)}
+                    label={`Start ${entry.step.minutes}-minute timer`}
+                    onPress={() => actions.onStartTimer(entry)}
                   />
+                ) : (
+                  <>
+                    <Action label="+1 minute" onPress={() => actions.onPlusMinute(entry)} />
+                    {!up && (
+                      <Action
+                        label={paused ? 'Go on' : 'Pause'}
+                        onPress={() => actions.onPause(entry)}
+                      />
+                    )}
+                  </>
                 )}
               </View>
             )}
@@ -70,6 +76,14 @@ export function TimersList({ timers, state, now, ...actions }: TimersListProps) 
       })}
     </View>
   );
+}
+
+function watchText(entry: PlannedStep, noTimer: boolean, paused: boolean, up: boolean): string {
+  const watch = entry.step.watch ?? 'Running';
+  if (noTimer) return `${watch} Tap ✓ when it's ready, or tap here for a timer.`;
+  if (paused) return 'Paused';
+  if (up) return 'Time is up. Tap ✓ when done.';
+  return watch;
 }
 
 function Action({ label, onPress }: { label: string; onPress: () => void }) {
@@ -98,6 +112,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontVariant: ['tabular-nums'],
   },
+  clockNone: { fontSize: fontSize.md, color: colors.textMuted },
   clockUp: { fontSize: fontSize.xl, color: colors.primaryText },
   main: { flex: 1, gap: 2 },
   name: { fontFamily: fonts.medium, fontSize: fontSize.md, color: colors.text },

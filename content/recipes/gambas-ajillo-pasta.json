@@ -179,7 +179,8 @@
       "minutes": 10,
       "timer": true,
       "handsOff": true,
-      "watch": "Wait for big, strong bubbles."
+      "watch": "Wait for big, strong bubbles.",
+      "timerOptional": true
     },
     {
       "title": "Dry the prawns",
@@ -236,7 +237,8 @@
       "heat": 5,
       "minutes": 3,
       "timer": true,
-      "why": "Starting cold stops the garlic spitting. Brown garlic tastes bitter."
+      "why": "Starting cold stops the garlic spitting. Brown garlic tastes bitter.",
+      "timerOptional": true
     },
     {
       "title": "Fry the prawns",

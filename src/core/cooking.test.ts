@@ -23,6 +23,7 @@ const STEPS: Step[] = [
     phase: 'prep',
     minutes: 15,
     handsOff: true,
+    timer: true,
   },
   { title: 'Weigh pasta', how: [{ text: 'Weigh pasta' }], phase: 'prep' },
   {
@@ -32,6 +33,7 @@ const STEPS: Step[] = [
     on: 'pot',
     minutes: 10,
     handsOff: true,
+    timer: true,
   },
   { title: 'Dry prawns', how: [{ text: 'Dry prawns' }], after: { step: 'thaw' } },
   {
@@ -41,6 +43,7 @@ const STEPS: Step[] = [
     on: 'pot',
     minutes: 9,
     handsOff: true,
+    timer: true,
     after: { step: 'boil' },
   },
   {
@@ -138,6 +141,12 @@ describe('planCooking', () => {
       [3, { startedAt: T0 + MIN }],
     ]);
     expect(currentStep(plan(s, T0 + MIN))?.status).toBe('now');
+  });
+
+  it('an optional timer only counts once Leon starts it', () => {
+    const boil: Step = { ...STEPS[2], timer: true, timerOptional: true };
+    expect(timeLeft(boil, { startedAt: T0 }, T0 + MIN)).toBeUndefined();
+    expect(timeLeft(boil, { startedAt: T0, timerAt: T0 + MIN }, T0 + 2 * MIN)).toBe(9 * MIN);
   });
 
   it('is finished when every cook step is done', () => {
