@@ -8,14 +8,18 @@
 - Screens read recipes live from `content_file` (`useRecipes`), so a Sync updates them at once.
 - Leon's own data per recipe (verdict, picked for this week) is in `recipe_progress`, keyed by recipe id, separate from content: a Sync never touches it, and a recipe removed on GitHub keeps its row (for the backup). No row = "to try", not picked.
 - The week's loop stage (`weekStage` setting: picking → shopping → cooking) decides the one next step the This week box offers. Kitchen answers (`kitchen_answer`) and shopping ticks (`shopping_tick`) are keyed by merged item (product id or name), so they survive app restarts and recipe changes.
+- Product photos: after every Sync, `data/productPhotos.ts` downloads each product's `photo` into the app's document folder (`product-photos/<id>-<code of the link>.img`, so a changed link is a new file) and deletes files no product needs. Rows show the saved file, or the web link until it is saved; a failed download is tried again at the next Sync. Kitchen check rows show a 48 px photo, shopping list rows an 80 px photo on the right; tapping one opens `ui/PhotoViewer` (full size, name, label, note, link).
+- Timer alerts: while cooking mode is open (`features/cooking/useTimerAlerts.ts`, which also keeps the screen on), `core/timerAlerts.ts` works out one alert per running timer (ring time, "ready" line, "Now: <next step>") from the planned steps, and `data/timerNotifications.ts` makes the phone's scheduled and shown notifications match it (ids `timer|<recipe>|<step>`). They ring when the phone is locked or the app is closed. Stop, finish and a Sync that replaces the recipe cancel them. While the app is open an alert only plays its sound; `features/timerBanner` shows the in-app banner on any screen and closes it once the timer is ticked or given more time.
 
 ## External systems
 
 - GitHub: public repo `leonjovanovic/recipes`, branch `main` (`src/data/contentSource.ts`). Read only, no token.
+- Android notifications (`expo-notifications`, local only, channel `timers`): exact `alarmClock` delivery when allowed (`USE_EXACT_ALARM` in the APK), otherwise Android may ring a little late. **Real app only:** Expo Go refuses the custom channel (same as the workout app), so in Expo Go every alert call does nothing (`isRunningInExpoGo`); only keep-awake and the in-app vibration work there.
 
 ## Decisions
 
 - Content is stored as one checked JSON row per file (`content_file`: path, sha, kind, data), not split into tables: a few dozen recipes, the app reads whole recipes. Rejected: a table per field (more migrations for every format change).
+- Timer alerts are scheduled from the saved step times and re-matched whenever they change, not kept in their own table: the cooking state is the one source of truth. Rejected: a background timer task (Android stops it).
 - Sync status lives in a small store in `data/contentSync.ts` (`useSyncStatus`), not in screen state, so a Sync started anywhere shows everywhere and screens don't set state from effects.
 
 - Built from the Spanish app's setup (Expo 58, Expo Router, SQLite/Drizzle, layers core/data/ui/features/app): same owner, proven on his phone.

@@ -27,7 +27,7 @@ Cookbook (Expo 58, Android, offline, SQLite) is Leon's cooking loop, not a class
 - Decisions: `docs/02-app-brief.md` (look, loop, content in repo, verdicts, timers, colours, notes…). Other apps' features: `docs/01-cookbook-apps-teardown.md`.
 - Content format and writing rules for recipes: `docs/03-content-spec.md`. Content: `content/recipes/*.json` (4), `content/products/*.json` (18 Mercadona), `content/store-gems.md`.
 - Code map and why: `docs/ARCHITECTURE.md`. Layers: `src/core` (pure logic + tests: parseContent, syncPlan, library, kitchenCheck, shoppingList, cooking, week, ago, productText), `src/data` (SQLite tables, repositories, Sync), `src/features/{library,recipe,kitchenCheck,shopping,cooking}`, `src/ui` (theme, Button, ConfirmDialog, NoteDialog, HowList, VerdictPill, PickButton, RunningMarks, motion).
-- Recipe skill draft (to update, see next steps): `handover/files/SKILL.md` + `references/shopping-list.md` + `assets/shopping-list.html`.
+- Recipe skill: `skills/recipe-skill/SKILL.md` (rewritten in chat 2; also offered to Leon as a skill in his Claude account). It writes `content/` files to the spec and reads the rules from `docs/03-content-spec.md`. The old draft with the HTML shopping list is in `handover/files/` (history only).
 
 ## 4. Gotchas (save time)
 
@@ -35,6 +35,7 @@ Cookbook (Expo 58, Android, offline, SQLite) is Leon's cooking loop, not a class
 - **New recipe files reach the phone only after Leon commits and pushes.** Code changes reach Expo Go on reload. Say clearly which one a change needs. (In chat 1 an un-pushed content change looked like a bug twice.)
 - **When the content checks change, raise `CONTENT_CHECK_VERSION`** in `src/core/parseContent.ts`: the next Sync re-downloads and re-checks everything, and saved rows are re-checked when read. A recipe that Sync replaces loses its half-done cooking progress.
 - GitHub API is blocked in Claude's cloud workspace (403); raw.githubusercontent.com works there. The phone reaches both. Sync asks GitHub with no cache (it once got a stale answer right after a push).
+- Notifications don't work in Expo Go (custom channel refused): `data/timerNotifications.ts` turns them off there. Test them only in the APK.
 - Findit pages don't show product photos to a plain fetch: use the built-in browser for photos.
 - Files staged from Windows have CRLF line endings: `npm run format` in the cloud copy before checking.
 - Expo Go's own floating gear button shows on screenshots; ignore it.
@@ -42,9 +43,9 @@ Cookbook (Expo 58, Android, offline, SQLite) is Leon's cooking loop, not a class
 
 ## 5. Next steps (agreed order)
 
-1. **Timers when the phone is locked** (cooking step 4): Leon runs `npx expo install expo-notifications expo-keep-awake`; then local notifications for running timers (TIME_INTERVAL triggers; Android 14+ denies exact alarms by default, so they may be a bit late: on-screen timers stay the main ones), keep the screen awake while cooking. Check SDK 58 docs first.
-2. **Update the recipe skill** to the current format (step `title` + numbered `how`, timing fields, `timerOptional`, products and gems in `content/`, link and photo checks), then first real use: find 2–3 new recipes and add them.
-3. **Product photos** (browser) shown in the kitchen check and shopping list, kept offline.
+1. **Timers when the phone is locked:** built in chat 2 (see STATUS). Off in Expo Go (it refuses the channel, like in the workout app); Leon tests them in the first APK (step 5).
+2. **Recipe skill:** rewritten in chat 2 (`skills/recipe-skill/SKILL.md`). Next: first real use, find 2–3 new recipes and add them.
+3. **Product photos:** built in chat 2 (links in the product files, saved on Sync, shown in kitchen check and shopping list, tap for full size). Needs `npx expo install expo-file-system` (Leon). Findit photo links: `https://dx7csy7aghu7b.cloudfront.net/prods/<findit id>.webp?v=2` (the page's og:image); Claude's workspace can't reach that host, Leon's browser and phone can.
 4. **Gist backup** of progress (verdicts, notes, picks, kitchen answers), like the Spanish app (`../spanish/src/data/gistBackup.ts`, `githubAuth.ts`, `cloudSyncService.ts`). Leon creates the OAuth App "Cookbook" (gist scope).
 5. **APK**: workflow ready (`.github/workflows/android-apk.yml`); Leon sets the secrets.
 6. Smaller, each asked first: change a verdict on the recipe page; app icon/splash in terracotta (still coral); amounts like "1 tbsp + 0.5 tsp"; fresh vs frozen (v2); other stores' versions of an ingredient; "export for AI" (verdicts + notes); a general kitchen timer; try pastel apricot.

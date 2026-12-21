@@ -3,11 +3,18 @@ import { useSyncExternalStore } from 'react';
 import { CONTENT_CHECK_VERSION, ContentError, parseContentFile } from '@/core/parseContent';
 import { contentKindOf, planSync, type ContentFileRef } from '@/core/syncPlan';
 
-import { applyContentChanges, readContentRefs, type ContentRow } from './contentRepository';
+import {
+  applyContentChanges,
+  readContentRefs,
+  readProducts,
+  type ContentRow,
+} from './contentRepository';
 import { clearCooking } from './cookRepository';
 import type { DbExecutor } from './db';
 import { fetchContentFile, fetchRemoteContent, GitHubError } from './githubContent';
+import { savePhotos } from './productPhotos';
 import { readSetting, writeSetting } from './settingsRepository';
+import { cancelTimerAlerts } from './timerNotifications';
 
 /** A file Sync couldn't use, and why. The saved older version (if any) stays. */
 export type SkippedFile = { readonly path: string; readonly reason: string };
@@ -24,7 +31,7 @@ export type SyncResult = {
 
 type Downloaded = { row: ContentRow } | { skipped: SkippedFile };
 
-/** Makes the phone's content match GitHub: downloads new and changed files, removes deleted ones. */
+/** Makes the phone's content match GitHub: downloads new and changed files, removes deleted ones, then saves product photos in the background. */
 export async function syncContent(db: DbExecutor): Promise<SyncResult> {
   const remote = await fetchRemoteContent();
   const checkedAgain = readSetting(db, 'contentCheckVersion') === CONTENT_CHECK_VERSION;
@@ -34,9 +41,14 @@ export async function syncContent(db: DbExecutor): Promise<SyncResult> {
   const skipped = results.flatMap((result) => ('skipped' in result ? [result.skipped] : []));
   const syncedAt = new Date().toISOString();
   applyContentChanges(db, rows, plan.remove, syncedAt);
-  for (const row of rows) if (row.kind === 'recipe') clearCooking(db, row.data.id);
+  for (const row of rows) {
+    if (row.kind !== 'recipe') continue;
+    clearCooking(db, row.data.id);
+    void cancelTimerAlerts(row.data.id);
+  }
   writeSetting(db, 'lastSyncedAt', syncedAt);
   writeSetting(db, 'contentCheckVersion', CONTENT_CHECK_VERSION);
+  void savePhotos(readProducts(db));
   return {
     recipesOnGitHub: remote.files.filter((file) => contentKindOf(file.path) === 'recipe').length,
     productsOnGitHub: remote.files.filter((file) => contentKindOf(file.path) === 'product').length,

@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { DatabaseGate } from '@/data/DatabaseGate';
+import { TimerBannerHost } from '@/features/timerBanner/TimerBannerHost';
 import { navigationTheme } from '@/ui/navigation';
 
 void SplashScreen.preventAutoHideAsync();
@@ -37,6 +38,7 @@ export default function RootLayout() {
       <DatabaseGate>
         <ThemeProvider value={navigationTheme}>
           <Stack screenOptions={{ headerShown: false }} />
+          <TimerBannerHost />
         </ThemeProvider>
       </DatabaseGate>
     </>

@@ -54,3 +54,8 @@ export function productFacts(product: Product): string {
   if (product.price) parts.push(euroText(product.price.eur));
   return parts.join(' · ');
 }
+
+/** Text of the button that opens a product's page: names Findit when the link goes there. */
+export function productLinkText(url: string): string {
+  return url.includes('finditapp.es') ? 'See product on Findit ↗' : 'See product ↗';
+}

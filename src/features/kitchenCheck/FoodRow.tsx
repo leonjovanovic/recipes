@@ -3,7 +3,11 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { FoodItem } from '@/core/kitchenCheck';
 import { productFacts } from '@/core/productText';
+import { productPhotoDetails } from '@/data/productPhotos';
+import { ProductPhotoButton } from '@/ui/ProductPhotoButton';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
+
+const KITCHEN_PHOTO_SIZE = 48;
 
 type FoodRowProps = {
   item: FoodItem;
@@ -11,10 +15,11 @@ type FoodRowProps = {
   onToggle: () => void;
 };
 
-/** One ingredient: tick if you have it; tap the name to see the product. */
+/** One ingredient: tick if you have it; tap the photo to see it big, the name to see the product. */
 export function FoodRow({ item, have, onToggle }: FoodRowProps) {
   const [open, setOpen] = useState(false);
   const product = item.product;
+  const photo = product && productPhotoDetails(product);
   return (
     <View style={styles.row}>
       <View style={styles.top}>
@@ -28,6 +33,7 @@ export function FoodRow({ item, have, onToggle }: FoodRowProps) {
         >
           {have && <Text style={styles.tick}>✓</Text>}
         </Pressable>
+        {photo && <ProductPhotoButton details={photo} size={KITCHEN_PHOTO_SIZE} />}
         <Pressable style={styles.main} onPress={() => setOpen(!open)} disabled={!product}>
           <Text style={[styles.name, have && styles.nameHave]}>{item.name}</Text>
           <Text style={styles.meta}>

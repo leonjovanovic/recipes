@@ -2,7 +2,11 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { euroText, packSizeText } from '@/core/productText';
 import { needTags, type ShoppingItem } from '@/core/shoppingList';
+import { productPhotoDetails } from '@/data/productPhotos';
+import { ProductPhotoButton } from '@/ui/ProductPhotoButton';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
+
+const SHOP_PHOTO_SIZE = 80;
 
 type ShoppingItemRowProps = {
   item: ShoppingItem;
@@ -11,9 +15,10 @@ type ShoppingItemRowProps = {
   onToggle: () => void;
 };
 
-/** One thing to buy: tick it into the basket; shows the pack to grab and the label to look for. */
+/** One thing to buy: tick it into the basket; shows the pack to grab, the label to look for and a big photo (tap it to see it full size). */
 export function ShoppingItemRow({ item, ticked, showTags, onToggle }: ShoppingItemRowProps) {
   const product = item.product;
+  const photo = product && productPhotoDetails(product);
   return (
     <Pressable
       onPress={onToggle}
@@ -47,6 +52,7 @@ export function ShoppingItemRow({ item, ticked, showTags, onToggle }: ShoppingIt
           </Text>
         )}
       </View>
+      {photo && <ProductPhotoButton details={photo} size={SHOP_PHOTO_SIZE} />}
     </Pressable>
   );
 }

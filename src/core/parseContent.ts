@@ -33,7 +33,7 @@ const PHASES: readonly StepPhase[] = ['ahead', 'prep', 'cook'];
  * Version of the checks below. Raise it whenever a check changes: the next Sync then downloads
  * and checks every file again, so nothing saved under older rules reaches the screens.
  */
-export const CONTENT_CHECK_VERSION = 3;
+export const CONTENT_CHECK_VERSION = 4;
 
 /** Thrown when a content file doesn't match the content format. */
 export class ContentError extends Error {}
@@ -138,6 +138,7 @@ function parseStep(value: unknown): Step {
     handsOff: optBool(f.handsOff, 'step.handsOff'),
     after: f.after === undefined ? undefined : parseAfter(fields(f.after, 'step.after')),
     watch: optStr(f.watch, 'step.watch'),
+    ready: optStr(f.ready, 'step.ready'),
     why: optStr(f.why, 'step.why'),
   };
   if (step.how.length === 0)
@@ -153,6 +154,9 @@ function parseStep(value: unknown): Step {
   }
   if (step.timerOptional && !step.timer) {
     throw new ContentError(`step "${step.title}" has an optional timer but no timer`);
+  }
+  if (step.ready && !step.timer) {
+    throw new ContentError(`step "${step.title}" has a "ready" line but no timer`);
   }
   if (step.timer && step.minutes === undefined) {
     throw new ContentError(`step "${step.title}" has a timer but no minutes`);

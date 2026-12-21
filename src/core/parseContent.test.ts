@@ -68,6 +68,10 @@ describe('parseRecipe', () => {
       { ...valid, steps: [{ title: 'Boil', how: ['Boil'], minutes: 9, timer: true }] },
     ],
     [
+      'a "ready" line on a step without a timer',
+      { ...valid, steps: [{ title: 'Boil', how: ['Boil'], ready: 'The water boils' }] },
+    ],
+    [
       'two steps with the same id',
       {
         ...valid,

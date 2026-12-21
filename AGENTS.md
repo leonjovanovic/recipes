@@ -21,7 +21,7 @@ Read before bigger work: `docs/02-app-brief.md` (what Leon wants, decisions), `d
 - **Ask before every feature.** Leon wants only what he will really use, tailored to him. Propose, with a recommendation, then wait.
 - Leon has ADHD: short texts, one thing at a time, nothing important scrolls away. Ask a few questions at a time, with tap-to-answer options.
 - Understand Leon's intent, don't copy his sentences literally. For design (cooking mode, screens) give an expert proposal with 2–3 options and mock pictures before building.
-- Content (recipes, products, store gems) lives in `content/` in this public repo. The recipe skill (`handover/files/SKILL.md` for now) writes it; the app downloads it on Sync. New content must never need a new APK.
+- Content (recipes, products, store gems) lives in `content/` in this public repo. The recipe skill (`skills/recipe-skill/SKILL.md`, also saved in Leon's Claude skills) writes it; the app downloads it on Sync. New content must never need a new APK.
 - Never invent prices, pack sizes, ratings or product links. Products are saved once and reused by recipes.
 - Realistic failures means realistic for a one-user personal app. Bare bones beats bloated.
 - **Lightweight first:** built-in platform/Expo features before libraries. No heavy UI libraries. Animations use Reanimated through `src/ui/motion.ts` (create it with the first animation).

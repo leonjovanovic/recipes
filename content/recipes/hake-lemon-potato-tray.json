@@ -116,6 +116,7 @@
       "on": "oven",
       "minutes": 10,
       "timer": true,
+      "ready": "The oven is hot",
       "handsOff": true,
       "watch": "Heating up."
     },
@@ -143,6 +144,7 @@
       "on": "microwave",
       "minutes": 8,
       "timer": true,
+      "ready": "The potatoes are done in the microwave",
       "handsOff": true,
       "watch": "Stir once halfway.",
       "why": "Part-cooking the potatoes means they finish at the same time as the fish."
@@ -183,6 +185,7 @@
       "on": "oven",
       "minutes": 17,
       "timer": true,
+      "ready": "The hake and potatoes should be done",
       "handsOff": true,
       "watch": "Check at 15 minutes."
     }

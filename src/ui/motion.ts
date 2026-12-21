@@ -60,3 +60,16 @@ export function useDrainStyle(share: number) {
   }, [share, reduced, value]);
   return useAnimatedStyle(() => ({ width: `${Math.max(0, Math.min(1, value.value)) * 100}%` }));
 }
+
+const SLIDE_MS = 320;
+const SLIDE_FROM = -120;
+
+/** Slides something down into place from above the screen once, when it appears. Still with less motion. */
+export function useSlideDownStyle() {
+  const reduced = useReducedMotion();
+  const offset = useSharedValue(reduced ? 0 : SLIDE_FROM);
+  useEffect(() => {
+    offset.value = withTiming(0, { duration: SLIDE_MS, easing: Easing.out(Easing.cubic) });
+  }, [offset]);
+  return useAnimatedStyle(() => ({ transform: [{ translateY: offset.value }] }));
+}

@@ -63,6 +63,19 @@ export function useRecipes(): readonly Recipe[] {
   );
 }
 
+/** All saved products, read once (for work outside a screen, like saving photos). */
+export function readProducts(db: DbExecutor): Product[] {
+  return db
+    .select({ data: contentFile.data })
+    .from(contentFile)
+    .where(eq(contentFile.kind, 'product'))
+    .all()
+    .flatMap((row) => {
+      const product = recheckSaved('product', row.data);
+      return product ? [product] : [];
+    });
+}
+
 /** All saved products by id, updating live. */
 export function useProductsById(): ReadonlyMap<string, Product> {
   const db = useDatabase();

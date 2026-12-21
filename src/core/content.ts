@@ -64,6 +64,8 @@ export type Step = {
   readonly after?: StepAfter;
   /** What to keep an eye on while a hands-off step runs. */
   readonly watch?: string;
+  /** What has happened when the timer runs out, e.g. "The pasta is cooked". Shown in the timer alert. */
+  readonly ready?: string;
   readonly why?: string;
 };
 

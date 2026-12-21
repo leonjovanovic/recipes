@@ -69,6 +69,7 @@
       "on": "rice-cooker",
       "minutes": 25,
       "timer": true,
+      "ready": "The rice should be ready",
       "handsOff": true,
       "watch": "It switches off by itself.",
       "timerOptional": true
@@ -89,6 +90,7 @@
       "heat": 6,
       "minutes": 7,
       "timer": true,
+      "ready": "The meatballs should be brown",
       "why": "Browning adds flavour and helps them hold together in the sauce.",
       "timerOptional": true
     },
@@ -108,6 +110,7 @@
       "heat": 3,
       "minutes": 15,
       "timer": true,
+      "ready": "The meatballs have simmered 15 minutes",
       "handsOff": true,
       "watch": "Turn the meatballs once."
     },

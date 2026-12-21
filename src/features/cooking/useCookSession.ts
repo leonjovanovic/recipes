@@ -31,6 +31,7 @@ import {
 } from '@/data/cookRepository';
 import { useDatabase } from '@/data/db';
 import { useKitchenAnswers } from '@/data/kitchenCheckRepository';
+import { askForTimerNotifications, cancelTimerAlerts } from '@/data/timerNotifications';
 import { useNow } from '@/ui/useNow';
 
 /** Which of the three cooking screens to show. */
@@ -87,10 +88,15 @@ export function useCookSession(recipeId: string) {
       const own = state.get(index);
       const ticked = own?.doneAt !== undefined || own?.startedAt !== undefined;
       if (ticked) resetStep(db, recipe.id, index);
-      else if (recipe.steps[index].handsOff) startStep(db, recipe.id, index, now);
-      else finishStep(db, recipe.id, index, own, now);
+      else if (recipe.steps[index].handsOff) {
+        void askForTimerNotifications();
+        startStep(db, recipe.id, index, now);
+      } else finishStep(db, recipe.id, index, own, now);
     },
-    startCooking: () => setCookTick(db, recipe.id, STARTED_TICK, true),
+    startCooking: () => {
+      void askForTimerNotifications();
+      setCookTick(db, recipe.id, STARTED_TICK, true);
+    },
     start: (entry: PlannedStep) => startStep(db, recipe.id, entry.index, now),
     startTimer: (entry: PlannedStep) => {
       if (entry.step.timerOptional)
@@ -107,10 +113,12 @@ export function useCookSession(recipeId: string) {
     jump: (entry: PlannedStep) => jumpTo(db, recipe, entry.index, state, now),
     finish: (verdict: Verdict, note: string) => {
       finishRecipe(db, recipe.id, verdict, note);
+      void cancelTimerAlerts(recipe.id);
       router.dismissTo('/');
     },
     stop: (notAgain: boolean, note: string) => {
       stopCooking(db, recipe.id, notAgain, note);
+      void cancelTimerAlerts(recipe.id);
       router.dismissTo('/');
     },
   };

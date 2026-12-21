@@ -123,6 +123,7 @@
       "phase": "prep",
       "minutes": 15,
       "timer": true,
+      "ready": "The prawns should be thawed",
       "handsOff": true,
       "watch": "Squeeze the bag every 5 minutes."
     },
@@ -178,6 +179,7 @@
       "heat": 9,
       "minutes": 10,
       "timer": true,
+      "ready": "The water should be boiling now",
       "handsOff": true,
       "watch": "Wait for big, strong bubbles.",
       "timerOptional": true
@@ -214,6 +216,7 @@
       "heat": 9,
       "minutes": 9,
       "timer": true,
+      "ready": "The pasta is cooked",
       "handsOff": true,
       "watch": "Stir once or twice. Lid stays off."
     },
@@ -237,6 +240,7 @@
       "heat": 5,
       "minutes": 3,
       "timer": true,
+      "ready": "The garlic should be light golden",
       "why": "Starting cold stops the garlic spitting. Brown garlic tastes bitter.",
       "timerOptional": true
     },
@@ -255,7 +259,8 @@
       "on": "pan",
       "heat": 7,
       "minutes": 4,
-      "timer": true
+      "timer": true,
+      "ready": "The prawns should be pink all over"
     },
     {
       "title": "Turn the pan off, add spices and butter",
