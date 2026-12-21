@@ -5,6 +5,7 @@ import type { ProgressById } from '@/core/library';
 
 import { useDatabase, type DbExecutor } from './db';
 import { recipeProgress } from './schema';
+import { writeSetting } from './settingsRepository';
 
 /** Every recipe's progress, updating live. */
 export function useProgress(): ProgressById {
@@ -22,9 +23,10 @@ export function useProgress(): ProgressById {
   );
 }
 
-/** Puts a recipe into this week, or takes it out. Its verdict stays as it is. */
+/** Puts a recipe into this week, or takes it out. Its verdict stays as it is. A new pick needs a kitchen check again. */
 export function setPicked(db: DbExecutor, recipeId: string, picked: boolean) {
   const pickedAt = picked ? new Date().toISOString() : null;
+  if (picked) writeSetting(db, 'weekStage', 'picking');
   db.insert(recipeProgress)
     .values({ recipeId, verdict: 'to-try', pickedAt })
     .onConflictDoUpdate({ target: recipeProgress.recipeId, set: { pickedAt } })

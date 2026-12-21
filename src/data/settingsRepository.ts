@@ -1,4 +1,6 @@
 import { eq } from 'drizzle-orm';
+
+import type { WeekStage } from '@/core/week';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 
 import { useDatabase, type DbExecutor } from './db';
@@ -8,6 +10,8 @@ import { appSetting } from './schema';
 type SettingValues = {
   /** When the last Sync finished without a network error (ISO, UTC). */
   lastSyncedAt: string;
+  /** Where this week's recipes are: picking, shopping or cooking. */
+  weekStage: WeekStage;
 };
 
 type SettingKey = keyof SettingValues;

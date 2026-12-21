@@ -18,6 +18,9 @@ export function LibraryScreen() {
       <Text style={styles.title}>This week</Text>
       <ThisWeekBox
         week={library.week}
+        stage={library.stage}
+        toBuyCount={library.toBuyCount}
+        onShoppingList={library.openShoppingList}
         onOpen={library.openRecipe}
         onRemove={library.togglePick}
         onKitchenCheck={library.openKitchenCheck}

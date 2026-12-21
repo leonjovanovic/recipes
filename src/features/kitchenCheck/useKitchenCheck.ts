@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 
 import type { Recipe } from '@/core/content';
@@ -18,11 +19,12 @@ import {
   useKitchenAnswers,
 } from '@/data/kitchenCheckRepository';
 import { setPicked, useProgress } from '@/data/progressRepository';
+import { setWeekStage } from '@/data/weekRepository';
 
-/** The three parts of the kitchen check. */
-export type KitchenStep = 'tools' | 'food' | 'toBuy';
+/** The two parts of the kitchen check. */
+export type KitchenStep = 'tools' | 'food';
 
-/** Kitchen check for this week's recipes: kitchenware, then ingredients, then what's left to buy. */
+/** Kitchen check for this week's recipes: kitchenware, then ingredients; then on to the shopping list. */
 export function useKitchenCheck() {
   const db = useDatabase();
   const recipes = thisWeek(useRecipes(), useProgress());
@@ -47,6 +49,10 @@ export function useKitchenCheck() {
     answerTool: (key: string, answer: ToolAnswer) => setToolAnswer(db, key, answer),
     toggleHave: (key: string) => setHave(db, key, !answers.have.has(key)),
     dropRecipe: (recipe: Recipe) => setPicked(db, recipe.id, false),
+    finish: () => {
+      setWeekStage(db, 'shopping');
+      router.replace('/shopping-list');
+    },
     startOver: () => {
       clearKitchenCheck(db);
       setStep('tools');

@@ -30,3 +30,8 @@ export const kitchenAnswer = sqliteTable('kitchen_answer', {
   itemKey: text().primaryKey(),
   answer: text().notNull(),
 });
+
+/** Shopping list items ticked as "in the basket". */
+export const shoppingTick = sqliteTable('shopping_tick', {
+  itemKey: text().primaryKey(),
+});

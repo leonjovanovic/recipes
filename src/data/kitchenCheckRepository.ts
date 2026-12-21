@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import type { ToolAnswer } from '@/core/kitchenCheck';
 
 import { useDatabase, type DbExecutor } from './db';
-import { kitchenAnswer } from './schema';
+import { kitchenAnswer, shoppingTick } from './schema';
 
 const HAVE = 'have';
 
@@ -41,7 +41,21 @@ export function setHave(db: DbExecutor, key: string, have: boolean) {
   }
 }
 
-/** Forgets every answer, to start the kitchen check over. */
+/** Forgets every answer and shopping tick, to start the kitchen check over. */
 export function clearKitchenCheck(db: DbExecutor) {
   db.delete(kitchenAnswer).run();
+  db.delete(shoppingTick).run();
+}
+
+/** Shopping list items in the basket, updating live. */
+export function useShoppingTicks(): ReadonlySet<string> {
+  const db = useDatabase();
+  const { data } = useLiveQuery(db.select().from(shoppingTick));
+  return useMemo(() => new Set(data.map((row) => row.itemKey)), [data]);
+}
+
+/** Ticks or unticks a shopping list item. */
+export function setTicked(db: DbExecutor, key: string, ticked: boolean) {
+  if (ticked) db.insert(shoppingTick).values({ itemKey: key }).onConflictDoNothing().run();
+  else db.delete(shoppingTick).where(eq(shoppingTick.itemKey, key)).run();
 }

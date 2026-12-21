@@ -18,9 +18,12 @@ export type FoodItem = {
   readonly amount: string;
   readonly recipes: readonly Recipe[];
   readonly product?: Product;
+  /** Each recipe's own amount, for per-recipe tags and pack counts. */
+  readonly needs: readonly Need[];
 };
 
-type Need = { readonly recipe: Recipe; readonly ingredient: Ingredient };
+/** How much of an ingredient one recipe uses. */
+export type Need = { readonly recipe: Recipe; readonly ingredient: Ingredient };
 
 /** Kitchenware of all picked recipes, merged by name, in recipe order. */
 export function mergeTools(recipes: readonly Recipe[]): ToolItem[] {
@@ -57,6 +60,7 @@ export function mergeFood(
       amount: totalAmount(needs),
       recipes: unique(needs.map((need) => need.recipe)),
       product,
+      needs,
     };
   });
 }

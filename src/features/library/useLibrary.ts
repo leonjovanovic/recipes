@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import type { Recipe } from '@/core/content';
+import { foodToBuy, mergeFood } from '@/core/kitchenCheck';
 import {
   filterCounts,
   filterRecipes,
@@ -10,11 +11,14 @@ import {
   type LibraryFilter,
   type Verdict,
 } from '@/core/library';
-import { useRecipes } from '@/data/contentRepository';
+import { effectiveStage } from '@/core/week';
+import { useProductsById, useRecipes } from '@/data/contentRepository';
 import { runContentSync, useSyncStatus, type SyncStatus } from '@/data/contentSync';
 import { useDatabase } from '@/data/db';
 import { setPicked, useProgress } from '@/data/progressRepository';
+import { useKitchenAnswers } from '@/data/kitchenCheckRepository';
 import { useSetting } from '@/data/settingsRepository';
+import { useWeekStage } from '@/data/weekRepository';
 
 /** A message under the recipe list: GitHub couldn't be reached, or files were skipped. */
 export type SyncNotice = { readonly tone: 'warn' | 'error'; readonly text: string };
@@ -34,6 +38,12 @@ export function useLibrary() {
   const lastSyncedAt = useSetting('lastSyncedAt');
   const status = useSyncStatus();
   const [filter, setFilter] = useState<LibraryFilter>('all');
+  const weekRecipes = thisWeek(recipes, progress);
+  const toBuyCount = foodToBuy(
+    mergeFood(weekRecipes, useProductsById()),
+    useKitchenAnswers().have,
+  ).length;
+  const stage = effectiveStage(useWeekStage(), weekRecipes.length);
 
   useEffect(() => {
     void runContentSync(db);
@@ -45,7 +55,9 @@ export function useLibrary() {
   };
 
   return {
-    week: thisWeek(recipes, progress).map(item),
+    week: weekRecipes.map(item),
+    stage,
+    toBuyCount,
     list: filterRecipes(recipes, progress, filter).map(item),
     counts: filterCounts(recipes, progress),
     filter,
@@ -53,6 +65,7 @@ export function useLibrary() {
     togglePick: (entry: LibraryItem) => setPicked(db, entry.recipe.id, !entry.picked),
     openRecipe: (id: string) => router.push({ pathname: '/recipe/[id]', params: { id } }),
     openKitchenCheck: () => router.push('/kitchen-check'),
+    openShoppingList: () => router.push('/shopping-list'),
     lastSyncedAt,
     syncing: status.running,
     notice: noticeFor(status),

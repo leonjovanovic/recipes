@@ -8,11 +8,10 @@ import { colors, fonts, fontSize, spacing } from '@/ui/theme';
 import { FoodRow } from './FoodRow';
 import { RecipeChips } from './RecipeChips';
 import { StepTabs } from './StepTabs';
-import { ToBuyList } from './ToBuyList';
 import { ToolRow } from './ToolRow';
 import { useKitchenCheck } from './useKitchenCheck';
 
-/** Kitchen check: 1 kitchenware (ready and clean?), 2 ingredients (tick what you have), then what to buy. */
+/** Kitchen check: 1 kitchenware (ready and clean?), 2 ingredients (tick what you have), then the shopping list. */
 export function KitchenCheckScreen() {
   const check = useKitchenCheck();
   return (
@@ -20,24 +19,9 @@ export function KitchenCheckScreen() {
       <Text style={styles.back} onPress={goBackOrHome} accessibilityRole="button">
         ‹ This week
       </Text>
-      <Text style={styles.title}>{check.step === 'toBuy' ? 'To buy' : 'Kitchen check'}</Text>
+      <Text style={styles.title}>Kitchen check</Text>
       {check.recipes.length === 0 ? (
         <Text style={styles.hint}>No recipes picked. Add some to This week first.</Text>
-      ) : check.step === 'toBuy' ? (
-        <>
-          <Text style={styles.hint}>
-            {check.toBuy.length} to buy for {check.recipes.length} recipes. The real shopping list
-            (by store and aisle, with packs) comes next.
-          </Text>
-          <ToBuyList items={check.toBuy} />
-          <Text
-            style={styles.link}
-            onPress={() => check.setStep('food')}
-            accessibilityRole="button"
-          >
-            ‹ Back to ingredients
-          </Text>
-        </>
       ) : (
         <>
           <RecipeChips recipes={check.recipes} onDrop={check.dropRecipe} />
@@ -76,7 +60,7 @@ export function KitchenCheckScreen() {
               ))}
               <Button
                 label={`Make shopping list (${check.toBuy.length} to buy) →`}
-                onPress={() => check.setStep('toBuy')}
+                onPress={check.finish}
               />
             </>
           )}

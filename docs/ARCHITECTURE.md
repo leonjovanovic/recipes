@@ -6,6 +6,7 @@
 - A file that fails the check is skipped and listed under the recipe list; its older saved version (if any) stays. No network → the saved recipes stay and a note says so.
 - Screens read recipes live from `content_file` (`useRecipes`), so a Sync updates them at once.
 - Leon's own data per recipe (verdict, picked for this week) is in `recipe_progress`, keyed by recipe id, separate from content: a Sync never touches it, and a recipe removed on GitHub keeps its row (for the backup). No row = "to try", not picked.
+- The week's loop stage (`weekStage` setting: picking → shopping → cooking) decides the one next step the This week box offers. Kitchen answers (`kitchen_answer`) and shopping ticks (`shopping_tick`) are keyed by merged item (product id or name), so they survive app restarts and recipe changes.
 
 ## External systems
 

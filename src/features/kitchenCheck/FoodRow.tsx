@@ -2,9 +2,8 @@ import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { FoodItem } from '@/core/kitchenCheck';
+import { productFacts } from '@/core/productText';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
-
-import { productFacts } from './productFacts';
 
 type FoodRowProps = {
   item: FoodItem;
