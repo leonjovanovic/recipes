@@ -113,8 +113,8 @@
     {
       "title": "Cut the tomatoes",
       "how": [
-        "Rinse the cherry tomatoes.",
-        "Cut each one in half and leave them on the board."
+        "Rinse all the cherry tomatoes (the whole 300 g tub).",
+        "Cut every tomato in half and leave them on the board."
       ],
       "phase": "prep",
       "on": "board"
@@ -213,7 +213,7 @@
     {
       "title": "Fry the prawns",
       "how": [
-        "Put the prawns in the pan in one layer, not on top of each other.",
+        "Put all the prawns in the pan in one layer, not on top of each other.",
         {
           "text": "Leave them alone for 2 minutes, so they turn golden underneath.",
           "timer": true

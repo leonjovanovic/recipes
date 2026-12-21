@@ -2,7 +2,7 @@
 
 New chat? Read `docs/HANDOVER.md` first.
 
-## Where we are (21 Dec 2026, end of chat 2)
+## Where we are (21 Dec 2026, chat 3)
 The whole loop works in Expo Go and Leon tested it on his phone: Sync → Library / This week → kitchen check → shopping list → cooking mode → How was it (+ notes).
 
 - **Content:** format 1 (`docs/03-content-spec.md`): 4 recipes (gambas al ajillo, shrimp pesto, hake tray, meatballs) with clear step titles, numbered actions, timing (`phase`, `handsOff`, `after`, `watch`, `timerOptional`, `ready`); 18 Mercadona products, all with a checked photo link; `content/store-gems.md`.
@@ -12,6 +12,8 @@ The whole loop works in Expo Go and Leon tested it on his phone: Sync → Librar
 - **Kitchen check:** kitchenware (Ready / Wash first / Don't have) and ingredients (tick what you have), merged across recipes.
 - **Shopping list:** by store → aisle, "Grab 2 × 360 g", price, label, recipe tabs, ticks, Done shopping (asks once).
 - **Cooking mode:** Before you start (day-before check, Wash first pans, prep steps), Running now (timer rows with draining bar, watch rows with shimmer, pulsing dot; ✓ / +1 minute / Pause), the step to do now (tool + heat label, title, numbered actions, optional timer button only for optional timers, Why box, one main button), coming steps in words grouped "While …", All steps panel (Undo / Jump here), Stop cooking (keep in This week, or "I didn't like it" + note), How was it (verdict + note). Phone vibrates when a timer is up (screen open).
+- **Before you start shows the details (chat 3, draft B):** one row is open at a time with its numbered actions, the Why and a Done button (timed steps: "Start 15-minute timer ✓"). Done ticks it and opens the next row; tap any row to open it again; the box on a closed row ticks it without opening it; on the open row it works like Done. Unticking a row opens it (and closes the open one). Wash rows stay plain ticks. "‹ This week" link at the top, like cooking mode.
+- **Amounts in every action (chat 3):** rule added to `docs/03-content-spec.md` and the recipe skill. Fixed in the recipes: tomatoes (the whole tub), hake (40 g butter, ½ tsp thyme, 4 lemon slices, pinch of pepper), "all the prawns", "all the meatballs".
 - **Product photos (chat 2, Leon tested: works):** all 18 products have a checked `photo` link (prices of oil, butter and cherry tomatoes updated). Sync saves the photos on the phone; small photo in the kitchen check, big photo in the shopping list, tap = full size with name, label, note, link.
 - **Timer alerts (chat 2, real app only, test with the first APK):** screen stays on in cooking mode. Each running timer is a scheduled notification ("The pasta is cooked / Now: Drain the pasta") that rings when the phone is locked or Cookbook is closed. Pause, +1 minute, ✓, Undo, Stop and finishing move or cancel it. App open: sound + white banner card at the top on any screen (✕, closes by itself on ✓ or +1 minute). Permission is asked at the first Start cooking (or first prep timer).
 
@@ -28,7 +30,7 @@ Gist backup → APK (then test the timer alerts there) → new recipes when Leon
 - Later: "export for AI" (verdicts + notes), fresh vs frozen (v2), other stores' versions of an ingredient, general kitchen timer, change verdict.
 
 ## How Claude works on this repo (Cowork)
-- Source of truth: Leon's folder `D:\Users\Leon Jovanovic\Documents\Computer Science\AI apps\recipes` (connected as `recipes`, Windows). Read and edit with `device_bash` under `$HOME/mnt/recipes`. GitHub: `leonjovanovic/recipes` (public), branch `main`.
+- Source of truth: Leon's folder, connected as `recipes`. Since chat 3 he works on a Mac (`/Users/leonjovanovic/Temp/recipes`, with `spanish` and `workout` next to it); before that Windows (`D:\Users\Leon Jovanovic\Documents\Computer Science\AI apps\recipes`). The Windows tips (`attrib -r`, CRLF) don't apply on the Mac. Read and edit with `device_bash` under `$HOME/mnt/recipes`. GitHub: `leonjovanovic/recipes` (public), branch `main`.
 - Checks run in a cloud copy (`/root/app`; set it up by staging the repo files, `npm install`): `npx tsc --noEmit`, `npm run lint`, `npx prettier --check .`, `npx jest`, Android bundle check `npx expo export --platform android --no-bytecode --output-dir /tmp/exp`. Migrations: `npx drizzle-kit generate --name <name>` in the cloud copy.
 - Files go back as one tarball: write it to `/mnt/user-data/outputs/<new name>.tgz`, `device_commit_files` to `.build/<new name>.tgz` (a NEW name each time), then `tar --overwrite -xzf` in the folder. `.build/` is gitignored. After `&&` chains, check that every step ran (a failed `tar` once silently skipped the doc update after it).
 - Deleting in Leon's folder needs the delete permission (asked once per chat; git needs it for its lock files). Commits use `git -c user.name="Leon Jovanovic" -c user.email="leonjovanovic@bankcheck.io" commit`, only when Leon says so.
