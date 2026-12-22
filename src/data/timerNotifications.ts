@@ -47,12 +47,16 @@ export function setUpTimerNotifications(): Promise<unknown> {
   return channelReady;
 }
 
-/** Asks Android once whether Cookbook may send notifications. Does nothing once Leon has answered. */
+/**
+ * Asks Android whether Cookbook may send notifications, when the app opens and when a timer starts.
+ * Android shows the question until Leon allows it or has refused twice. Don't check for the status
+ * "undetermined": Android 13+ already reports "denied" before it was ever asked.
+ */
 export async function askForTimerNotifications(): Promise<void> {
   if (!ALERTS_ON) return;
   await setUpTimerNotifications();
   const current = await Notifications.getPermissionsAsync();
-  if (current.status === 'undetermined') await Notifications.requestPermissionsAsync();
+  if (!current.granted && current.canAskAgain) await Notifications.requestPermissionsAsync();
 }
 
 /**

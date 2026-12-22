@@ -5,7 +5,7 @@ import { useCookState } from '@/data/cookRepository';
 import { useCookRecipe } from '@/data/packMinutesRepository';
 import {
   onTimerAlertWhileOpen,
-  setUpTimerNotifications,
+  askForTimerNotifications,
   type RangAlert,
 } from '@/data/timerNotifications';
 import { TimerBanner } from '@/ui/TimerBanner';
@@ -13,12 +13,14 @@ import { useNow } from '@/ui/useNow';
 
 import { useOpenTappedTimer } from './useOpenTappedTimer';
 
-/** Shows the timer banner on any screen when a timer alert rings while the app is open; a tapped notification opens its recipe. */
+/** Shows the timer banner on any screen when a timer alert rings while the app is open; a tapped notification opens its recipe. Asks for the permission when the app opens. */
 export function TimerBannerHost() {
   const [alert, setAlert] = useState<RangAlert | null>(null);
   useOpenTappedTimer();
   useEffect(() => {
-    void setUpTimerNotifications();
+    void askForTimerNotifications().catch((error: unknown) =>
+      console.warn('Asking for notifications failed:', error),
+    );
     return onTimerAlertWhileOpen(setAlert);
   }, []);
   if (!alert) return null;
