@@ -84,6 +84,11 @@ export function syncCloud(db: Database): Promise<void> {
   return running;
 }
 
+/** Backs up right after something worth keeping (a verdict, a note) without waiting for it; the Profile shows how it went. */
+export function backUpInBackground(db: Database) {
+  void syncCloud(db).catch(() => undefined);
+}
+
 /** Opens GitHub's sign-in page; on success remembers the account and syncs. False if cancelled. */
 export async function signInToCloud(db: Database): Promise<boolean> {
   const login = await signInWithGitHub();

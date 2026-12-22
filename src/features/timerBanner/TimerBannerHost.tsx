@@ -11,9 +11,12 @@ import {
 import { TimerBanner } from '@/ui/TimerBanner';
 import { useNow } from '@/ui/useNow';
 
-/** Shows the timer banner on any screen when a timer alert rings while the app is open. */
+import { useOpenTappedTimer } from './useOpenTappedTimer';
+
+/** Shows the timer banner on any screen when a timer alert rings while the app is open; a tapped notification opens its recipe. */
 export function TimerBannerHost() {
   const [alert, setAlert] = useState<RangAlert | null>(null);
+  useOpenTappedTimer();
   useEffect(() => {
     void setUpTimerNotifications();
     return onTimerAlertWhileOpen(setAlert);

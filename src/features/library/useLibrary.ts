@@ -11,8 +11,8 @@ import {
 } from '@/core/library';
 import { useRecipes } from '@/data/contentRepository';
 import { useSyncStatus } from '@/data/contentSync';
-import { useDatabase } from '@/data/db';
-import { setPicked, useProgress } from '@/data/progressRepository';
+import { useProgress } from '@/data/progressRepository';
+import { useWeekPicks } from '@/data/useWeekPicks';
 
 /** A recipe row: the recipe, its verdict and whether it's in this week. */
 export type LibraryItem = {
@@ -23,7 +23,7 @@ export type LibraryItem = {
 
 /** The Recipes tab: the filtered list. Sync runs by itself (ContentSyncHost); its status is on the Profile. */
 export function useLibrary() {
-  const db = useDatabase();
+  const picks = useWeekPicks();
   const recipes = useRecipes();
   const progress = useProgress();
   const [filter, setFilter] = useState<LibraryFilter>('all');
@@ -38,7 +38,9 @@ export function useLibrary() {
     counts: filterCounts(recipes, progress),
     filter,
     setFilter,
-    togglePick: (entry: LibraryItem) => setPicked(db, entry.recipe.id, !entry.picked),
+    togglePick: (entry: LibraryItem) =>
+      entry.picked ? picks.takeOut(entry.recipe) : picks.add(entry.recipe),
+    takeOutDialog: picks.dialog,
     openRecipe: (id: string) => router.push({ pathname: '/recipe/[id]', params: { id } }),
     syncing: useSyncStatus().running,
   };

@@ -48,11 +48,26 @@ export function stepsByPhase(recipe: Recipe): { ahead: number[]; prep: number[];
   return phases;
 }
 
+/** Timed prep steps (like thawing) that Leon neither started nor ticked. */
+export function unstartedTimedPrep(recipe: Recipe, state: CookState): number[] {
+  return stepsByPhase(recipe).prep.filter((index) => {
+    const own = state.get(index);
+    return recipe.steps[index].handsOff && !own?.startedAt && !own?.doneAt;
+  });
+}
+
 /**
  * Puts every timed prep step and every cook step on the clock. Cook steps go in recipe order: each
  * starts when the one before has been started (hands-off) or done, and when its `after` allows.
+ * Once cooking has `started`, a timed prep step Leon never started comes first as a step to do:
+ * otherwise the steps after it would wait for a timer that isn't running.
  */
-export function planCooking(recipe: Recipe, state: CookState, now: number): PlannedStep[] {
+export function planCooking(
+  recipe: Recipe,
+  state: CookState,
+  now: number,
+  started: boolean,
+): PlannedStep[] {
   const byId = new Map<string, PlannedStep>();
   const planned: PlannedStep[] = [];
   const add = (entry: PlannedStep) => {
@@ -60,13 +75,15 @@ export function planCooking(recipe: Recipe, state: CookState, now: number): Plan
     if (entry.step.id) byId.set(entry.step.id, entry);
   };
   const { prep, cook } = stepsByPhase(recipe);
+  const missed = started ? unstartedTimedPrep(recipe, state) : [];
   for (const index of prep) {
+    if (missed.includes(index)) continue;
     const step = recipe.steps[index];
     if (step.handsOff) add(placeHandsOffPrep(index, step, state.get(index), now));
   }
   let released = now;
   let nowFound = false;
-  for (const index of cook) {
+  for (const index of [...missed, ...cook]) {
     const step = recipe.steps[index];
     const own = state.get(index) ?? {};
     const earliest = Math.max(released, afterTime(step, byId), now);
@@ -125,7 +142,7 @@ export type CookingSummary = {
 
 /** Sums up a recipe being cooked in a few lines. A running timer comes before a paused one and before a step without a timer. */
 export function cookingSummary(recipe: Recipe, state: CookState, now: number): CookingSummary {
-  const planned = planCooking(recipe, state, now);
+  const planned = planCooking(recipe, state, now, true);
   const running = activeSteps(planned, state)
     .map((entry) => watchedStep(entry, state.get(entry.index), now))
     .sort((a, b) => urgency(a) - urgency(b));
@@ -133,8 +150,16 @@ export function cookingSummary(recipe: Recipe, state: CookState, now: number): C
     watched: running[0],
     moreRunning: Math.max(0, running.length - 1),
     current: currentStep(planned),
-    allDone: stepsByPhase(recipe).cook.every((index) => state.get(index)?.doneAt !== undefined),
+    allDone: allStepsDone(recipe, state),
   };
+}
+
+/** True when every cook step is done and no timed prep step was skipped by accident. */
+export function allStepsDone(recipe: Recipe, state: CookState): boolean {
+  return (
+    unstartedTimedPrep(recipe, state).length === 0 &&
+    stepsByPhase(recipe).cook.every((index) => state.get(index)?.doneAt !== undefined)
+  );
 }
 
 function watchedStep(entry: PlannedStep, own: StepState | undefined, now: number): WatchedStep {

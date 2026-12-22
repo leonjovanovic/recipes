@@ -37,6 +37,21 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/cookbook-release.keystore"
 
+      # Gradle's plugin site sometimes answers "not found" for a moment, which stopped the whole build.
+      # "help" only downloads the plugins and builds nothing.
+      - name: Download Gradle and its plugins (3 tries)
+        working-directory: android
+        run: |
+          for attempt in 1 2 3; do
+            if ./gradlew help --quiet --refresh-dependencies; then exit 0; fi
+            ./gradlew --stop || true
+            if [ "$attempt" -lt 3 ]; then
+              echo "Try $attempt failed, waiting $attempt minute(s)"
+              sleep $((attempt * 60))
+            fi
+          done
+          exit 1
+
       # Key alias "workout": same keystore as the workout app. No comments inside the command below:
       # it is folded into one shell line, so a "#" would cut off the rest (the key password).
       - name: Build the signed APK

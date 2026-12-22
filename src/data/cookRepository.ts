@@ -1,13 +1,20 @@
-import { and, desc, eq, like } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, isNull, like } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo } from 'react';
 
 import type { Recipe } from '@/core/content';
-import { stepsByPhase, timeLeft, timerBase, type CookState, type StepState } from '@/core/cooking';
+import {
+  stepsByPhase,
+  timeLeft,
+  timerBase,
+  unstartedTimedPrep,
+  type CookState,
+  type StepState,
+} from '@/core/cooking';
 import type { RecipeNote, Verdict } from '@/core/library';
 
 import { useDatabase, type DbExecutor } from './db';
-import { setVerdict } from './progressRepository';
+import { setPicked, setVerdict } from './progressRepository';
 import { cookStep, cookTick, recipeNote } from './schema';
 import { resetWeekIfEmpty } from './weekRepository';
 
@@ -65,6 +72,11 @@ export function finishStep(
     doneAt: now,
     addedMs: own?.addedMs,
   });
+}
+
+/** Marks a timed "Before you start" step done without its timer ever running (Undo makes it "not started" again). */
+export function skipTimedStep(db: DbExecutor, recipeId: string, index: number, now: number) {
+  save(db, recipeId, index, { doneAt: now });
 }
 
 /** Takes back "done": a hands-off timer runs again, any other step goes back to not started. */
@@ -130,7 +142,7 @@ function shiftTimer(step: Recipe['steps'][number], own: StepState, ms: number): 
   return { ...own, startedAt: (own.startedAt ?? 0) + ms };
 }
 
-/** Jumps to a step: every earlier cook step not done yet counts as done; running timers keep running. */
+/** Jumps to a step: every earlier step not done yet (also timed prep steps never started) counts as done; running timers keep running. */
 export function jumpTo(
   db: DbExecutor,
   recipe: Recipe,
@@ -139,8 +151,8 @@ export function jumpTo(
   now: number,
 ) {
   db.transaction((tx) => {
-    for (const index of stepsByPhase(recipe).cook) {
-      if (index >= target) break;
+    for (const index of [...unstartedTimedPrep(recipe, state), ...stepsByPhase(recipe).cook]) {
+      if (index >= target) continue;
       const own = state.get(index);
       if (own?.doneAt !== undefined) continue;
       if (recipe.steps[index].handsOff && own?.startedAt !== undefined) continue;
@@ -209,6 +221,31 @@ export function useCookingRecipeId(): string | undefined {
       .where(like(cookTick.key, `%|${STARTED_TICK}`)),
   );
   return data[0]?.key.slice(0, -STARTED_TICK.length - 1);
+}
+
+/** Recipes being cooked (started, or with a timer running from "Before you start"), read once. */
+export function readBusyRecipeIds(db: DbExecutor): ReadonlySet<string> {
+  const started = db
+    .select()
+    .from(cookTick)
+    .where(like(cookTick.key, `%|${STARTED_TICK}`))
+    .all()
+    .map((row) => row.key.slice(0, -STARTED_TICK.length - 1));
+  const running = db
+    .select()
+    .from(cookStep)
+    .where(and(isNotNull(cookStep.startedAt), isNull(cookStep.doneAt)))
+    .all()
+    .map((row) => row.recipeId);
+  return new Set([...started, ...running]);
+}
+
+/** Takes a recipe out of this week and forgets its cooking steps, ticks and timers. */
+export function takeOutOfWeek(db: DbExecutor, recipeId: string) {
+  db.transaction((tx) => {
+    setPicked(tx, recipeId, false);
+    clearCooking(tx, recipeId);
+  });
 }
 
 /** Leon's notes on a recipe, newest first, updating live. */

@@ -8,7 +8,11 @@ New chat? Read `docs/HANDOVER.md` first.
 - **Every other page:** back arrow + title on top and the main button at the bottom stay on screen (not the step button in cooking mode: it stays after the actions, so none is missed). "Start cooking" is quiet (sand) until every row is ticked.
 - **Fixed:** "‹ This week" on the kitchen check or shopping list could open the shopping list again; the phone's back button on Ingredients left the kitchen check; taking the last recipe out of This week kept the old kitchen answers and shopping ticks.
 - **Checked:** types, lint, 108 tests, Android bundle, and the whole loop in a browser at phone size. **Only on the phone:** the phone's back button, product photos in the new pages, touch feel.
-- **Next:** Leon tests → deep code check against `../spanish` and `../workout` (he doesn't trust the older model's code) → kitchen check, shopping and cooking pages if he wants drafts → recipe skill update.
+- **Code check against `../spanish` and `../workout` (22 Dec, done).** Database, sign-in and backup rules match. Fixed: (1) recipe sync waits while a recipe is being cooked (it used to replace it and wipe steps and timers); (2) the backup runs right after a verdict, "I didn't like it" and note changes; (3) a timed prep step never started (thawing) becomes the first step, with "Already done"; (4) taking a recipe out of This week forgets its cooking steps and timers; (5) taking out the one being cooked asks "Stop cooking?" first; (6) only one recipe can be cooked at a time ("Still cooking": Go back to it / Stop it); (7) minutes set from packs are in the backup; (8) tapping a timer notification opens its recipe.
+- **Checked:** 1 and 3–6 in the running app (browser). **Not tested yet:** 2 and 7 need the GitHub sign-in, 8 needs the APK.
+- **APK build:** failed once on 22 Dec because Gradle's plugin site didn't answer (not our code); running it again helps. A step that tries up to 3 times is in `.github/workflows/android-apk.yml`.
+- **Decided, not built:** a recipe added mid-week asks in the kitchen check about things already bought ("You bought this, still have it?"). Show drafts first.
+- **Next:** Leon tests → that kitchen check question (drafts) → shopping and cooking pages if he wants drafts → recipe skill update.
 - **Claude can run the app itself:** `npx expo export --platform web` in the cloud copy with `productPhotos.ts` swapped for a web version, served with the two cross-origin headers, Chrome with `--enable-features=SharedArrayBuffer` and `Atomics.pause` removed, GitHub answers faked from the repo. Mock-ups as PNG pictures (real fonts and colours), looked at first: the chat widget showed white on white.
 
 The parts below about the Library, This week box and "‹ This week" links describe the state before this change.
@@ -38,7 +42,8 @@ The whole loop works in Expo Go and Leon tested it on his phone: Sync → Librar
 APK (all 4 repo secrets are set) and test on the real app: timer alerts, banner, +1 / −1 timing, backup sign-in → update the recipe skill in Leon's Claude account → new recipes when Leon wants them → smaller items. Details: `docs/HANDOVER.md` section 5.
 
 ## Open items
-- A new recipe added mid-week keeps last time's shopping ticks, so something already bought (and maybe used up) shows as in the basket. Needs Leon's decision.
+- The OAuth secret is inside the APK, which is in this public repo's releases. Low risk (it can't read the backup on its own); Leon left it for later.
+- A picked recipe that gets deleted or renamed in `content/` keeps the week from starting over. Ids never change, so this shouldn't happen.
 - A timer started in "Before you start" doesn't show on This week or in the cooking bar until "Start cooking" is tapped (from the code; the phone alert should still ring in the APK).
 - Recipe skill: the repo copy is `skills/recipe-skill/SKILL.md`. The copy in Leon's Claude account is older: it misses the "amounts in every action" rule and `packMinutes` (chat 3). Offer the update with propose_skills (edits). Keep both the same when it changes.
 - Timer alerts and the banner are off in Expo Go (it refuses the channel, like in the workout app); test them in the APK. The APK has `USE_EXACT_ALARM` and a white pot notification icon (`assets/images/notification-icon.png`).

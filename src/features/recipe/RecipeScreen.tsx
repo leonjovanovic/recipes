@@ -7,6 +7,7 @@ import { Button } from '@/ui/Button';
 import { HowList } from '@/ui/HowList';
 import { PageScreen } from '@/ui/PageScreen';
 import { PickButton } from '@/ui/PickButton';
+import { TakeOutDialog } from '@/ui/TakeOutDialog';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 import { VerdictPill } from '@/ui/VerdictPill';
 
@@ -67,6 +68,7 @@ export function RecipeScreen({ id }: { id: string }) {
           {recipe.keeps && <Text style={styles.meta}>Keeps: {recipe.keeps}</Text>}
         </>
       )}
+      <TakeOutDialog {...page.takeOutDialog} />
     </PageScreen>
   );
 }

@@ -3,6 +3,7 @@ import { StyleSheet, Text } from 'react-native';
 import { useNeedsAttention } from '@/data/useNeedsAttention';
 import { Screen } from '@/ui/Screen';
 import { TabHeader } from '@/ui/TabHeader';
+import { TakeOutDialog } from '@/ui/TakeOutDialog';
 import { colors, fonts, fontSize } from '@/ui/theme';
 
 import { FilterTabs } from './FilterTabs';
@@ -43,6 +44,7 @@ export function LibraryScreen() {
           {notAgain ? '‹ Back to all' : `Not again (${library.counts['not-again']}) ›`}
         </Text>
       </Text>
+      <TakeOutDialog {...library.takeOutDialog} />
     </Screen>
   );
 }

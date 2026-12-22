@@ -22,6 +22,18 @@ export function readContentRefs(db: DbExecutor): ContentFileRef[] {
   return db.select({ path: contentFile.path, sha: contentFile.sha }).from(contentFile).all();
 }
 
+/** Paths of the saved files of these recipes. */
+export function readRecipePaths(db: DbExecutor, recipeIds: ReadonlySet<string>): string[] {
+  if (recipeIds.size === 0) return [];
+  return db
+    .select({ path: contentFile.path, data: contentFile.data })
+    .from(contentFile)
+    .where(eq(contentFile.kind, 'recipe'))
+    .all()
+    .filter((row) => recipeIds.has((row.data as Recipe).id))
+    .map((row) => row.path);
+}
+
 /** Saves new and changed files and removes the given paths, all at once. */
 export function applyContentChanges(
   db: DbExecutor,

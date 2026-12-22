@@ -1,4 +1,5 @@
 import { summarizeProgress, type ProgressSummary } from '@/core/cloudSync';
+import type { PackMinutesById } from '@/core/packMinutes';
 import type { WeekStage } from '@/core/week';
 
 import type { Database, DbExecutor } from './db';
@@ -12,7 +13,7 @@ type RowOf<Table extends { $inferSelect: unknown }> = Table['$inferSelect'];
 
 /**
  * Leon's progress, to rebuild it on any phone: verdicts and picks, notes, kitchen check answers,
- * shopping ticks and the week's stage. Recipes come from GitHub; cooking progress stays on the phone.
+ * shopping ticks, the week's stage and the minutes set from packs. Recipes come from GitHub; cooking progress stays on the phone.
  */
 export type BackupFile = {
   schemaVersion: number;
@@ -22,6 +23,8 @@ export type BackupFile = {
   kitchenAnswers: RowOf<typeof schema.kitchenAnswer>[];
   shoppingTicks: RowOf<typeof schema.shoppingTick>[];
   weekStage?: WeekStage;
+  /** Missing in backups made before 22 Dec 2026. */
+  packMinutes?: PackMinutesById;
 };
 
 /** Reads the progress tables into one backup object. */
@@ -34,6 +37,7 @@ export function createBackup(db: Database): BackupFile {
     kitchenAnswers: db.select().from(schema.kitchenAnswer).all(),
     shoppingTicks: db.select().from(schema.shoppingTick).all(),
     weekStage: readSetting(db, 'weekStage'),
+    packMinutes: readSetting(db, 'packMinutes'),
   };
 }
 
@@ -85,5 +89,6 @@ export function restoreBackup(db: Database, backup: BackupFile) {
       tx.insert(schema.shoppingTick).values(backup.shoppingTicks).run();
     if (backup.weekStage && WEEK_STAGES.includes(backup.weekStage))
       writeSetting(tx, 'weekStage', backup.weekStage);
+    if (backup.packMinutes) writeSetting(tx, 'packMinutes', backup.packMinutes);
   });
 }

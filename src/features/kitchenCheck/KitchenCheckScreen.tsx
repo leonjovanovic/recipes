@@ -2,6 +2,7 @@ import { StyleSheet, Text } from 'react-native';
 
 import { Button } from '@/ui/Button';
 import { PageScreen } from '@/ui/PageScreen';
+import { TakeOutDialog } from '@/ui/TakeOutDialog';
 import { colors, fonts, fontSize, spacing } from '@/ui/theme';
 
 import { FoodRow } from './FoodRow';
@@ -73,6 +74,7 @@ export function KitchenCheckScreen() {
       <Text style={styles.link} onPress={check.startOver} accessibilityRole="button">
         Start the check over
       </Text>
+      <TakeOutDialog {...check.takeOutDialog} />
     </PageScreen>
   );
 }

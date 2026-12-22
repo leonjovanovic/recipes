@@ -1,6 +1,7 @@
 import { isRunningInExpoGo } from 'expo';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
+import { Platform } from 'react-native';
 
 import {
   alertChanges,
@@ -11,8 +12,8 @@ import {
 
 const CHANNEL_ID = 'timers';
 const BUZZ = [0, 400, 200, 400, 200, 400];
-/** Expo Go refuses the custom channel (as in the workout app), so alerts run only in the real app. */
-const ALERTS_ON = !isRunningInExpoGo();
+/** Expo Go refuses the custom channel (as in the workout app) and a browser has no alerts, so they run only in the real app. */
+const ALERTS_ON = !isRunningInExpoGo() && Platform.OS !== 'web';
 const NO_ALERTS: TimerAlertPlan = { upcoming: [], ringing: [] };
 
 /** A timer alert that rang while the app was open, for the in-app banner. */
@@ -101,6 +102,27 @@ export function onTimerAlertWhileOpen(listener: (alert: RangAlert) => void): () 
       body: body ?? '',
     });
   });
+  return () => subscription.remove();
+}
+
+/**
+ * Calls `listener` with the recipe when Leon taps a timer alert, also when that tap opened the app.
+ * Each tap counts once. Returns the unsubscribe.
+ */
+export function onTimerAlertTapped(listener: (recipeId: string) => void): () => void {
+  if (!ALERTS_ON) return () => undefined;
+  let handled: string | undefined;
+  const open = ({ notification }: Notifications.NotificationResponse) => {
+    const tap = `${notification.request.identifier}|${notification.date}`;
+    if (tap === handled) return;
+    handled = tap;
+    Notifications.clearLastNotificationResponse();
+    const recipeId = notification.request.content.data?.recipeId;
+    if (typeof recipeId === 'string') listener(recipeId);
+  };
+  const subscription = Notifications.addNotificationResponseReceivedListener(open);
+  const openedBy = Notifications.getLastNotificationResponse();
+  if (openedBy) open(openedBy);
   return () => subscription.remove();
 }
 

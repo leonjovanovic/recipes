@@ -3,8 +3,26 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fonts, fontSize, radius, spacing } from './theme';
 
-/** A dialog button: "primary" is the coral main action, "quiet" the way back. */
-export type DialogButton = { label: string; onPress: () => void; tone?: 'primary' | 'quiet' };
+type DialogTone = 'primary' | 'quiet' | 'danger';
+
+/** A dialog button: "primary" is the main action, "quiet" the way back, "danger" (red) stops or clears something. */
+export type DialogButton = { label: string; onPress: () => void; tone?: DialogTone };
+
+const TONES: Readonly<
+  Record<DialogTone, { color: string; backgroundColor: string; borderColor: string }>
+> = {
+  primary: {
+    color: colors.onPrimary,
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  quiet: {
+    color: colors.neutralText,
+    backgroundColor: colors.neutralSoft,
+    borderColor: colors.neutralSoft,
+  },
+  danger: { color: colors.red, backgroundColor: colors.surface, borderColor: colors.red },
+};
 
 type ConfirmDialogProps = {
   visible: boolean;
@@ -45,20 +63,18 @@ export function ConfirmDialog({
 }
 
 function DialogAction({ button }: { button: DialogButton }) {
-  const primary = button.tone === 'primary';
+  const { color, backgroundColor, borderColor } = TONES[button.tone ?? 'primary'];
   return (
     <Pressable
       onPress={button.onPress}
       accessibilityRole="button"
       style={({ pressed }) => [
         styles.button,
-        primary ? styles.primary : styles.quiet,
+        { backgroundColor, borderColor },
         pressed && styles.pressed,
       ]}
     >
-      <Text style={[styles.buttonText, primary ? styles.primaryText : styles.quietText]}>
-        {button.label}
-      </Text>
+      <Text style={[styles.buttonText, { color }]}>{button.label}</Text>
     </Pressable>
   );
 }
@@ -81,15 +97,12 @@ const styles = StyleSheet.create({
   button: {
     flex: 1,
     minHeight: 54,
+    borderWidth: 1,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.sm,
   },
-  primary: { backgroundColor: colors.primary },
-  quiet: { backgroundColor: colors.neutralSoft },
   pressed: { opacity: 0.85 },
   buttonText: { fontFamily: fonts.bold, fontSize: fontSize.lg, textAlign: 'center' },
-  primaryText: { color: colors.onPrimary },
-  quietText: { color: colors.neutralText },
 });

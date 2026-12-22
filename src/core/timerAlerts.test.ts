@@ -44,7 +44,7 @@ const recipe: Recipe = {
 
 const state = (entries: [number, StepState][]): CookState => new Map(entries);
 const alertsAt = (s: CookState, now: number) =>
-  planTimerAlerts(recipe, planCooking(recipe, s, now), s, now);
+  planTimerAlerts(recipe, planCooking(recipe, s, now, false), s, now);
 const BOIL_DONE: [number, StepState] = [0, { startedAt: T0, doneAt: T0 + 10 * MIN }];
 
 /** The alert must ring when the timer ends and tell Leon the step that waits for it. */

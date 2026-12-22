@@ -73,7 +73,7 @@ const recipe: Recipe = {
 };
 
 const state = (entries: [number, StepState][]): CookState => new Map(entries);
-const plan = (s: CookState, now: number) => planCooking(recipe, s, now);
+const plan = (s: CookState, now: number) => planCooking(recipe, s, now, false);
 const text = (entry?: { step: Step }) => entry?.step.title;
 
 /** Prep steps go to "Before you start", the rest is cooked in order. */
@@ -215,5 +215,33 @@ describe('cookingSummary', () => {
     const summary = cookingSummary(recipe, state, T0 + MIN);
     expect(summary.allDone).toBe(true);
     expect(summary.watched?.title).toBe('Thaw prawns');
+  });
+});
+
+/** Leon starts cooking without starting the thaw timer. */
+describe('a timed prep step never started', () => {
+  const recipe = { steps: STEPS } as unknown as Recipe;
+  const started = (s: CookState, now: number) => planCooking(recipe, s, now, true);
+
+  /** Risk: "Dry the prawns" waits for a timer that isn't running, one minute later every minute. */
+  it('is the first step to do once cooking has started, and only then', () => {
+    expect(currentStep(started(new Map(), T0))?.step.title).toBe('Thaw prawns');
+    expect(currentStep(planCooking(recipe, new Map(), T0, false))?.step.title).toBe('Boil water');
+  });
+
+  it('runs alongside the first cook step once its timer is started', () => {
+    const s: CookState = new Map([[0, { startedAt: T0 }]]);
+    expect(runningSteps(started(s, T0 + MIN)).map((e) => e.step.title)).toEqual(['Thaw prawns']);
+    expect(currentStep(started(s, T0 + MIN))?.step.title).toBe('Boil water');
+  });
+
+  it('lets the steps after it start at once when it was already done', () => {
+    const s: CookState = new Map([
+      [0, { doneAt: T0 }],
+      [2, { startedAt: T0 }],
+    ]);
+    const current = currentStep(started(s, T0 + MIN));
+    expect(current?.step.title).toBe('Dry prawns');
+    expect(current?.status).toBe('now');
   });
 });

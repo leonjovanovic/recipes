@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 
 import {
   activeSteps,
+  allStepsDone,
   currentStep,
   planCooking,
   stepsByPhase,
@@ -21,6 +22,7 @@ import {
   jumpTo,
   resetStep,
   setCookTick,
+  skipTimedStep,
   FINISHED_TICK,
   STARTED_TICK,
   startStep,
@@ -31,11 +33,14 @@ import {
   useCookState,
   useCookTicks,
 } from '@/data/cookRepository';
+import { backUpInBackground } from '@/data/cloudSyncService';
 import { useDatabase } from '@/data/db';
 import { useKitchenAnswers } from '@/data/kitchenCheckRepository';
 import { setPackMinutes, useCookRecipe, usePackMinutes } from '@/data/packMinutesRepository';
 import { askForTimerNotifications, cancelTimerAlerts } from '@/data/timerNotifications';
 import { useNow } from '@/ui/useNow';
+
+import { useOtherCooking } from './useOtherCooking';
 
 /** Which of the three cooking screens to show. */
 export type CookView = 'prep' | 'cook' | 'finish';
@@ -48,15 +53,15 @@ export function useCookSession(recipeId: string) {
   const state = useCookState(recipeId);
   const ticks = useCookTicks(recipeId);
   const answers = useKitchenAnswers();
+  const other = useOtherCooking(recipeId);
   const now = useNow();
   if (!recipe) return undefined;
 
   const phases = stepsByPhase(recipe);
-  const planned = planCooking(recipe, state, now);
-  const current = currentStep(planned);
   const started = ticks.has(STARTED_TICK);
-  const cookPlanned = planned.filter((entry) => phases.cook.includes(entry.index));
-  const allDone = cookPlanned.every((entry) => entry.status === 'done');
+  const planned = planCooking(recipe, state, now, started);
+  const current = currentStep(planned);
+  const allDone = allStepsDone(recipe, state);
   const view: CookView = !started ? 'prep' : ticks.has(FINISHED_TICK) ? 'finish' : 'cook';
   const washTools = mergeTools([recipe]).filter((tool) => answers.tools.get(tool.key) === 'wash');
   const firstStart = Math.min(
@@ -66,6 +71,8 @@ export function useCookSession(recipeId: string) {
 
   return {
     recipe,
+    /** Another recipe that is still being cooked: only one at a time. */
+    other,
     view,
     allDone,
     now,
@@ -107,6 +114,7 @@ export function useCookSession(recipeId: string) {
     },
     done: (entry: PlannedStep) =>
       finishStep(db, recipe.id, entry.index, state.get(entry.index), now),
+    alreadyDone: (entry: PlannedStep) => skipTimedStep(db, recipe.id, entry.index, now),
     undo: (entry: PlannedStep) => undoStep(db, recipe, entry.index, state.get(entry.index)),
     pause: (entry: PlannedStep) =>
       togglePause(db, recipe, entry.index, state.get(entry.index) ?? {}, now),
@@ -118,11 +126,13 @@ export function useCookSession(recipeId: string) {
     finish: (verdict: Verdict, note: string) => {
       finishRecipe(db, recipe.id, verdict, note);
       void cancelTimerAlerts(recipe.id);
+      backUpInBackground(db);
       router.dismissTo('/');
     },
     stop: (notAgain: boolean, note: string) => {
       stopCooking(db, recipe.id, notAgain, note);
       void cancelTimerAlerts(recipe.id);
+      if (notAgain) backUpInBackground(db);
       router.dismissTo('/');
     },
   };

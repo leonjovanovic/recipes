@@ -7,9 +7,10 @@ import {
   applyContentChanges,
   readContentRefs,
   readProducts,
+  readRecipePaths,
   type ContentRow,
 } from './contentRepository';
-import { clearCooking } from './cookRepository';
+import { clearCooking, readBusyRecipeIds } from './cookRepository';
 import type { DbExecutor } from './db';
 import { fetchContentFile, fetchRemoteContent, GitHubError } from './githubContent';
 import { savePhotos } from './productPhotos';
@@ -31,11 +32,15 @@ export type SyncResult = {
 
 type Downloaded = { row: ContentRow } | { skipped: SkippedFile };
 
-/** Makes the phone's content match GitHub: downloads new and changed files, removes deleted ones, then saves product photos in the background. */
+/**
+ * Makes the phone's content match GitHub: downloads new and changed files, removes deleted ones, then
+ * saves product photos in the background. A recipe being cooked waits for a Sync after cooking.
+ */
 export async function syncContent(db: DbExecutor): Promise<SyncResult> {
   const remote = await fetchRemoteContent();
   const checkedAgain = readSetting(db, 'contentCheckVersion') === CONTENT_CHECK_VERSION;
-  const plan = planSync(remote.files, checkedAgain ? readContentRefs(db) : []);
+  const held = new Set(readRecipePaths(db, readBusyRecipeIds(db)));
+  const plan = planSync(remote.files, checkedAgain ? readContentRefs(db) : [], held);
   const results = await Promise.all(plan.download.map((file) => download(remote.commitSha, file)));
   const rows = results.flatMap((result) => ('row' in result ? [result.row] : []));
   const skipped = results.flatMap((result) => ('skipped' in result ? [result.skipped] : []));
@@ -47,7 +52,7 @@ export async function syncContent(db: DbExecutor): Promise<SyncResult> {
     void cancelTimerAlerts(row.data.id);
   }
   writeSetting(db, 'lastSyncedAt', syncedAt);
-  writeSetting(db, 'contentCheckVersion', CONTENT_CHECK_VERSION);
+  if (held.size === 0) writeSetting(db, 'contentCheckVersion', CONTENT_CHECK_VERSION);
   void savePhotos(readProducts(db));
   return {
     recipesOnGitHub: remote.files.filter((file) => contentKindOf(file.path) === 'recipe').length,

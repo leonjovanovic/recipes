@@ -8,7 +8,7 @@ import { HowList } from '@/ui/HowList';
 import { heatText, toolName, waitText } from './stepFacts';
 import type { CookSession } from './useCookSession';
 
-/** The step to do now: tool, a clear title, numbered actions (with its timer button), why, one big button. */
+/** The step to do now: tool, a clear title, numbered actions (with its timer button), why, one big button. A missed "Before you start" step also has "Already done". */
 export function NowStep({ session, entry }: { session: CookSession; entry: PlannedStep }) {
   const { step } = entry;
   const waiting = entry.status === 'waiting';
@@ -33,6 +33,9 @@ export function NowStep({ session, entry }: { session: CookSession; entry: Plann
       />
       {step.why && <Text style={styles.why}>Why: {step.why}</Text>}
       <MainButton session={session} entry={entry} waiting={waiting} timerRuns={timerRuns} />
+      {step.phase === 'prep' && (
+        <Button label="Already done" tone="soft" onPress={() => session.alreadyDone(entry)} />
+      )}
     </View>
   );
 }

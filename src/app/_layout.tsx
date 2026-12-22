@@ -15,6 +15,9 @@ import { ContentSyncHost } from '@/features/contentSync/ContentSyncHost';
 import { TimerBannerHost } from '@/features/timerBanner/TimerBannerHost';
 import { navigationTheme } from '@/ui/navigation';
 
+/** The tabs sit under any screen opened from outside (a link or a timer notification). */
+export const unstable_settings = { initialRouteName: '(tabs)' };
+
 void SplashScreen.preventAutoHideAsync();
 
 /** Root navigator for the whole app. Keeps the splash screen until the Fraunces, DM Sans and icon fonts are loaded, then waits for the database. */

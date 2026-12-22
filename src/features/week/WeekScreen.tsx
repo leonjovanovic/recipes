@@ -57,7 +57,7 @@ function NextStep({ week }: { week: Week }) {
             key={recipe.id}
             recipe={recipe}
             onOpen={() => week.openRecipe(recipe.id)}
-            onRemove={() => week.remove(recipe.id)}
+            onRemove={() => week.remove(recipe)}
           />
         ))}
         {week.stage === 'picking' ? (

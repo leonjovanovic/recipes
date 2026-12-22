@@ -12,6 +12,17 @@ describe('planSync', () => {
       remove: ['gone.json'],
     });
   });
+
+  /** Risk: a push while Leon cooks replaces the recipe, and its steps and timers are lost. */
+  it('leaves held files alone, changed or deleted', () => {
+    const remote = [file('cooking.json', 'new'), file('other.json', 'new')];
+    const local = [file('cooking.json', 'old'), file('cooking-deleted.json', '1')];
+    const held = new Set(['cooking.json', 'cooking-deleted.json']);
+    expect(planSync(remote, local, held)).toEqual({
+      download: [file('other.json', 'new')],
+      remove: [],
+    });
+  });
 });
 
 /** Only JSON files directly in the two content folders are content. */

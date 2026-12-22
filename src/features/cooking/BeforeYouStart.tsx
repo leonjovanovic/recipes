@@ -7,6 +7,7 @@ import { PageScreen } from '@/ui/PageScreen';
 import { colors, fonts, fontSize } from '@/ui/theme';
 import { timeOfDay } from '@/ui/timeText';
 
+import { OtherCookingDialog } from './OtherCookingDialog';
 import { nextOpenKey, prepItems } from './prepItems';
 import { PrepRow } from './PrepRow';
 import type { CookSession } from './useCookSession';
@@ -17,10 +18,12 @@ import type { CookSession } from './useCookSession';
  */
 export function BeforeYouStart({ session }: { session: CookSession }) {
   const [asking, setAsking] = useState(false);
+  const [blocked, setBlocked] = useState(false);
   const items = prepItems(session);
   const [openKey, setOpenKey] = useState(() => nextOpenKey(items));
   const notTicked = items.filter((item) => !item.ticked);
-  const start = () => (notTicked.length === 0 ? session.startCooking() : setAsking(true));
+  const startOrAsk = () => (notTicked.length === 0 ? session.startCooking() : setAsking(true));
+  const start = () => (session.other ? setBlocked(true) : startOrAsk());
   return (
     <PageScreen
       title="Before you start"
@@ -56,6 +59,15 @@ export function BeforeYouStart({ session }: { session: CookSession }) {
       <Text style={styles.meta}>
         Ticking a timed step (like thawing) starts its timer. It keeps running while you cook.
       </Text>
+      <OtherCookingDialog
+        other={session.other}
+        visible={blocked}
+        onStopped={() => {
+          setBlocked(false);
+          startOrAsk();
+        }}
+        onClose={() => setBlocked(false)}
+      />
       <ConfirmDialog
         visible={asking}
         title={
