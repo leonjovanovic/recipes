@@ -5,7 +5,7 @@ import { colors, fonts, fontSize, radius, spacing } from './theme';
 
 type HowListProps = {
   step: Step;
-  /** "start": show the timer button (optional timers only); "running": say it runs above; undefined: nothing. */
+  /** "start": show the timer button (optional timers only); "running": say it runs; undefined: nothing. */
   timer?: 'start' | 'running';
   onStartTimer?: () => void;
   small?: boolean;
@@ -30,7 +30,7 @@ export function HowList({ step, timer, onStartTimer, small = false }: HowListPro
               </Pressable>
             )}
             {item.timer && timer === 'running' && (
-              <Text style={styles.running}>⏱ Timer running, see Timers at the top</Text>
+              <Text style={styles.running}>⏱ Timer is running</Text>
             )}
           </View>
         </View>
@@ -72,5 +72,5 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   timerText: { fontFamily: fonts.bold, fontSize: fontSize.md, color: colors.primaryText },
-  running: { fontFamily: fonts.medium, fontSize: fontSize.sm, color: colors.primaryText },
+  running: { fontFamily: fonts.medium, fontSize: fontSize.md, color: colors.greenText },
 });

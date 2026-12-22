@@ -33,6 +33,8 @@ export const colors = {
   onBoard: '#FBF7F1',
   boardMuted: '#E3DACD',
   boardTrack: '#51463D',
+  /** A chosen part of the board. */
+  boardRaised: '#3B332D',
   boardGreen: '#9DBB6A',
   boardGreenText: '#C3D6A0',
   red: '#B3261E',

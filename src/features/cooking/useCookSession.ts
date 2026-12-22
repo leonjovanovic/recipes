@@ -120,7 +120,7 @@ export function useCookSession(recipeId: string) {
     pause: (entry: PlannedStep) =>
       togglePause(db, recipe, entry.index, state.get(entry.index) ?? {}, now),
     plusMinute: (entry: PlannedStep) =>
-      addMinute(db, recipe, entry.index, state.get(entry.index) ?? {}),
+      addMinute(db, recipe, entry.index, state.get(entry.index) ?? {}, now),
     minusMinute: (entry: PlannedStep) =>
       removeMinute(db, recipe, entry.index, state.get(entry.index) ?? {}, now),
     jump: (entry: PlannedStep) => jumpTo(db, recipe, entry.index, state, now),

@@ -11,12 +11,12 @@ export function PulseDot({ color = colors.green }: { color?: string }) {
   return <Animated.View style={[styles.dot, { backgroundColor: color }, style]} />;
 }
 
-/** Thin bar at the bottom of a timer row: green is the time left, it empties from left to right. */
-export function DrainBar({ share }: { share: number }) {
+/** A timer's bar on the dark board: green is the time left, it empties from left to right. */
+export function BoardBar({ share }: { share: number }) {
   const style = useDrainStyle(share);
   return (
-    <View style={styles.track} pointerEvents="none">
-      <Animated.View style={[styles.drain, style]} />
+    <View style={styles.boardTrack} pointerEvents="none">
+      <Animated.View style={[styles.boardLeft, style]} />
     </View>
   );
 }
@@ -39,6 +39,12 @@ export function ShimmerBar() {
 const styles = StyleSheet.create({
   dot: { width: 9, height: 9, borderRadius: 5 },
   track: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, overflow: 'hidden' },
-  drain: { alignSelf: 'flex-end', height: 4, backgroundColor: colors.green },
+  boardTrack: {
+    height: 6,
+    borderRadius: 3,
+    overflow: 'hidden',
+    backgroundColor: colors.boardTrack,
+  },
+  boardLeft: { alignSelf: 'flex-end', height: 6, backgroundColor: colors.boardGreen },
   shimmer: { height: 4, borderRadius: 2, backgroundColor: colors.amberLight },
 });

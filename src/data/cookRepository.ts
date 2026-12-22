@@ -118,10 +118,18 @@ export function togglePause(
   }
 }
 
-/** One more minute on a timer. Kept apart from the start time, so the draining bar stays right. */
-export function addMinute(db: DbExecutor, recipe: Recipe, index: number, own: StepState) {
-  if (timerBase(recipe.steps[index], own) === undefined) return;
-  save(db, recipe.id, index, { ...own, addedMs: (own.addedMs ?? 0) + MINUTE_MS });
+/** One more minute on a timer; when it has run out, one minute from now. Kept apart from the start time, so the draining bar stays right. */
+export function addMinute(
+  db: DbExecutor,
+  recipe: Recipe,
+  index: number,
+  own: StepState,
+  now: number,
+) {
+  const left = timeLeft(recipe.steps[index], own, now);
+  if (left === undefined) return;
+  const over = Math.max(0, -left);
+  save(db, recipe.id, index, { ...own, addedMs: (own.addedMs ?? 0) + over + MINUTE_MS });
 }
 
 /** One minute less on a timer; does nothing when a minute or less is left. */

@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.lg - 4,
     borderWidth: 2,
-    borderColor: colors.text,
+    borderColor: colors.primary,
     padding: spacing.lg,
     gap: spacing.md,
   },

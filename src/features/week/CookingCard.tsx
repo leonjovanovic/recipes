@@ -1,10 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
-import Animated from 'react-native-reanimated';
 
 import type { WatchedStep } from '@/core/cooking';
 import { Button } from '@/ui/Button';
-import { useDrainStyle } from '@/ui/motion';
-import { PulseDot } from '@/ui/RunningMarks';
+import { BoardBar, PulseDot } from '@/ui/RunningMarks';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
 import { todoText, watchedClock, watchedLabel } from './cookingText';
@@ -50,15 +48,6 @@ function Watched({ watched, moreRunning }: { watched: WatchedStep; moreRunning: 
   );
 }
 
-function BoardBar({ share }: { share: number }) {
-  const style = useDrainStyle(share);
-  return (
-    <View style={styles.track}>
-      <Animated.View style={[styles.left, style]} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   board: {
     backgroundColor: colors.board,
@@ -91,8 +80,6 @@ const styles = StyleSheet.create({
     color: colors.boardMuted,
   },
   more: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.boardMuted },
-  track: { height: 6, borderRadius: 3, overflow: 'hidden', backgroundColor: colors.boardTrack },
-  left: { alignSelf: 'flex-end', height: 6, backgroundColor: colors.boardGreen },
   todo: {
     fontFamily: fonts.regular,
     fontSize: fontSize.md + 1,

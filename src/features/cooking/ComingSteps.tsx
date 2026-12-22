@@ -9,7 +9,7 @@ import { HowList } from '@/ui/HowList';
 import { heatText, toolName } from './stepFacts';
 import type { CookSession } from './useCookSession';
 
-const SHOWN = 3;
+const SHOWN = 1;
 
 /** What comes after the current step, in words: grouped under "While …" when a timer runs alongside. */
 export function ComingSteps({ session }: { session: CookSession }) {

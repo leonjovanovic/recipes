@@ -12,12 +12,12 @@ import { ComingSteps } from './ComingSteps';
 import { NowStep } from './NowStep';
 import { StepsSheet } from './StepsSheet';
 import { StopDialog } from './StopDialog';
-import { RunningNow } from './RunningNow';
+import { TimerBoard } from './TimerBoard';
 import type { CookSession } from './useCookSession';
 
 const TIME_UP_BUZZ = [0, 400, 200, 400, 200, 400];
 
-/** The cooking screen: timers on top, the step to do now, what comes next, Stop cooking last. The step's button comes after its actions (not pinned), so no action is missed. */
+/** The cooking screen: timers always on top, the step to do now, the next step, Stop cooking last. The step's button comes after its actions (not pinned), so no action is missed. */
 export function CookingView({ session }: { session: CookSession }) {
   const [sheet, setSheet] = useState(false);
   const [stopping, setStopping] = useState<'ask' | 'note' | null>(null);
@@ -34,19 +34,12 @@ export function CookingView({ session }: { session: CookSession }) {
     <PageScreen
       title={session.recipe.title}
       subtitle={`ready at about ${timeOfDay(session.finishAt)}`}
+      pinned={<TimerBoard session={session} />}
+      scrollKey={current ? `step-${current.index}` : 'no-step'}
       footer={
         session.allDone && <Button label="Finish & rate it →" onPress={session.doneCooking} />
       }
     >
-      <RunningNow
-        items={session.timers}
-        state={session.state}
-        now={session.now}
-        onReady={session.done}
-        onPause={session.pause}
-        onPlusMinute={session.plusMinute}
-        onMinusMinute={session.minusMinute}
-      />
       <View style={styles.stepHead}>
         <Text style={styles.heading}>
           {current
@@ -65,7 +58,7 @@ export function CookingView({ session }: { session: CookSession }) {
         <Text style={styles.waitAll}>Every step is done. Serve it when you&apos;re ready.</Text>
       ) : (
         <Text style={styles.waitAll}>
-          Nothing to do right now. Tap ✓ on a timer when it&apos;s done.
+          Nothing to do right now. Tap a timer when it&apos;s done.
         </Text>
       )}
       <ComingSteps session={session} />

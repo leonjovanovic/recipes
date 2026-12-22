@@ -11,6 +11,8 @@ type PageScreenProps = {
   /** Shown instead of the title, e.g. a recipe's timeline. */
   header?: ReactNode;
   subtitle?: string;
+  /** Stays under the title while the page scrolls, over the full width (the running timers). */
+  pinned?: ReactNode;
   children: ReactNode;
   /** The page's main button: stays at the bottom while the page scrolls. */
   footer?: ReactNode;
@@ -25,6 +27,7 @@ export function PageScreen({
   title,
   header,
   subtitle,
+  pinned,
   children,
   footer,
   onBack = goBackOrHome,
@@ -56,6 +59,7 @@ export function PageScreen({
           </View>
         )}
       </View>
+      {pinned}
       <ScrollView
         key={scrollKey}
         style={styles.scroll}
