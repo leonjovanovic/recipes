@@ -38,8 +38,7 @@ export function useLibrary() {
     counts: filterCounts(recipes, progress),
     filter,
     setFilter,
-    togglePick: (entry: LibraryItem) =>
-      entry.picked ? picks.takeOut(entry.recipe) : picks.add(entry.recipe),
+    togglePick: (entry: LibraryItem) => picks.toggle(entry.recipe, entry.picked),
     takeOutDialog: picks.dialog,
     openRecipe: (id: string) => router.push({ pathname: '/recipe/[id]', params: { id } }),
     syncing: useSyncStatus().running,

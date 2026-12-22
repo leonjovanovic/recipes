@@ -67,8 +67,8 @@ content/
     { "id": "rice-cooker", "name": "Rice cooker" }
   ],
   "ingredients": [
-    { "product": "mercadona-albondigas-vacuno-420g", "amount": 840, "unit": "g", "text": "2 packs" },
-    { "product": "mercadona-tomate-frito-artesana-560g", "amount": 560, "unit": "g", "text": "1 jar" },
+    { "product": "mercadona-albondigas-vacuno-420g", "amount": 840, "unit": "g", "text": "840 g (2 packs)" },
+    { "product": "mercadona-tomate-frito-artesana-560g", "amount": 560, "unit": "g", "text": "560 g (1 jar)" },
     { "product": "mercadona-arroz-largo-1kg", "amount": 300, "unit": "g" },
     { "product": "mercadona-aceite-oliva-virgen-1l", "amount": 1, "unit": "tbsp" },
     { "name": "Salt", "amount": 1, "unit": "pinch" }
@@ -98,7 +98,7 @@ content/
 | `keeps` | no | How long it keeps and how it reheats. Say so when it doesn't reheat well. |
 | `added` | yes | Date Claude added it. |
 | `kitchenware` | yes | Everything to have ready **and clean** before starting. `id` is used by steps. |
-| `ingredients` | yes | Each one: `product` (a product id) or `name` (no product, e.g. salt, water), `amount` + `unit` (`g`, `ml`, `piece`, `tbsp`, `tsp`, `pinch`), and optional `text` (how to say it: "2 packs", "about two-thirds of the bag"). |
+| `ingredients` | yes | Each one: `product` (a product id) or `name` (no product, e.g. salt, water), `amount` + `unit` (`g`, `ml`, `piece`, `tbsp`, `tsp`, `pinch`), and optional `text` (how to say it. **Grams first for everything solid**, then the handy measure: "40 g (about 3 tbsp)", "840 g (2 packs)", "700 g (about ⅔ of the bag)". Spoons alone only for oil, spices, salt and frozen chopped garlic). |
 | `steps` | yes | In order. Each step: `title` (required: one clear instruction a beginner understands, e.g. "Put the garlic in a cold pan"), `how` (required: the actions as a numbered list, whole plain sentences; heat as number + word, "Turn that burner to 5 (medium)"; the last action says how you know it's done, in plain words. Every action that uses an ingredient says **how much** (number + unit: "Cut 30 g of butter (about 2 tablespoons)") or that it is **all of it** ("all the prawns", "the whole 300 g tub"), so each step makes sense on its own: the app shows steps without the ingredient list.), `on` (a kitchenware id), `heat` (induction 1–9, 0 = burner off), `minutes` (how long it takes), `timer` (true: the step has a timer; then exactly one `how` action is `{ "text": "…", "timer": true }` and gets the timer button), `why` (a few words, only where knowing why changes what Leon does). A `how` action is a plain string or `{ "text", "timer" }`. |
 
 ### Step timing (optional fields, added 21 Dec for the cooking mode)

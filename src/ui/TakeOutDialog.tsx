@@ -4,29 +4,43 @@ import { ConfirmDialog } from './ConfirmDialog';
 import { colors, fonts, fontSize } from './theme';
 
 type TakeOutDialogProps = {
-  /** The recipe Leon wants to take out while cooking it; undefined = no question. */
-  title?: string;
-  onStop: () => void;
+  /** The recipe to take out; undefined = no question. */
+  question?: { title: string; cooking: boolean; last: boolean };
+  onTakeOut: () => void;
   onClose: () => void;
 };
 
-/** "Stop cooking?" when a recipe being cooked is taken out of this week. */
-export function TakeOutDialog({ title, onStop, onClose }: TakeOutDialogProps) {
+/** Asks before a recipe leaves this week, and says what is lost with it. */
+export function TakeOutDialog({ question, onTakeOut, onClose }: TakeOutDialogProps) {
+  const cooking = question?.cooking ?? false;
   return (
     <ConfirmDialog
-      visible={title !== undefined}
-      title="Stop cooking?"
-      cancel={{ label: 'Keep cooking', onPress: onClose }}
-      confirm={{ label: 'Stop cooking', onPress: onStop, tone: 'danger' }}
+      visible={question !== undefined}
+      title={cooking ? 'Stop cooking?' : 'Take out this recipe?'}
+      cancel={{ label: cooking ? 'Keep cooking' : 'Keep it', onPress: onClose }}
+      confirm={{
+        label: cooking ? 'Stop cooking' : 'Take out',
+        onPress: onTakeOut,
+        tone: 'danger',
+      }}
       onClose={onClose}
     >
       <Text style={styles.text}>
-        You are cooking “{title}”. Taking it out of This week clears its steps and timers.
+        <Text style={styles.bold}>{question?.title}</Text>
+        {cooking
+          ? ' is still cooking. Taking it out of This week clears its steps and timers.'
+          : ' leaves This week. You can add it again from Recipes.'}
       </Text>
+      {question?.last && (
+        <Text style={styles.text}>
+          It&apos;s the last one, so your kitchen check and shopping list are cleared too.
+        </Text>
+      )}
     </ConfirmDialog>
   );
 }
 
 const styles = StyleSheet.create({
   text: { fontFamily: fonts.regular, fontSize: fontSize.md, lineHeight: 22, color: colors.text },
+  bold: { fontFamily: fonts.bold },
 });

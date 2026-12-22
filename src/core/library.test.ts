@@ -56,7 +56,8 @@ describe('thisWeek', () => {
 describe('amountText', () => {
   it.each([
     [{ amount: 500, unit: 'g' }, '500 g'],
-    [{ amount: 1, unit: 'piece' }, '1'],
+    [{ amount: 1, unit: 'piece' }, '1 piece'],
+    [{ amount: 2, unit: 'piece' }, '2 pieces'],
     [{ amount: 840, unit: 'g', text: '2 packs' }, '2 packs'],
   ] as const)('%j → %s', (ingredient, text) => {
     expect(amountText({ name: 'x', ...ingredient })).toBe(text);

@@ -11,17 +11,18 @@ import {
   type ToolAnswer,
 } from '@/core/kitchenCheck';
 import { thisWeek } from '@/core/library';
+import { recipeBadges } from '@/core/recipeBadges';
 import { useProductsById, useRecipes } from '@/data/contentRepository';
 import { useDatabase } from '@/data/db';
 import {
-  clearKitchenCheck,
+  resetFood,
+  resetTools,
   setBoughtAnswer,
   setHave,
   setToolAnswer,
   useKitchenAnswers,
 } from '@/data/kitchenCheckRepository';
 import { useProgress } from '@/data/progressRepository';
-import { useWeekPicks } from '@/data/useWeekPicks';
 import { useSetting } from '@/data/settingsRepository';
 import { setWeekStage } from '@/data/weekRepository';
 import { goBackOrHome } from '@/ui/navigation';
@@ -44,12 +45,12 @@ export function useKitchenCheck() {
   const toolsDone = allToolsAnswered(tools, answers.tools);
   const [step, setStep] = useState<KitchenStep>('tools');
 
-  const picks = useWeekPicks();
   const onFood = step === 'food';
   useHardwareBack(onFood, () => setStep('tools'));
 
   return {
     recipes,
+    badges: recipeBadges(recipes),
     tools,
     unanswered: tools.filter((tool) => !answers.tools.has(tool.key)).length,
     food,
@@ -70,16 +71,15 @@ export function useKitchenCheck() {
     answerTool: (key: string, answer: ToolAnswer) => setToolAnswer(db, key, answer),
     answerBought: (key: string, answer: BoughtAnswer) => setBoughtAnswer(db, key, answer),
     toggleHave: (key: string) => setHave(db, key, !answers.have.has(key)),
-    dropRecipe: picks.takeOut,
-    takeOutDialog: picks.dialog,
     finish: () => {
       setWeekStage(db, 'shopping');
       router.dismissTo('/shopping-list');
     },
-    startOver: () => {
-      clearKitchenCheck(db);
-      setStep('tools');
-    },
+    /** Answers on the open page that Reset would clear. */
+    resetCount: onFood
+      ? food.filter((item) => answers.have.has(item.key) || answers.bought.get(item.key)).length
+      : tools.filter((tool) => answers.tools.has(tool.key)).length,
+    reset: () => (onFood ? resetFood(db) : resetTools(db)),
   };
 }
 

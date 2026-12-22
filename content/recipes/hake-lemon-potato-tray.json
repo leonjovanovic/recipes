@@ -47,13 +47,13 @@
       "product": "mercadona-merluza-medallones-500g",
       "amount": 500,
       "unit": "g",
-      "text": "1 bag"
+      "text": "500 g (1 bag)"
     },
     {
       "product": "mercadona-patatas-guarnicion-1kg",
       "amount": 700,
       "unit": "g",
-      "text": "about two-thirds of the bag"
+      "text": "700 g (about ⅔ of the bag)"
     },
     {
       "product": "mercadona-aceite-oliva-virgen-1l",
@@ -69,7 +69,7 @@
       "product": "mercadona-mantequilla-sin-sal-250g",
       "amount": 40,
       "unit": "g",
-      "text": "about 3 tbsp"
+      "text": "40 g (about 3 tbsp)"
     },
     {
       "product": "mercadona-tomillo-24g",

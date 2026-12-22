@@ -2,15 +2,18 @@ import { useState, type ReactNode } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { FoodItem } from '@/core/kitchenCheck';
+import type { RecipeBadge } from '@/core/recipeBadges';
 import { productFacts } from '@/core/productText';
 import { productPhotoDetails } from '@/data/productPhotos';
 import { ProductPhotoButton } from '@/ui/ProductPhotoButton';
+import { RecipeDots } from '@/ui/RecipeDots';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
 const KITCHEN_PHOTO_SIZE = 48;
 
 type FoodCardProps = {
   item: FoodItem;
+  badges: ReadonlyMap<string, RecipeBadge>;
   /** Left of the photo, e.g. the tick box. */
   lead?: ReactNode;
   /** Grey name, for something already ticked. */
@@ -20,7 +23,7 @@ type FoodCardProps = {
 };
 
 /** An ingredient's card: tap the photo to see it big, the name to see the product. */
-export function FoodCard({ item, lead, muted = false, children }: FoodCardProps) {
+export function FoodCard({ item, badges, lead, muted = false, children }: FoodCardProps) {
   const [open, setOpen] = useState(false);
   const product = item.product;
   const photo = product && productPhotoDetails(product);
@@ -38,11 +41,9 @@ export function FoodCard({ item, lead, muted = false, children }: FoodCardProps)
         >
           <View style={styles.main}>
             <Text style={[styles.name, muted && styles.nameMuted]}>{item.name}</Text>
-            <Text style={styles.meta}>
-              {item.amount} ·{' '}
-              {item.recipes.length === 1 ? item.recipes[0].title : `${item.recipes.length} recipes`}
-            </Text>
+            <Text style={styles.meta}>{item.amount}</Text>
           </View>
+          <RecipeDots recipes={item.recipes} badges={badges} />
           {product && <Text style={styles.meta}>{open ? '▴' : '▾'}</Text>}
         </Pressable>
       </View>

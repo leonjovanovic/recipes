@@ -52,7 +52,7 @@
       "product": "mercadona-gamba-pelada-cruda-360g",
       "amount": 360,
       "unit": "g",
-      "text": "1 bag"
+      "text": "360 g (1 bag)"
     },
     {
       "product": "mercadona-aceite-oliva-virgen-1l",
@@ -69,7 +69,7 @@
       "product": "mercadona-mantequilla-sin-sal-250g",
       "amount": 30,
       "unit": "g",
-      "text": "about 2 tbsp"
+      "text": "30 g (about 2 tbsp)"
     },
     {
       "product": "mercadona-pimenton-dulce-75g",
@@ -91,7 +91,7 @@
       "product": "mercadona-perejil-troceado-40g",
       "amount": 40,
       "unit": "g",
-      "text": "1 bag"
+      "text": "40 g (1 bag)"
     },
     {
       "name": "Salt",

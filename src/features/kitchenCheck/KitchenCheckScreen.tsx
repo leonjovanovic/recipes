@@ -1,13 +1,15 @@
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/ui/Button';
 import { PageScreen } from '@/ui/PageScreen';
-import { TakeOutDialog } from '@/ui/TakeOutDialog';
-import { colors, fonts, fontSize, spacing } from '@/ui/theme';
+import { colors, fonts, fontSize } from '@/ui/theme';
 
 import { BoughtRow } from './BoughtRow';
 import { FoodRow } from './FoodRow';
-import { RecipeChips } from './RecipeChips';
+import { HintRow } from './HintRow';
+import { RecipeLegend } from './RecipeLegend';
+import { ResetDialog } from './ResetDialog';
 import { StepTabs } from './StepTabs';
 import { ToolRow } from './ToolRow';
 import { useKitchenCheck, type KitchenCheck } from './useKitchenCheck';
@@ -15,7 +17,9 @@ import { useKitchenCheck, type KitchenCheck } from './useKitchenCheck';
 /** Kitchen check: 1 kitchenware (ready and clean?), 2 ingredients (tick what you have), then the shopping list. */
 export function KitchenCheckScreen() {
   const check = useKitchenCheck();
+  const [asking, setAsking] = useState(false);
   const onTools = check.step === 'tools';
+  const onReset = check.resetCount > 0 ? () => setAsking(true) : undefined;
   if (check.recipes.length === 0) {
     return (
       <PageScreen title="Kitchen check">
@@ -53,25 +57,38 @@ export function KitchenCheckScreen() {
         )
       }
     >
-      <RecipeChips recipes={check.recipes} onDrop={check.dropRecipe} />
+      <RecipeLegend recipes={check.recipes} badges={check.badges} />
       <StepTabs step={check.step} toolsDone={check.toolsDone} onChange={check.setStep} />
-      {onTools ? <Tools check={check} /> : <Ingredients check={check} />}
-      <Text style={styles.link} onPress={check.startOver} accessibilityRole="button">
-        Start the check over
-      </Text>
-      <TakeOutDialog {...check.takeOutDialog} />
+      {onTools ? (
+        <Tools check={check} onReset={onReset} />
+      ) : (
+        <Ingredients check={check} onReset={onReset} />
+      )}
+      <ResetDialog
+        visible={asking}
+        step={check.step}
+        count={check.resetCount}
+        onReset={() => {
+          check.reset();
+          setAsking(false);
+        }}
+        onClose={() => setAsking(false)}
+      />
     </PageScreen>
   );
 }
 
-function Tools({ check }: { check: KitchenCheck }) {
+type PartProps = { check: KitchenCheck; onReset?: () => void };
+
+function Tools({ check, onReset }: PartProps) {
   return (
     <>
-      <Text style={styles.hint}>Is each one here and clean?</Text>
+      <HintRow text="Is each one here and clean?" onReset={onReset} />
       {check.tools.map((tool) => (
         <ToolRow
           key={tool.key}
           tool={tool}
+          badges={check.badges}
           answer={check.toolAnswers.get(tool.key)}
           onAnswer={(answer) => check.answerTool(tool.key, answer)}
         />
@@ -80,32 +97,37 @@ function Tools({ check }: { check: KitchenCheck }) {
   );
 }
 
-function Ingredients({ check }: { check: KitchenCheck }) {
+function Ingredients({ check, onReset }: PartProps) {
   const asks = check.bought.length > 0;
   return (
     <>
       {asks && (
         <View>
           <Text style={styles.heading}>{check.boughtHeading}</Text>
-          <Text style={styles.hint}>Do you still have enough?</Text>
+          <HintRow text="Do you still have enough?" onReset={onReset} />
         </View>
       )}
       {check.bought.map((item) => (
         <BoughtRow
           key={item.key}
           item={item}
+          badges={check.badges}
           answer={check.boughtAnswers.get(item.key)}
           onAnswer={(answer) => check.answerBought(item.key, answer)}
         />
       ))}
       {asks && check.otherFood.length > 0 && <Text style={styles.heading}>Everything else</Text>}
       {check.otherFood.length > 0 && (
-        <Text style={styles.hint}>Tick what you already have. Tap a name to see the product.</Text>
+        <HintRow
+          text="Tick what you already have. Tap a name to see the product."
+          onReset={asks ? undefined : onReset}
+        />
       )}
       {check.otherFood.map((item) => (
         <FoodRow
           key={item.key}
           item={item}
+          badges={check.badges}
           have={check.have.has(item.key)}
           onToggle={() => check.toggleHave(item.key)}
         />
@@ -117,11 +139,4 @@ function Ingredients({ check }: { check: KitchenCheck }) {
 const styles = StyleSheet.create({
   heading: { fontFamily: fonts.title, fontSize: fontSize.lg + 2, color: colors.text },
   hint: { fontFamily: fonts.regular, fontSize: fontSize.md, color: colors.textMuted },
-  link: {
-    textAlign: 'center',
-    fontFamily: fonts.medium,
-    fontSize: fontSize.sm,
-    color: colors.neutralText,
-    paddingVertical: spacing.sm,
-  },
 });

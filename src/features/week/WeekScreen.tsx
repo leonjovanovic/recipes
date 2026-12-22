@@ -4,6 +4,7 @@ import { useNeedsAttention } from '@/data/useNeedsAttention';
 import { Button } from '@/ui/Button';
 import { Screen } from '@/ui/Screen';
 import { TabHeader } from '@/ui/TabHeader';
+import { TakeOutDialog } from '@/ui/TakeOutDialog';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
 import { CookingCard } from './CookingCard';
@@ -31,6 +32,7 @@ export function WeekScreen() {
       ) : (
         <NextStep week={week} />
       )}
+      <TakeOutDialog {...week.takeOutDialog} />
     </Screen>
   );
 }
@@ -52,27 +54,32 @@ function NextStep({ week }: { week: Week }) {
   return (
     <>
       <View style={styles.box}>
+        {week.recipes.length > 0 && (
+          <ListHeader
+            text={week.recipes.length === 1 ? '1 recipe' : `${week.recipes.length} recipes`}
+            week={week}
+          />
+        )}
         {week.recipes.map((recipe) => (
           <WeekRecipeRow
             key={recipe.id}
             recipe={recipe}
             onOpen={() => week.openRecipe(recipe.id)}
-            onRemove={() => week.remove(recipe)}
+            onRemove={week.editing ? () => week.remove(recipe) : undefined}
           />
         ))}
-        {week.stage === 'picking' ? (
-          <Button label="Kitchen check →" onPress={week.openKitchenCheck} />
-        ) : (
-          <Button
-            label={`Shopping list · ${week.toBuyCount} items →`}
-            onPress={week.openShoppingList}
-          />
-        )}
+        {!week.editing && <NextStepButton week={week} />}
       </View>
-      <Text style={styles.add} onPress={week.openRecipes} accessibilityRole="button">
-        + Add another recipe
-      </Text>
+      <AddAnother week={week} />
     </>
+  );
+}
+
+function NextStepButton({ week }: { week: Week }) {
+  if (week.stage === 'picking')
+    return <Button label="Kitchen check →" onPress={week.openKitchenCheck} />;
+  return (
+    <Button label={`Shopping list · ${week.toBuyCount} items →`} onPress={week.openShoppingList} />
   );
 }
 
@@ -80,19 +87,47 @@ function ReadyToCook({ week }: { week: Week }) {
   if (week.recipes.length === 0) return null;
   return (
     <>
-      <Text style={styles.heading}>
-        {week.cookingId ? 'Also ready to cook' : 'Ready to cook. Pick one.'}
-      </Text>
+      <ListHeader
+        text={week.cookingId ? 'Also ready to cook' : 'Ready to cook. Pick one.'}
+        week={week}
+      />
       {week.recipes.map((recipe) => (
         <WeekRecipeRow
           key={recipe.id}
           card
           recipe={recipe}
           onOpen={() => week.openRecipe(recipe.id)}
-          onCook={() => week.openCook(recipe.id)}
+          onCook={week.editing ? undefined : () => week.openCook(recipe.id)}
+          onRemove={week.editing ? () => week.remove(recipe) : undefined}
         />
       ))}
+      {week.editing && <AddAnother week={week} />}
     </>
+  );
+}
+
+function ListHeader({ text, week }: { text: string; week: Week }) {
+  return (
+    <View style={styles.header}>
+      <Text style={styles.headerText}>{text}</Text>
+      <Text
+        style={styles.edit}
+        onPress={week.toggleEditing}
+        suppressHighlighting
+        accessibilityRole="button"
+        accessibilityLabel={week.editing ? 'Done editing' : 'Edit this week'}
+      >
+        {week.editing ? 'Done' : 'Edit'}
+      </Text>
+    </View>
+  );
+}
+
+function AddAnother({ week }: { week: Week }) {
+  return (
+    <Text style={styles.add} onPress={week.openRecipes} accessibilityRole="button">
+      + Add another recipe
+    </Text>
   );
 }
 
@@ -119,10 +154,24 @@ const styles = StyleSheet.create({
     fontSize: fontSize.md + 1,
     color: colors.primaryText,
   },
-  heading: {
-    marginBottom: -spacing.sm,
+  header: {
+    marginBottom: -spacing.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  headerText: {
+    flex: 1,
+    paddingLeft: spacing.xs,
     fontFamily: fonts.medium,
     fontSize: 14,
     color: colors.textMuted,
+  },
+  edit: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.sm,
+    fontFamily: fonts.bold,
+    fontSize: fontSize.md,
+    color: colors.primaryText,
   },
 });

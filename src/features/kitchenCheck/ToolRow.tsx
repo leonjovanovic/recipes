@@ -1,6 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { ToolAnswer, ToolItem } from '@/core/kitchenCheck';
+import type { RecipeBadge } from '@/core/recipeBadges';
+import { RecipeDots } from '@/ui/RecipeDots';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
 import { Choices, type Choice } from './Choices';
@@ -25,30 +27,28 @@ const CHOICES: readonly Choice<ToolAnswer>[] = [
 
 type ToolRowProps = {
   tool: ToolItem;
+  badges: ReadonlyMap<string, RecipeBadge>;
   answer?: ToolAnswer;
   onAnswer: (answer: ToolAnswer) => void;
 };
 
 /** One piece of kitchenware with Ready / Wash first / Don't have. */
-export function ToolRow({ tool, answer, onAnswer }: ToolRowProps) {
+export function ToolRow({ tool, badges, answer, onAnswer }: ToolRowProps) {
   return (
     <View style={styles.row}>
-      <Text style={styles.name}>
-        {tool.name} <Text style={styles.for}>{usedBy(tool)}</Text>
-      </Text>
+      <View style={styles.top}>
+        <Text style={styles.name}>{tool.name}</Text>
+        <RecipeDots recipes={tool.recipes} badges={badges} />
+      </View>
       <Choices choices={CHOICES} answer={answer} onAnswer={onAnswer} />
       {answer === 'missing' && (
         <Text style={styles.warn}>
-          {tool.recipes.map((recipe) => recipe.title).join(' and ')} needs this. Get one, or drop
-          the recipe at the top.
+          {tool.recipes.map((recipe) => recipe.title).join(' and ')} needs this. Get one, or take
+          the recipe out on This week.
         </Text>
       )}
     </View>
   );
-}
-
-function usedBy(tool: ToolItem): string {
-  return tool.recipes.length === 1 ? tool.recipes[0].title : `${tool.recipes.length} recipes`;
 }
 
 const styles = StyleSheet.create({
@@ -58,8 +58,8 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.sm,
   },
-  name: { fontFamily: fonts.medium, fontSize: fontSize.md + 1, color: colors.text },
-  for: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.textMuted },
+  top: { minHeight: 24, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  name: { flex: 1, fontFamily: fonts.medium, fontSize: fontSize.md + 1, color: colors.text },
   warn: {
     borderRadius: radius.sm,
     padding: spacing.sm,

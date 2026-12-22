@@ -9,12 +9,13 @@ type WeekRecipeRowProps = {
   /** On a card of its own (ready to cook), not inside the week's box. */
   card?: boolean;
   onOpen: () => void;
-  /** "Cook →" when set, otherwise ✕ (needs `onRemove`). */
+  /** "Cook →" on the right. */
   onCook?: () => void;
+  /** A bin on the right (while editing). */
   onRemove?: () => void;
 };
 
-/** A picked recipe: tap the name to read it; on the right "Cook →" or ✕ to take it out of this week. */
+/** A picked recipe: tap the name to read it; on the right "Cook →" or, while editing, a bin to take it out of this week. */
 export function WeekRecipeRow({
   recipe,
   card = false,
@@ -45,7 +46,9 @@ export function WeekRecipeRow({
           accessibilityRole="button"
           accessibilityLabel={`Take ${recipe.title} out of this week`}
         >
-          <Ionicons name="close" size={22} color={colors.textMuted} />
+          <View style={styles.bin}>
+            <Ionicons name="trash-outline" size={19} color={colors.red} />
+          </View>
         </Pressable>
       )}
     </View>
@@ -72,6 +75,16 @@ const styles = StyleSheet.create({
     minWidth: 48,
     minHeight: 48,
     paddingHorizontal: spacing.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bin: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.red,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

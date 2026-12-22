@@ -1,4 +1,5 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 
 import { foodToBuy, mergeFood } from '@/core/kitchenCheck';
 import { thisWeek } from '@/core/library';
@@ -17,6 +18,8 @@ export function useWeek() {
   const recipes = thisWeek(allRecipes, useProgress());
   const cookingId = useCookingRecipeId();
   const picks = useWeekPicks();
+  const [editing, setEditing] = useState(false);
+  useFocusEffect(useCallback(() => () => setEditing(false), [setEditing]));
   const toBuy = foodToBuy(mergeFood(recipes, useProductsById()), useKitchenAnswers().have);
   return {
     /** The picked recipes without the one being cooked, which has its own card. */
@@ -26,7 +29,11 @@ export function useWeek() {
     cookingId,
     toBuyCount: toBuy.length,
     gettingRecipes: useSyncStatus().running && allRecipes.length === 0,
+    /** While editing, every recipe has a bin instead of its next step. Ends when Leon leaves the tab. */
+    editing,
+    toggleEditing: () => setEditing(!editing),
     remove: picks.takeOut,
+    takeOutDialog: picks.dialog,
     openRecipes: () => router.navigate('/recipes'),
     openRecipe: (id: string) => router.push({ pathname: '/recipe/[id]', params: { id } }),
     openCook: (id: string) => router.push({ pathname: '/cook/[id]', params: { id } }),

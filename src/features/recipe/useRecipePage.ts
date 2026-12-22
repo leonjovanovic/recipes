@@ -25,7 +25,7 @@ export function useRecipePage(id: string) {
     verdict,
     picked,
     togglePick: () => {
-      if (recipe) (picked ? picks.takeOut : picks.add)(recipe);
+      if (recipe) picks.toggle(recipe, picked);
     },
     takeOutDialog: picks.dialog,
     addNote: (text: string) => changeNotes(() => addRecipePageNote(db, id, text)),

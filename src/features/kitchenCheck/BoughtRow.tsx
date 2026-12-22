@@ -1,4 +1,5 @@
 import type { BoughtAnswer, FoodItem } from '@/core/kitchenCheck';
+import type { RecipeBadge } from '@/core/recipeBadges';
 import { colors } from '@/ui/theme';
 
 import { Choices, type Choice } from './Choices';
@@ -19,14 +20,15 @@ const CHOICES: readonly Choice<BoughtAnswer>[] = [
 
 type BoughtRowProps = {
   item: FoodItem;
+  badges: ReadonlyMap<string, RecipeBadge>;
   answer?: BoughtAnswer;
   onAnswer: (answer: BoughtAnswer) => void;
 };
 
 /** An ingredient from the last shopping: still there, or used up (then it goes on the new list). */
-export function BoughtRow({ item, answer, onAnswer }: BoughtRowProps) {
+export function BoughtRow({ item, badges, answer, onAnswer }: BoughtRowProps) {
   return (
-    <FoodCard item={item}>
+    <FoodCard item={item} badges={badges}>
       <Choices choices={CHOICES} answer={answer} onAnswer={onAnswer} />
     </FoodCard>
   );

@@ -75,20 +75,20 @@ export function filterCounts(
   return counts;
 }
 
-const UNIT_TEXT: Readonly<Record<AmountUnit, string>> = {
+const UNIT_TEXT: Readonly<Record<Exclude<AmountUnit, 'piece'>, string>> = {
   g: 'g',
   ml: 'ml',
-  piece: '',
   tbsp: 'tbsp',
   tsp: 'tsp',
   pinch: 'pinch',
 };
 
-/** How much of an ingredient, e.g. "500 g", "2 tbsp", "1", or the recipe's own words ("2 packs"). */
+/** How much of an ingredient, e.g. "500 g", "2 tbsp", "1 piece", or the recipe's own words ("2 packs"). */
 export function amountText(ingredient: Ingredient): string {
   if (ingredient.text) return ingredient.text;
-  const unit = UNIT_TEXT[ingredient.unit];
-  return unit ? `${ingredient.amount} ${unit}` : String(ingredient.amount);
+  if (ingredient.unit === 'piece')
+    return `${ingredient.amount} ${ingredient.amount === 1 ? 'piece' : 'pieces'}`;
+  return `${ingredient.amount} ${UNIT_TEXT[ingredient.unit]}`;
 }
 
 function pickedAt(progress: ProgressById, recipe: Recipe): string {

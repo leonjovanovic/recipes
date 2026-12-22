@@ -1,21 +1,24 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import type { FoodItem } from '@/core/kitchenCheck';
+import type { RecipeBadge } from '@/core/recipeBadges';
 import { colors, fonts, fontSize } from '@/ui/theme';
 
 import { FoodCard } from './FoodCard';
 
 type FoodRowProps = {
   item: FoodItem;
+  badges: ReadonlyMap<string, RecipeBadge>;
   have: boolean;
   onToggle: () => void;
 };
 
 /** One ingredient: tick if you have it. */
-export function FoodRow({ item, have, onToggle }: FoodRowProps) {
+export function FoodRow({ item, badges, have, onToggle }: FoodRowProps) {
   return (
     <FoodCard
       item={item}
+      badges={badges}
       muted={have}
       lead={
         <Pressable

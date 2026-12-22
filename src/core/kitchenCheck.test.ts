@@ -77,7 +77,7 @@ describe('mergeFood', () => {
   });
 
   it("keeps a single recipe's own words", () => {
-    expect(byName('Lemon')?.amount).toBe('1');
+    expect(byName('Lemon')?.amount).toBe('1 piece');
     expect(mergeFood([hake], products)[0].amount).toBe('about 3 tbsp');
   });
 

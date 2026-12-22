@@ -1,6 +1,9 @@
 import type { AmountUnit, Ingredient, Product, Recipe } from './content';
 import { amountText } from './library';
 
+/** Start of every kitchenware key; ingredient keys start differently. */
+export const TOOL_KEY_PREFIX = 'tool:';
+
 /** Answer for a piece of kitchenware. "wash" becomes a before-you-start task in the cooking mode. */
 export type ToolAnswer = 'ready' | 'wash' | 'missing';
 
@@ -33,7 +36,7 @@ export function mergeTools(recipes: readonly Recipe[]): ToolItem[] {
   const byKey = new Map<string, { name: string; recipes: Recipe[] }>();
   for (const recipe of recipes) {
     for (const tool of recipe.kitchenware) {
-      const key = `tool:${normalize(tool.name)}`;
+      const key = `${TOOL_KEY_PREFIX}${normalize(tool.name)}`;
       const entry = byKey.get(key) ?? { name: tool.name, recipes: [] };
       if (!entry.recipes.includes(recipe)) entry.recipes.push(recipe);
       byKey.set(key, entry);

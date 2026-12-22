@@ -1,8 +1,8 @@
-import { eq } from 'drizzle-orm';
+import { eq, inArray, like } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo } from 'react';
 
-import type { BoughtAnswer, ToolAnswer } from '@/core/kitchenCheck';
+import { TOOL_KEY_PREFIX, type BoughtAnswer, type ToolAnswer } from '@/core/kitchenCheck';
 
 import { deleteAllRows, useDatabase, type DbExecutor } from './db';
 import { kitchenAnswer, shoppingTick } from './schema';
@@ -72,7 +72,23 @@ export function setHave(db: DbExecutor, key: string, have: boolean) {
   }
 }
 
-/** Forgets every answer and shopping tick, to start the kitchen check over. */
+/** Clears the kitchenware answers only. */
+export function resetTools(db: DbExecutor) {
+  db.delete(kitchenAnswer)
+    .where(like(kitchenAnswer.itemKey, `${TOOL_KEY_PREFIX}%`))
+    .run();
+}
+
+/** Clears the ingredient ticks only; things from the last shopping are asked again. */
+export function resetFood(db: DbExecutor) {
+  db.delete(kitchenAnswer).where(eq(kitchenAnswer.answer, HAVE)).run();
+  db.update(kitchenAnswer)
+    .set({ answer: BOUGHT })
+    .where(inArray(kitchenAnswer.answer, [STILL, USED]))
+    .run();
+}
+
+/** Forgets every answer and shopping tick, when the week starts over. */
 export function clearKitchenCheck(db: DbExecutor) {
   deleteAllRows(db, kitchenAnswer);
   deleteAllRows(db, shoppingTick);

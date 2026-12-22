@@ -51,6 +51,8 @@ Leon wants Claude's expert proposal here, not a copy of his sentences. Timers ne
 - **Decided (22 Dec):** two tabs at the bottom like the other apps: **This week** (what to do now) and **Recipes**. Profile is a filled person icon in a round button at the top right of both tabs.
 - **Decided (22 Dec):** the steps on This week are a road with three stops (Kitchen check, Shop, Cook). A done stop has a tick and "Change" and opens again; no extra links at the bottom for the same thing.
 - **Decided (22 Dec):** the recipe being cooked is a dark "chalkboard" card (first timer, step to do, Continue); on Recipes a small dark bar above the tabs does the same.
+- **Decided (22 Dec):** a page for checking never deletes: recipes are taken out only on This week (Edit → bin → question) or with "✓ This week" on Recipes. Anything that clears answers asks first.
+- **Decided (22 Dec):** where recipes are mixed, each has a coloured letter instead of its long name.
 - **Decided (22 Dec):** inside a page the round back arrow and the main button stay on screen. No rose tint: sand (#EFE6D8) behind terracotta text, "✓ This week" is green. Leon likes the rustic palette and doesn't want it more modern.
 
 ## Not wanted (so far)
