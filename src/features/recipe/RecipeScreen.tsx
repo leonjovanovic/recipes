@@ -2,16 +2,16 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Product, Recipe } from '@/core/content';
-import { amountText } from '@/core/library';
+import { amountText, minutesText } from '@/core/library';
 import { Button } from '@/ui/Button';
 import { HowList } from '@/ui/HowList';
 import { PageScreen } from '@/ui/PageScreen';
 import { PickButton } from '@/ui/PickButton';
 import { TakeOutDialog } from '@/ui/TakeOutDialog';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
-import { VerdictPill } from '@/ui/VerdictPill';
 
 import { NotesBox } from './NotesBox';
+import { RatingButton } from './RatingButton';
 import { useRecipePage } from './useRecipePage';
 
 /** Read-only recipe page: about, kitchenware, ingredients, steps. First version, to improve later. */
@@ -32,7 +32,7 @@ export function RecipeScreen({ id }: { id: string }) {
           <View style={styles.head}>
             <Text style={styles.title}>{recipe.title}</Text>
             <Text style={styles.meta}>{metaText(recipe)}</Text>
-            <VerdictPill verdict={page.verdict} />
+            <RatingButton verdict={page.verdict} onChange={page.changeVerdict} />
           </View>
           <NotesBox
             notes={page.notes}
@@ -41,7 +41,11 @@ export function RecipeScreen({ id }: { id: string }) {
             onDelete={page.deleteNote}
           />
           <Text style={styles.body}>{recipe.about}</Text>
-          {page.picked && <PickButton picked onPress={page.togglePick} />}
+          {page.picked && (
+            <View style={styles.pick}>
+              <PickButton picked title={recipe.title} onPress={page.togglePick} />
+            </View>
+          )}
           <Section title="Kitchenware">
             <Text style={styles.body}>
               {recipe.kitchenware.map((item) => item.name).join(' · ')}
@@ -83,11 +87,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function metaText(recipe: Recipe): string {
-  const parts = [
-    `${recipe.minutes.total} min`,
-    `${recipe.minutes.active} active`,
-    `${recipe.portions} portions`,
-  ];
+  const parts = [minutesText(recipe), `${recipe.portions} portions`];
   const source = recipe.source;
   if (source) {
     const rating = source.rating !== undefined ? ` ${source.rating}` : '';
@@ -107,6 +107,7 @@ function ingredientName(
 
 const styles = StyleSheet.create({
   head: { gap: spacing.sm },
+  pick: { flexDirection: 'row' },
   title: { fontFamily: fonts.title, fontSize: fontSize.xxl, color: colors.text },
   meta: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.textMuted },
   body: { fontFamily: fonts.regular, fontSize: fontSize.md, lineHeight: 22, color: colors.text },

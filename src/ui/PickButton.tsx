@@ -1,44 +1,53 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { colors, fonts, spacing } from './theme';
 
 type PickButtonProps = {
   picked: boolean;
+  /** The recipe's name, for the screen reader. */
+  title: string;
   onPress: () => void;
 };
 
-/** "+ Add" pill; once picked it shows "✓ This week" and a tap takes the recipe out again. */
-export function PickButton({ picked, onPress }: PickButtonProps) {
-  const label = picked ? '✓ This week' : '+ Add';
+/** A round "+"; once picked it says "✓ This week" and a tap takes the recipe out again. */
+export function PickButton({ picked, title, onPress }: PickButtonProps) {
   return (
     <Pressable
       onPress={onPress}
-      hitSlop={8}
+      hitSlop={6}
       accessibilityRole="button"
-      accessibilityState={{ selected: picked }}
-      style={({ pressed }) => [
-        styles.pill,
-        picked ? styles.picked : styles.open,
-        pressed && styles.pressed,
-      ]}
+      accessibilityLabel={
+        picked ? `${title} is in this week. Tap to take it out` : `Add ${title} to this week`
+      }
+      style={({ pressed }) => [picked ? styles.picked : styles.add, pressed && styles.pressed]}
     >
-      <Text style={[styles.label, picked ? styles.pickedText : styles.openText]}>{label}</Text>
+      {picked ? (
+        <Text style={styles.pickedText}>✓ This week</Text>
+      ) : (
+        <Ionicons name="add" size={24} color={colors.primaryText} />
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  pill: {
-    alignSelf: 'flex-start',
-    borderRadius: 16,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 6,
+  add: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     borderWidth: 1.5,
+    borderColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  open: { borderColor: colors.primary, backgroundColor: colors.surface },
-  picked: { borderColor: colors.greenSoft, backgroundColor: colors.greenSoft },
-  pressed: { opacity: 0.7 },
-  label: { fontSize: 13 },
-  openText: { fontFamily: fonts.bold, color: colors.primaryText },
-  pickedText: { fontFamily: fonts.medium, color: colors.greenText },
+  picked: {
+    alignSelf: 'center',
+    borderRadius: 18,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.greenSoft,
+  },
+  pressed: { opacity: 0.6 },
+  pickedText: { fontFamily: fonts.bold, fontSize: 13, color: colors.greenText },
 });

@@ -5,12 +5,12 @@ import { aisleName, euroText, STORE_NAMES } from '@/core/productText';
 import type { ShoppingItem } from '@/core/shoppingList';
 import { Button } from '@/ui/Button';
 import { ConfirmDialog } from '@/ui/ConfirmDialog';
+import { FoldCard } from '@/ui/FoldCard';
 import { PageScreen } from '@/ui/PageScreen';
 import { RecipeHead } from '@/ui/RecipeHead';
 import { RecipeTimeline } from '@/ui/RecipeTimeline';
 import { activeRing, colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
-import { BasketCard } from './BasketCard';
 import { ShoppingItemRow } from './ShoppingItemRow';
 import { useShoppingList } from './useShoppingList';
 
@@ -101,12 +101,13 @@ export function ShoppingListScreen({ recipeId }: { recipeId?: string }) {
       </View>
       {list.basket.length > 0 && (
         <View onTouchStart={() => setTouched(BASKET_PART)}>
-          <BasketCard
+          <FoldCard
+            tone="done"
             title={`${list.ready ? 'At home' : 'In the basket'} (${list.basket.length})`}
             startOpen={list.ready}
           >
             <Items items={list.basket} list={list} />
-          </BasketCard>
+          </FoldCard>
         </View>
       )}
       <ConfirmDialog

@@ -15,9 +15,6 @@ export type RecipeNote = {
   readonly createdAt: string;
 };
 
-/** Filter tabs of the recipe list. "not-again" is reached through its own link, not a tab. */
-export type LibraryFilter = 'all' | Verdict;
-
 /** What the phone knows about one recipe beyond its content. */
 export type RecipeProgress = {
   readonly verdict: Verdict;
@@ -31,9 +28,6 @@ export type ProgressById = ReadonlyMap<string, RecipeProgress>;
 
 const DEFAULT_PROGRESS: RecipeProgress = { verdict: 'to-try' };
 
-/** Display order of the filter tabs. */
-export const FILTER_TABS: readonly LibraryFilter[] = ['all', 'to-try', 'favourite', 'everyday'];
-
 /** The progress of a recipe, with the default for one never touched. */
 export function progressOf(progress: ProgressById, recipeId: string): RecipeProgress {
   return progress.get(recipeId) ?? DEFAULT_PROGRESS;
@@ -46,36 +40,24 @@ export function thisWeek(recipes: readonly Recipe[], progress: ProgressById): Re
     .sort((a, b) => (pickedAt(progress, a) < pickedAt(progress, b) ? -1 : 1));
 }
 
-/** Recipes shown under a filter. "All" leaves out "not again". */
-export function filterRecipes(
+/** Every recipe sorted by Leon's verdict, in the order they came. */
+export function recipesByVerdict(
   recipes: readonly Recipe[],
   progress: ProgressById,
-  filter: LibraryFilter,
-): Recipe[] {
-  return recipes.filter((recipe) => {
-    const verdict = progressOf(progress, recipe.id).verdict;
-    return filter === 'all' ? verdict !== 'not-again' : verdict === filter;
-  });
+): Readonly<Record<Verdict, readonly Recipe[]>> {
+  const at = (verdict: Verdict) =>
+    recipes.filter((recipe) => progressOf(progress, recipe.id).verdict === verdict);
+  return {
+    'to-try': at('to-try'),
+    favourite: at('favourite'),
+    everyday: at('everyday'),
+    'not-again': at('not-again'),
+  };
 }
 
-/** How many recipes each filter shows. */
-export function filterCounts(
-  recipes: readonly Recipe[],
-  progress: ProgressById,
-): Record<LibraryFilter, number> {
-  const counts: Record<LibraryFilter, number> = {
-    all: 0,
-    'to-try': 0,
-    favourite: 0,
-    everyday: 0,
-    'not-again': 0,
-  };
-  for (const recipe of recipes) {
-    const verdict = progressOf(progress, recipe.id).verdict;
-    counts[verdict] += 1;
-    if (verdict !== 'not-again') counts.all += 1;
-  }
-  return counts;
+/** The whole time and how much of it Leon works himself: "45 min · 30 your work". */
+export function minutesText({ minutes: { total, active } }: Recipe): string {
+  return active < total ? `${total} min · ${active} your work` : `${total} min`;
 }
 
 const UNIT_TEXT: Readonly<Record<Exclude<AmountUnit, 'piece'>, string>> = {

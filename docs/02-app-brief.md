@@ -31,7 +31,7 @@ Leon wants Claude's expert proposal here, not a copy of his sentences. Timers ne
 ## Recipes and data
 - One recipe format that holds everything (for the app and for Claude). How it reads to a human matters less.
 - **Decided:** verdict instead of star ratings, 4 groups: To try (new) · Favourite: make again · Everyday: good and easy · Not again: archived.
-- **Decided (21 Dec):** the verdict is set only at the end of cooking (cooking mode asks "How was it?"), not on the recipe page. Setting it also takes the recipe out of This week (cooked and done).
+- **Decided (21 Dec; changed 22 Dec: it can be changed on the recipe page any time):** the verdict is set at the end of cooking (cooking mode asks "How was it?"), not on the recipe page. Setting it also takes the recipe out of This week (cooked and done).
 - Recipe photos: maybe later, compressed.
 
 ## Products and links
@@ -56,6 +56,7 @@ Leon wants Claude's expert proposal here, not a copy of his sentences. Timers ne
 - **Decided (22 Dec):** the recipe being cooked is a dark "chalkboard" card (first timer, step to do, Continue); on Recipes a small dark bar above the tabs does the same.
 - **Decided (22 Dec):** while cooking, everything that runs is on the dark board under the title and never scrolls away (replaces "Running now" at the top of the page). Two timers next to each other, long step titles in two lines (Leon didn't want short timer names in the recipes). Tap one for −1 min, +1 min, Pause, Done; a finished one is green with Done and +1 min. Below the step only the next one shows. The step's border is terracotta, not black.
 - **Decided (22 Dec):** shopping list = short rows by aisle (name, packs, Spanish name, small photo). Only the box ticks (tapping the row while scrolling did it by accident). A row with a tip has a light bulb "Tip" and opens when tapped anywhere; a row without one does nothing. Ticked things move down to "In the basket" (folded); unticking there keeps the basket still on the screen. Rows don't say which recipe needs them (too crowded); the tabs on top show one recipe's things.
+- **Decided (22 Dec):** the Recipes tab has a section per verdict: To try, Favourites, Everyday, each recipe in its own card (many recipes in one white card ran together). "Not again" is folded at the bottom and opens in place, no filters and no separate view. A card shows the total time, how much is his own work, and his last note. On the recipe page a button shows the verdict and opens the choices; changing it leaves the recipe in This week.
 - **Decided (22 Dec):** a page for checking never deletes: recipes are taken out only on This week (Edit → bin → question) or with "✓ This week" on Recipes. Anything that clears answers asks first.
 - **Decided (22 Dec):** where recipes are mixed, each has a coloured letter instead of its long name.
 - **Decided (22 Dec):** inside a page the round back arrow and the main button stay on screen. No rose tint: sand (#EFE6D8) behind terracotta text, "✓ This week" is green. Leon likes the rustic palette and doesn't want it more modern.

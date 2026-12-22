@@ -6,26 +6,21 @@ import { goBackOrHome } from '@/ui/navigation';
 import { NoteDialog } from '@/ui/NoteDialog';
 import { PageScreen } from '@/ui/PageScreen';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
+import { VERDICTS } from '@/ui/verdicts';
 
 import type { CookSession } from './useCookSession';
 
-const CHOICES: readonly { verdict: Verdict; title: string; text: string; ask: string }[] = [
+const CHOICES: readonly { verdict: Verdict; ask: string }[] = [
   {
     verdict: 'favourite',
-    title: 'Favourite',
-    text: 'Loved it, make again',
     ask: 'What did you love about it?',
   },
   {
     verdict: 'everyday',
-    title: 'Everyday',
-    text: 'Good and easy, a regular',
     ask: 'Anything to remember for next time?',
   },
   {
     verdict: 'not-again',
-    title: 'Not again',
-    text: 'Goes to the archive',
     ask: "What didn't you like?",
   },
 ];
@@ -45,8 +40,8 @@ export function FinishView({ session }: { session: CookSession }) {
           accessibilityRole="button"
           style={({ pressed }) => [styles.choice, pressed && styles.pressed]}
         >
-          <Text style={styles.choiceTitle}>{choice.title}</Text>
-          <Text style={styles.meta}>{choice.text}</Text>
+          <Text style={styles.choiceTitle}>{VERDICTS[choice.verdict].label}</Text>
+          <Text style={styles.meta}>{VERDICTS[choice.verdict].text}</Text>
         </Pressable>
       ))}
       {session.recipe.keeps && <Text style={styles.meta}>Lunch boxes: {session.recipe.keeps}</Text>}

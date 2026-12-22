@@ -1,5 +1,5 @@
 import type { Recipe } from './content';
-import { amountText, filterCounts, filterRecipes, thisWeek, type ProgressById } from './library';
+import { amountText, recipesByVerdict, thisWeek, type ProgressById } from './library';
 
 function recipe(id: string): Recipe {
   return {
@@ -23,25 +23,16 @@ const progress: ProgressById = new Map([
 ]);
 const ids = (list: Recipe[]) => list.map((item) => item.id);
 
-/** "Not again" recipes stay out of the normal list but are still reachable. */
-describe('filterRecipes', () => {
-  it.each([
-    ['all', ['a', 'b', 'd']],
-    ['to-try', ['a']],
-    ['favourite', ['b']],
-    ['not-again', ['c']],
-  ] as const)('%s shows %j', (filter, expected) => {
-    expect(ids(filterRecipes(recipes, progress, filter))).toEqual(expected);
-  });
-
-  it('counts match what each filter shows', () => {
-    expect(filterCounts(recipes, progress)).toEqual({
-      all: 3,
-      'to-try': 1,
-      favourite: 1,
-      everyday: 1,
-      'not-again': 1,
-    });
+/** Risk: a recipe is in no section (never touched) and can't be found any more. */
+describe('recipesByVerdict', () => {
+  it('puts every recipe in exactly one section; untouched ones are "to try"', () => {
+    const sections = recipesByVerdict(recipes, progress);
+    expect(Object.values(sections).map((list) => list.map((item) => item.id))).toEqual([
+      ['a'],
+      ['b'],
+      ['d'],
+      ['c'],
+    ]);
   });
 });
 

@@ -4,7 +4,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import type { RecipeNote } from '@/core/library';
 import { ConfirmDialog } from '@/ui/ConfirmDialog';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
-import { verdictLabel } from '@/ui/VerdictPill';
+import { VERDICTS } from '@/ui/verdicts';
 
 type NotesBoxProps = {
   notes: readonly RecipeNote[];
@@ -116,7 +116,7 @@ function NoteEditor({ note, onSave, onDelete, onClose }: NoteEditorProps) {
 function noteLabel(kind: RecipeNote['kind']): string {
   if (kind === 'stopped') return 'Stopped cooking';
   if (kind === 'note') return 'Note';
-  return verdictLabel(kind);
+  return VERDICTS[kind].label;
 }
 
 function dayText(iso: string): string {

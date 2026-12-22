@@ -41,6 +41,14 @@ export function setPicked(db: DbExecutor, recipeId: string, picked: boolean) {
   });
 }
 
+/** Changes what Leon thinks of a recipe, any time. If it's in this week, it stays there. */
+export function changeVerdict(db: DbExecutor, recipeId: string, verdict: Verdict) {
+  db.insert(recipeProgress)
+    .values({ recipeId, verdict })
+    .onConflictDoUpdate({ target: recipeProgress.recipeId, set: { verdict } })
+    .run();
+}
+
 /** Saves Leon's verdict after cooking and takes the recipe out of this week. */
 export function setVerdict(db: DbExecutor, recipeId: string, verdict: Verdict) {
   db.insert(recipeProgress)

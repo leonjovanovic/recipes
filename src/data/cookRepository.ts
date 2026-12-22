@@ -269,6 +269,13 @@ export function useNotes(recipeId: string): RecipeNote[] {
   return data;
 }
 
+/** The newest note of every recipe that has one, updating live. */
+export function useLatestNotes(): ReadonlyMap<string, string> {
+  const db = useDatabase();
+  const { data } = useLiveQuery(db.select().from(recipeNote).orderBy(recipeNote.createdAt));
+  return useMemo(() => new Map(data.map((note) => [note.recipeId, note.text])), [data]);
+}
+
 /** Tick key that marks "Start cooking" was pressed. */
 export const STARTED_TICK = 'started';
 

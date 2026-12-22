@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Recipe } from '@/core/content';
+import { minutesText } from '@/core/library';
 import { useNeedsAttention } from '@/data/useNeedsAttention';
 import { Button } from '@/ui/Button';
 import { OtherCookingDialog } from '@/ui/OtherCookingDialog';
@@ -46,7 +47,7 @@ export function WeekScreen() {
           <Rows
             recipes={ready}
             week={week}
-            meta={timeText}
+            meta={minutesText}
             onOpen={week.openCook}
             locked={cooking !== undefined}
           />
@@ -138,10 +139,6 @@ function NothingPicked({ week }: { week: Week }) {
       <Button label="Choose recipes →" onPress={week.openRecipes} />
     </View>
   );
-}
-
-function timeText({ minutes: { total, active } }: Recipe): string {
-  return active < total ? `${total} min · ${active} active` : `${total} min`;
 }
 
 function toBuyText(left: number): string {
