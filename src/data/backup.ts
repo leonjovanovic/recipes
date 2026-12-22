@@ -1,19 +1,19 @@
 import { summarizeProgress, type ProgressSummary } from '@/core/cloudSync';
 import type { PackMinutesById } from '@/core/packMinutes';
-import type { WeekStage } from '@/core/week';
+import { stageFromLegacy, type LegacyWeekStage } from '@/core/week';
 
 import { deleteAllRows, type Database, type DbExecutor } from './db';
+import { rememberAtHome } from './kitchenCheckRepository';
 import * as schema from './schema';
 import { readSetting, writeSetting } from './settingsRepository';
 
 const BACKUP_SCHEMA_VERSION = 1;
-const WEEK_STAGES: readonly WeekStage[] = ['picking', 'shopping', 'cooking'];
 
 type RowOf<Table extends { $inferSelect: unknown }> = Table['$inferSelect'];
 
 /**
  * Leon's progress, to rebuild it on any phone: verdicts and picks, notes, kitchen check answers,
- * shopping ticks, the week's stage and the minutes set from packs. Recipes come from GitHub; cooking progress stays on the phone.
+ * shopping ticks and the minutes set from packs. Recipes come from GitHub; cooking progress stays on the phone.
  */
 export type BackupFile = {
   schemaVersion: number;
@@ -22,7 +22,8 @@ export type BackupFile = {
   recipeNotes: RowOf<typeof schema.recipeNote>[];
   kitchenAnswers: RowOf<typeof schema.kitchenAnswer>[];
   shoppingTicks: RowOf<typeof schema.shoppingTick>[];
-  weekStage?: WeekStage;
+  /** One stage for the whole week: only in backups made before 22 Dec 2026, now each recipe has its own. */
+  weekStage?: LegacyWeekStage;
   /** Missing in backups made before 22 Dec 2026. */
   packMinutes?: PackMinutesById;
 };
@@ -36,7 +37,6 @@ export function createBackup(db: Database): BackupFile {
     recipeNotes: db.select().from(schema.recipeNote).all(),
     kitchenAnswers: db.select().from(schema.kitchenAnswer).all(),
     shoppingTicks: db.select().from(schema.shoppingTick).all(),
-    weekStage: readSetting(db, 'weekStage'),
     packMinutes: readSetting(db, 'packMinutes'),
   };
 }
@@ -72,6 +72,14 @@ export function summarizeBackup(backup: BackupFile): ProgressSummary {
   return summarizeProgress(backup.recipeProgress, backup.recipeNotes.length);
 }
 
+/** The progress rows, with a stage per picked recipe also when the backup only knows the week's. */
+function withStages({ recipeProgress, weekStage }: BackupFile): BackupFile['recipeProgress'] {
+  return recipeProgress.map((row) => ({
+    ...row,
+    stage: row.pickedAt === null ? null : (row.stage ?? stageFromLegacy(weekStage)),
+  }));
+}
+
 /** Replaces all progress on this phone with the backup, in one transaction. Cooking progress stays. */
 export function restoreBackup(db: Database, backup: BackupFile) {
   db.transaction((tx: DbExecutor) => {
@@ -80,15 +88,14 @@ export function restoreBackup(db: Database, backup: BackupFile) {
     deleteAllRows(tx, schema.kitchenAnswer);
     deleteAllRows(tx, schema.shoppingTick);
     if (backup.recipeProgress.length > 0)
-      tx.insert(schema.recipeProgress).values(backup.recipeProgress).run();
+      tx.insert(schema.recipeProgress).values(withStages(backup)).run();
     if (backup.recipeNotes.length > 0)
       tx.insert(schema.recipeNote).values(backup.recipeNotes).run();
     if (backup.kitchenAnswers.length > 0)
       tx.insert(schema.kitchenAnswer).values(backup.kitchenAnswers).run();
     if (backup.shoppingTicks.length > 0)
       tx.insert(schema.shoppingTick).values(backup.shoppingTicks).run();
-    if (backup.weekStage && WEEK_STAGES.includes(backup.weekStage))
-      writeSetting(tx, 'weekStage', backup.weekStage);
+    if (backup.weekStage === 'cooking') rememberAtHome(tx);
     if (backup.packMinutes) writeSetting(tx, 'packMinutes', backup.packMinutes);
   });
 }

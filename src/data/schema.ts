@@ -2,6 +2,7 @@ import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 
 import type { ContentKind } from '@/core/content';
 import type { NoteKind, Verdict } from '@/core/library';
+import type { RecipeStage } from '@/core/week';
 
 /** Content files downloaded from GitHub: one row per recipe or product file, already checked. */
 export const contentFile = sqliteTable('content_file', {
@@ -18,11 +19,13 @@ export const appSetting = sqliteTable('app_setting', {
   value: text({ mode: 'json' }).notNull(),
 });
 
-/** Leon's progress per recipe: his verdict and whether it's picked for this week. Backed up later. */
+/** Leon's progress per recipe: his verdict, whether it's picked for this week and how far it is. */
 export const recipeProgress = sqliteTable('recipe_progress', {
   recipeId: text().primaryKey(),
   verdict: text().$type<Verdict>().notNull(),
   pickedAt: text(),
+  /** How far a picked recipe is; null when it isn't in this week. */
+  stage: text().$type<RecipeStage>(),
 });
 
 /** Answers of the current kitchen check: kitchenware ("ready", "wash", "missing") and ingredients ("have"). */

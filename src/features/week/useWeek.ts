@@ -1,44 +1,83 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import { foodToBuy, mergeFood } from '@/core/kitchenCheck';
-import { thisWeek } from '@/core/library';
-import { effectiveStage } from '@/core/week';
-import { useProductsById, useRecipes } from '@/data/contentRepository';
+import type { Recipe } from '@/core/content';
+import { useRecipes } from '@/data/contentRepository';
 import { useSyncStatus } from '@/data/contentSync';
-import { useCookingRecipeId } from '@/data/cookRepository';
-import { useKitchenAnswers } from '@/data/kitchenCheckRepository';
-import { useProgress } from '@/data/progressRepository';
+import { useOtherCooking } from '@/data/useOtherCooking';
 import { useWeekPicks } from '@/data/useWeekPicks';
-import { useWeekStage } from '@/data/weekRepository';
+import { useWeekPlan } from '@/data/useWeekPlan';
+import { stepPage } from '@/ui/navigation';
 
-/** This week: the picked recipes, how far the loop is, and where each step opens. */
+/** This week: the recipe being cooked, and the others by their next step. Tapping one opens that step for it alone. */
 export function useWeek() {
-  const allRecipes = useRecipes();
-  const recipes = thisWeek(allRecipes, useProgress());
-  const cookingId = useCookingRecipeId();
+  const week = useWeekPlan();
+  const { plan, leftToBuy } = week;
+  const noRecipesYet = useRecipes().length === 0;
+  const cooking = useOtherCooking();
   const picks = useWeekPicks();
   const [editing, setEditing] = useState(false);
   useFocusEffect(useCallback(() => () => setEditing(false), [setEditing]));
-  const toBuy = foodToBuy(mergeFood(recipes, useProductsById()), useKitchenAnswers().have);
+  /** Shopping for one recipe or for all, held back by the question about unchecked recipes. */
+  const [shopping, setShopping] = useState<Recipe | 'all' | undefined>(undefined);
+  /** A ready recipe tapped while another one is cooking. */
+  const [blocked, setBlocked] = useState<Recipe | undefined>(undefined);
+
+  const notCooking = (recipe: Recipe) => recipe.id !== cooking?.id;
+  const goShopping = (what: Recipe | 'all') => {
+    setShopping(undefined);
+    router.push(what === 'all' ? '/shopping-list' : stepPage('shop', what.id));
+  };
+  const shopFor = (what: Recipe | 'all') => {
+    const recipes = what === 'all' ? plan.shop : [what];
+    const begun = leftToBuy(recipes) < week.toBuy(recipes).length;
+    if (plan.check.length > 0 && !begun) setShopping(what);
+    else goShopping(what);
+  };
+
   return {
-    /** The picked recipes without the one being cooked, which has its own card. */
-    recipes: recipes.filter((recipe) => recipe.id !== cookingId),
-    empty: recipes.length === 0,
-    stage: effectiveStage(useWeekStage(), recipes.length),
-    cookingId,
-    toBuyCount: toBuy.length,
-    gettingRecipes: useSyncStatus().running && allRecipes.length === 0,
+    /** The recipe being cooked has its own card, so it isn't in these lists. */
+    ready: plan.ready.filter(notCooking),
+    shop: plan.shop.filter(notCooking),
+    check: plan.check.filter(notCooking),
+    cooking,
+    leftToBuy,
+    gettingRecipes: useSyncStatus().running && noRecipesYet,
     /** While editing, every recipe has a bin instead of its next step. Ends when Leon leaves the tab. */
     editing,
     toggleEditing: () => setEditing(!editing),
     remove: picks.takeOut,
     takeOutDialog: picks.dialog,
     openRecipes: () => router.navigate('/recipes'),
-    openRecipe: (id: string) => router.push({ pathname: '/recipe/[id]', params: { id } }),
-    openCook: (id: string) => router.push({ pathname: '/cook/[id]', params: { id } }),
-    openKitchenCheck: () => router.push('/kitchen-check'),
-    openShoppingList: () => router.push('/shopping-list'),
+    openCheck: (recipe: Recipe) => router.push(stepPage('check', recipe.id)),
+    openCheckAll: () => router.push('/kitchen-check'),
+    shopFor,
+    openCook: (recipe: Recipe) =>
+      cooking ? setBlocked(recipe) : router.push(stepPage('cook', recipe.id)),
+    /** Asked before shopping while some recipes aren't checked; not again once the basket has something. */
+    checkFirst: {
+      visible: shopping !== undefined,
+      titles: plan.check.map((recipe) => recipe.title),
+      onCheck: () => {
+        setShopping(undefined);
+        router.push('/kitchen-check');
+      },
+      onShop: () => shopping && goShopping(shopping),
+      onClose: () => setShopping(undefined),
+    },
+    otherCooking: {
+      other: cooking,
+      visible: blocked !== undefined,
+      onOpen: () => {
+        setBlocked(undefined);
+        if (cooking) router.push(stepPage('cook', cooking.id));
+      },
+      onStopped: () => {
+        setBlocked(undefined);
+        if (blocked) router.push(stepPage('cook', blocked.id));
+      },
+      onClose: () => setBlocked(undefined),
+    },
   };
 }
 

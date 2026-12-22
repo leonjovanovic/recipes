@@ -8,6 +8,8 @@ import { colors, fonts, fontSize, spacing } from './theme';
 
 type PageScreenProps = {
   title: string;
+  /** Shown instead of the title, e.g. a recipe's timeline. */
+  header?: ReactNode;
   subtitle?: string;
   children: ReactNode;
   /** The page's main button: stays at the bottom while the page scrolls. */
@@ -21,6 +23,7 @@ type PageScreenProps = {
 /** A page opened from a tab: back arrow and title always on top, the main button always at the bottom. */
 export function PageScreen({
   title,
+  header,
   subtitle,
   children,
   footer,
@@ -29,7 +32,7 @@ export function PageScreen({
 }: PageScreenProps) {
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.top}>
+      <View style={[styles.top, header !== undefined && styles.topTall]}>
         <Pressable
           onPress={onBack}
           style={({ pressed }) => [styles.back, pressed && styles.pressed]}
@@ -38,16 +41,20 @@ export function PageScreen({
         >
           <Ionicons name="arrow-back" size={22} color={colors.text} />
         </Pressable>
-        <View style={styles.titles}>
-          <Text style={styles.title} numberOfLines={1} accessibilityRole="header">
-            {title}
-          </Text>
-          {subtitle !== undefined && (
-            <Text style={styles.subtitle} numberOfLines={1}>
-              {subtitle}
+        {header ? (
+          <View style={styles.titles}>{header}</View>
+        ) : (
+          <View style={styles.titles}>
+            <Text style={styles.title} numberOfLines={1} accessibilityRole="header">
+              {title}
             </Text>
-          )}
-        </View>
+            {subtitle !== undefined && (
+              <Text style={styles.subtitle} numberOfLines={1}>
+                {subtitle}
+              </Text>
+            )}
+          </View>
+        )}
       </View>
       <ScrollView
         key={scrollKey}
@@ -73,6 +80,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
+  topTall: { alignItems: 'flex-start', gap: 0, paddingRight: spacing.sm },
   back: {
     width: 44,
     height: 44,

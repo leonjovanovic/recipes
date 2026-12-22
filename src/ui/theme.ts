@@ -13,6 +13,8 @@ export const colors = {
   doneBlock: '#CFC6BA',
   text: '#2A2420',
   textMuted: '#7A6E64',
+  /** A recipe that can't be started now. */
+  disabledText: '#A59A8E',
   primary: '#B06A45',
   /** Warm sand behind terracotta text (22 Dec: it was a rose tint, Leon didn't like it). */
   primarySoft: '#EFE6D8',
@@ -56,3 +58,6 @@ export const fontSize = { sm: 13, md: 15, lg: 18, xl: 24, xxl: 30 } as const;
 
 /** Colours of the recipe letters in the kitchen check, in order; all dark enough for white text. */
 export const badgeColors = ['#8A4E2C', '#55702C', '#3F6470', '#7A5A0C', '#6B4560'] as const;
+
+/** The chosen tab or filter: a terracotta ring means "you are here"; full terracotta is only for buttons to tap. */
+export const activeRing = { backgroundColor: colors.surface, borderColor: colors.primary } as const;

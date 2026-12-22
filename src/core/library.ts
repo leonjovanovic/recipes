@@ -1,4 +1,5 @@
 import type { AmountUnit, Ingredient, Recipe } from './content';
+import type { RecipeStage } from './week';
 
 /** Leon's verdict on a recipe. New recipes are "to-try" until he cooks them and says how it was. */
 export type Verdict = 'to-try' | 'favourite' | 'everyday' | 'not-again';
@@ -21,6 +22,8 @@ export type LibraryFilter = 'all' | Verdict;
 export type RecipeProgress = {
   readonly verdict: Verdict;
   readonly pickedAt?: string;
+  /** How far a picked recipe is; undefined counts as "needs its kitchen check". */
+  readonly stage?: RecipeStage;
 };
 
 /** Recipe ids mapped to their progress. A missing id means "to-try", not picked. */

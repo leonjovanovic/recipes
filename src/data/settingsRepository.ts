@@ -2,7 +2,6 @@ import { eq } from 'drizzle-orm';
 
 import type { CloudAccount } from '@/core/cloudSync';
 import type { PackMinutesById } from '@/core/packMinutes';
-import type { WeekStage } from '@/core/week';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 
 import { useDatabase, type DbExecutor } from './db';
@@ -12,8 +11,6 @@ import { appSetting } from './schema';
 type SettingValues = {
   /** When the last Sync finished without a network error (ISO, UTC). */
   lastSyncedAt: string;
-  /** Where this week's recipes are: picking, shopping or cooking. */
-  weekStage: WeekStage;
   /** When Leon last tapped Done shopping (ISO, UTC); null = not since the week started. */
   boughtAt: string | null;
   /** CONTENT_CHECK_VERSION of the last Sync; a different value makes Sync check every file again. */

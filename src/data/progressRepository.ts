@@ -4,9 +4,8 @@ import { useMemo } from 'react';
 import type { ProgressById, Verdict } from '@/core/library';
 
 import { useDatabase, type DbExecutor } from './db';
-import { askAboutBought } from './kitchenCheckRepository';
 import { recipeProgress } from './schema';
-import { resetWeekIfEmpty, setWeekStage } from './weekRepository';
+import { resetWeekIfEmpty } from './weekRepository';
 
 /** Every recipe's progress, updating live. */
 export function useProgress(): ProgressById {
@@ -17,24 +16,26 @@ export function useProgress(): ProgressById {
       new Map(
         data.map((row) => [
           row.recipeId,
-          { verdict: row.verdict, pickedAt: row.pickedAt ?? undefined },
+          {
+            verdict: row.verdict,
+            pickedAt: row.pickedAt ?? undefined,
+            stage: row.stage ?? undefined,
+          },
         ]),
       ),
     [data],
   );
 }
 
-/** Puts a recipe into this week, or takes it out. Its verdict stays as it is. A new pick needs a kitchen check again, which then asks what's left of the last shopping; taking out the last one starts the week over. */
+/** Puts a recipe into this week (it needs its kitchen check), or takes it out. Its verdict and the other recipes stay as they are; taking out the last one starts the week over. */
 export function setPicked(db: DbExecutor, recipeId: string, picked: boolean) {
-  const pickedAt = picked ? new Date().toISOString() : null;
+  const values = picked
+    ? { pickedAt: new Date().toISOString(), stage: 'check' as const }
+    : { pickedAt: null, stage: null };
   db.transaction((tx) => {
-    if (picked) {
-      setWeekStage(tx, 'picking');
-      askAboutBought(tx);
-    }
     tx.insert(recipeProgress)
-      .values({ recipeId, verdict: 'to-try', pickedAt })
-      .onConflictDoUpdate({ target: recipeProgress.recipeId, set: { pickedAt } })
+      .values({ recipeId, verdict: 'to-try', ...values })
+      .onConflictDoUpdate({ target: recipeProgress.recipeId, set: values })
       .run();
     resetWeekIfEmpty(tx);
   });
@@ -43,7 +44,10 @@ export function setPicked(db: DbExecutor, recipeId: string, picked: boolean) {
 /** Saves Leon's verdict after cooking and takes the recipe out of this week. */
 export function setVerdict(db: DbExecutor, recipeId: string, verdict: Verdict) {
   db.insert(recipeProgress)
-    .values({ recipeId, verdict, pickedAt: null })
-    .onConflictDoUpdate({ target: recipeProgress.recipeId, set: { verdict, pickedAt: null } })
+    .values({ recipeId, verdict, pickedAt: null, stage: null })
+    .onConflictDoUpdate({
+      target: recipeProgress.recipeId,
+      set: { verdict, pickedAt: null, stage: null },
+    })
     .run();
 }

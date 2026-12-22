@@ -4,13 +4,31 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fonts, fontSize, spacing } from './theme';
 
+type TabHeaderProps = {
+  title: string;
+  dot: boolean;
+  /** A word to tap next to the profile button, e.g. Edit. */
+  action?: { label: string; description: string; onPress: () => void };
+};
+
 /** Title of a tab with the round profile button on the right. A terracotta dot shows when something there needs Leon. */
-export function TabHeader({ title, dot }: { title: string; dot: boolean }) {
+export function TabHeader({ title, dot, action }: TabHeaderProps) {
   return (
     <View style={styles.row}>
       <Text style={styles.title} accessibilityRole="header">
         {title}
       </Text>
+      {action && (
+        <Text
+          style={styles.action}
+          onPress={action.onPress}
+          suppressHighlighting
+          accessibilityRole="button"
+          accessibilityLabel={action.description}
+        >
+          {action.label}
+        </Text>
+      )}
       <Pressable
         onPress={() => router.push('/profile')}
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}
@@ -29,9 +47,16 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
   },
-  title: { fontFamily: fonts.title, fontSize: fontSize.xxl, color: colors.text },
+  title: { flex: 1, fontFamily: fonts.title, fontSize: fontSize.xxl, color: colors.text },
+  action: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    marginRight: spacing.xs,
+    fontFamily: fonts.bold,
+    fontSize: fontSize.md,
+    color: colors.primaryText,
+  },
   button: {
     width: 44,
     height: 44,

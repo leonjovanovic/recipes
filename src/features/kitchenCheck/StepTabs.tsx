@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
+import { activeRing, colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
 import type { KitchenStep } from './useKitchenCheck';
 
@@ -53,12 +53,14 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     borderRadius: radius.sm + 2,
-    paddingVertical: 8,
+    borderWidth: 2,
+    borderColor: colors.neutralSoft,
+    paddingVertical: 6,
     backgroundColor: colors.neutralSoft,
   },
-  active: { backgroundColor: colors.text },
-  done: { backgroundColor: colors.greenSoft },
+  active: activeRing,
+  done: { backgroundColor: colors.greenSoft, borderColor: colors.greenSoft },
   label: { fontFamily: fonts.medium, fontSize: fontSize.sm, color: colors.neutralText },
-  activeText: { color: colors.background },
+  activeText: { fontFamily: fonts.bold, color: colors.primaryText },
   doneText: { color: colors.greenText },
 });

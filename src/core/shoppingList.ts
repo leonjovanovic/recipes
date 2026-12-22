@@ -1,5 +1,5 @@
 import type { Product, Recipe, StoreId } from './content';
-import type { FoodItem, Need } from './kitchenCheck';
+import { mergeFood, type FoodItem, type Need } from './kitchenCheck';
 import { amountText } from './library';
 import { AISLES, STORE_ORDER } from './productText';
 
@@ -43,6 +43,28 @@ export function packsFor(needs: readonly Need[], product?: Product): number {
     .filter((need) => need.ingredient.unit === unit)
     .reduce((sum, need) => sum + need.ingredient.amount, 0);
   return Math.max(1, Math.ceil(total / product.pack.amount - 1e-9));
+}
+
+/**
+ * When `done` recipes are bought but `waiting` ones are still on the list: the shared things the
+ * waiting ones have now too, because they were at home already or the packs are enough for all.
+ * Anything else that's shared (the prawns of one recipe) must be bought again for the others.
+ */
+export function enoughForAll(
+  done: readonly Recipe[],
+  waiting: readonly Recipe[],
+  products: ReadonlyMap<string, Product>,
+  have: ReadonlySet<string>,
+): ReadonlySet<string> {
+  const shared = mergeFood([...done, ...waiting], products).filter(
+    ({ recipes }) =>
+      recipes.some((r) => done.includes(r)) && recipes.some((r) => waiting.includes(r)),
+  );
+  const enough = shared.filter(({ key, needs, product }) => {
+    const own = needs.filter((need) => done.includes(need.recipe));
+    return have.has(key) || packsFor(needs, product) <= packsFor(own, product);
+  });
+  return new Set(enough.map((item) => item.key));
 }
 
 /** Groups items by store (fixed order), then aisle (walking order); items without a product go last. */

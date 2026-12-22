@@ -1,40 +1,130 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import type { Recipe } from '@/core/content';
 import { useNeedsAttention } from '@/data/useNeedsAttention';
 import { Button } from '@/ui/Button';
+import { OtherCookingDialog } from '@/ui/OtherCookingDialog';
 import { Screen } from '@/ui/Screen';
 import { TabHeader } from '@/ui/TabHeader';
 import { TakeOutDialog } from '@/ui/TakeOutDialog';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
+import { CheckFirstDialog } from './CheckFirstDialog';
 import { CookingCard } from './CookingCard';
 import { useWeek, type Week } from './useWeek';
 import { WeekRecipeRow } from './WeekRecipeRow';
-import { WeekStops } from './WeekStops';
+import { WeekSection } from './WeekSection';
 
-/** Start tab: what to do now. The road of the week, the recipe being cooked, and the picked recipes with one next step. */
+/** Start tab: the recipe being cooked, then a section per step, nearest to cooking first. Empty sections are left out. */
 export function WeekScreen() {
   const week = useWeek();
+  const { cooking, ready, shop, check, editing } = week;
+  const empty = ready.length + shop.length + check.length === 0;
+  const cookingId = cooking?.id;
   return (
     <Screen>
-      <TabHeader title="This week" dot={useNeedsAttention()} />
-      {!week.empty && (
-        <WeekStops
-          stage={week.stage}
-          onOpen={{ picking: week.openKitchenCheck, shopping: week.openShoppingList }}
-        />
+      <TabHeader
+        title="This week"
+        dot={useNeedsAttention()}
+        action={
+          empty
+            ? undefined
+            : {
+                label: editing ? 'Done' : 'Edit',
+                description: editing ? 'Done editing' : 'Edit this week',
+                onPress: week.toggleEditing,
+              }
+        }
+      />
+      {cookingId && <CookingCard key={cookingId} recipeId={cookingId} />}
+      {ready.length > 0 && (
+        <WeekSection
+          title={cooking ? 'Cook next' : 'Ready to cook'}
+          icon="flame"
+          lock={cooking && (cooking.finished ? 'Rate the other first' : 'Finish cooking first')}
+        >
+          <Rows
+            recipes={ready}
+            week={week}
+            meta={timeText}
+            onOpen={week.openCook}
+            locked={cooking !== undefined}
+          />
+        </WeekSection>
       )}
-      {week.cookingId && <CookingCard key={week.cookingId} recipeId={week.cookingId} />}
-      {week.empty ? (
-        !week.cookingId && <NothingPicked week={week} />
-      ) : week.stage === 'cooking' ? (
-        <ReadyToCook week={week} />
+      {shop.length > 0 && (
+        <WeekSection
+          title="Shopping"
+          icon="basket"
+          forAll={
+            editing || shop.length < 2
+              ? undefined
+              : {
+                  label: `Shop for ${allText(shop.length)}${itemsText(week.leftToBuy(shop))}`,
+                  onPress: () => week.shopFor('all'),
+                }
+          }
+        >
+          <Rows
+            recipes={shop}
+            week={week}
+            meta={(recipe) => toBuyText(week.leftToBuy([recipe]))}
+            onOpen={week.shopFor}
+          />
+        </WeekSection>
+      )}
+      {check.length > 0 && (
+        <WeekSection
+          title="Kitchen check"
+          icon="restaurant"
+          forAll={
+            editing || check.length < 2
+              ? undefined
+              : { label: `Check ${allText(check.length)} together`, onPress: week.openCheckAll }
+          }
+        >
+          <Rows
+            recipes={check}
+            week={week}
+            meta={() => 'Not checked yet'}
+            onOpen={week.openCheck}
+          />
+        </WeekSection>
+      )}
+      {empty && !cooking ? (
+        <NothingPicked week={week} />
       ) : (
-        <NextStep week={week} />
+        <Text style={styles.add} onPress={week.openRecipes} accessibilityRole="button">
+          + Add another recipe
+        </Text>
       )}
       <TakeOutDialog {...week.takeOutDialog} />
+      <CheckFirstDialog {...week.checkFirst} />
+      <OtherCookingDialog {...week.otherCooking} />
     </Screen>
   );
+}
+
+type RowsProps = {
+  recipes: readonly Recipe[];
+  week: Week;
+  meta: (recipe: Recipe) => string;
+  onOpen: (recipe: Recipe) => void;
+  locked?: boolean;
+};
+
+function Rows({ recipes, week, meta, onOpen, locked }: RowsProps) {
+  return recipes.map((recipe, index) => (
+    <WeekRecipeRow
+      key={recipe.id}
+      title={recipe.title}
+      meta={meta(recipe)}
+      line={index > 0}
+      locked={locked}
+      onOpen={() => onOpen(recipe)}
+      onRemove={week.editing ? () => week.remove(recipe) : undefined}
+    />
+  ));
 }
 
 function NothingPicked({ week }: { week: Week }) {
@@ -50,85 +140,20 @@ function NothingPicked({ week }: { week: Week }) {
   );
 }
 
-function NextStep({ week }: { week: Week }) {
-  return (
-    <>
-      <View style={styles.box}>
-        {week.recipes.length > 0 && (
-          <ListHeader
-            text={week.recipes.length === 1 ? '1 recipe' : `${week.recipes.length} recipes`}
-            week={week}
-          />
-        )}
-        {week.recipes.map((recipe) => (
-          <WeekRecipeRow
-            key={recipe.id}
-            recipe={recipe}
-            onOpen={() => week.openRecipe(recipe.id)}
-            onRemove={week.editing ? () => week.remove(recipe) : undefined}
-          />
-        ))}
-        {!week.editing && <NextStepButton week={week} />}
-      </View>
-      <AddAnother week={week} />
-    </>
-  );
+function timeText({ minutes: { total, active } }: Recipe): string {
+  return active < total ? `${total} min · ${active} active` : `${total} min`;
 }
 
-function NextStepButton({ week }: { week: Week }) {
-  if (week.stage === 'picking')
-    return <Button label="Kitchen check →" onPress={week.openKitchenCheck} />;
-  return (
-    <Button label={`Shopping list · ${week.toBuyCount} items →`} onPress={week.openShoppingList} />
-  );
+function toBuyText(left: number): string {
+  return left === 0 ? 'Everything is in the basket' : `${left} to buy`;
 }
 
-function ReadyToCook({ week }: { week: Week }) {
-  if (week.recipes.length === 0) return null;
-  return (
-    <>
-      <ListHeader
-        text={week.cookingId ? 'Also ready to cook' : 'Ready to cook. Pick one.'}
-        week={week}
-      />
-      {week.recipes.map((recipe) => (
-        <WeekRecipeRow
-          key={recipe.id}
-          card
-          recipe={recipe}
-          onOpen={() => week.openRecipe(recipe.id)}
-          onCook={week.editing ? undefined : () => week.openCook(recipe.id)}
-          onRemove={week.editing ? () => week.remove(recipe) : undefined}
-        />
-      ))}
-      {week.editing && <AddAnother week={week} />}
-    </>
-  );
+function itemsText(left: number): string {
+  return left === 0 ? '' : ` · ${left} ${left === 1 ? 'item' : 'items'}`;
 }
 
-function ListHeader({ text, week }: { text: string; week: Week }) {
-  return (
-    <View style={styles.header}>
-      <Text style={styles.headerText}>{text}</Text>
-      <Text
-        style={styles.edit}
-        onPress={week.toggleEditing}
-        suppressHighlighting
-        accessibilityRole="button"
-        accessibilityLabel={week.editing ? 'Done editing' : 'Edit this week'}
-      >
-        {week.editing ? 'Done' : 'Edit'}
-      </Text>
-    </View>
-  );
-}
-
-function AddAnother({ week }: { week: Week }) {
-  return (
-    <Text style={styles.add} onPress={week.openRecipes} accessibilityRole="button">
-      + Add another recipe
-    </Text>
-  );
+function allText(count: number): string {
+  return count === 2 ? 'both' : `all ${count}`;
 }
 
 const styles = StyleSheet.create({
@@ -152,26 +177,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     fontFamily: fonts.bold,
     fontSize: fontSize.md + 1,
-    color: colors.primaryText,
-  },
-  header: {
-    marginBottom: -spacing.xs,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  headerText: {
-    flex: 1,
-    paddingLeft: spacing.xs,
-    fontFamily: fonts.medium,
-    fontSize: 14,
-    color: colors.textMuted,
-  },
-  edit: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.sm,
-    fontFamily: fonts.bold,
-    fontSize: fontSize.md,
     color: colors.primaryText,
   },
 });

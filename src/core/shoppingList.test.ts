@@ -1,6 +1,6 @@
 import type { Ingredient, Product, Recipe } from './content';
 import { mergeFood } from './kitchenCheck';
-import { groupByStore, packsFor, shoppingItems, totalEuro } from './shoppingList';
+import { enoughForAll, groupByStore, packsFor, shoppingItems, totalEuro } from './shoppingList';
 
 function recipe(id: string, ingredients: Ingredient[]): Recipe {
   return {
@@ -98,5 +98,29 @@ describe('groupByStore', () => {
 
   it('adds up the price of the packs to grab', () => {
     expect(totalEuro(shoppingItems(food))).toBeCloseTo(2 * 4.9 + 4.45 + 1.9);
+  });
+});
+
+/** Risk: shopping for one recipe hides food another recipe still needs. */
+describe('enoughForAll', () => {
+  const products = new Map([
+    ['prawns', product('prawns', 'frozen', 400, 'g', 8)],
+    ['oil', product('oil', 'oil', 1000, 'ml', 5)],
+    ['rice', product('rice', 'dry', 1000, 'g', 1)],
+  ]);
+  const use = (id: string, amount: number, unit: 'g' | 'ml') => ({ product: id, amount, unit });
+  const gambas = recipe('gambas', [use('prawns', 400, 'g'), use('oil', 60, 'ml')]);
+  const pesto = recipe('pesto', [use('prawns', 400, 'g'), use('oil', 15, 'ml')]);
+  const other = recipe('other', [use('rice', 300, 'g')]);
+
+  it('keeps the oil, but the second pack of prawns must still be bought', () => {
+    expect([...enoughForAll([gambas], [pesto, other], products, new Set())]).toEqual([
+      'product:oil',
+    ]);
+  });
+
+  it('keeps what is at home already', () => {
+    const have = new Set(['product:prawns']);
+    expect(enoughForAll([gambas], [pesto], products, have).has('product:prawns')).toBe(true);
   });
 });

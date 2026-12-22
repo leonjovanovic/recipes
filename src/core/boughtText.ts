@@ -9,15 +9,15 @@ const WEEKDAYS = [
   'Saturday',
 ] as const;
 
-/** Heading over the things from the last shopping: "You bought these on Saturday" (phone's own calendar days). */
+/** Heading over the things at home after the last shopping: "You had these on Saturday" (phone's own calendar days). */
 export function boughtText(boughtAt: string | undefined, nowMs: number): string {
-  if (boughtAt === undefined) return 'You bought these before';
+  if (boughtAt === undefined) return 'You had these before';
   const then = new Date(boughtAt);
   const days = Math.round((startOfDay(new Date(nowMs)) - startOfDay(then)) / DAY_MS);
-  if (days <= 0) return 'You bought these today';
-  if (days === 1) return 'You bought these yesterday';
-  if (days < 7) return `You bought these on ${WEEKDAYS[then.getDay()]}`;
-  return `You bought these ${days} days ago`;
+  if (days <= 0) return 'You had these today';
+  if (days === 1) return 'You had these yesterday';
+  if (days < 7) return `You had these on ${WEEKDAYS[then.getDay()]}`;
+  return `You had these ${days} days ago`;
 }
 
 function startOfDay(date: Date): number {

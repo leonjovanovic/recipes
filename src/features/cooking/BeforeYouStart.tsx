@@ -1,13 +1,17 @@
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
+import { recipeTimeline } from '@/core/recipeTimeline';
+import { useWeekPlan } from '@/data/useWeekPlan';
 import { Button } from '@/ui/Button';
 import { ConfirmDialog } from '@/ui/ConfirmDialog';
+import { OtherCookingDialog } from '@/ui/OtherCookingDialog';
 import { PageScreen } from '@/ui/PageScreen';
+import { RecipeHead } from '@/ui/RecipeHead';
+import { RecipeTimeline } from '@/ui/RecipeTimeline';
 import { colors, fonts, fontSize } from '@/ui/theme';
 import { timeOfDay } from '@/ui/timeText';
 
-import { OtherCookingDialog } from './OtherCookingDialog';
 import { nextOpenKey, prepItems } from './prepItems';
 import { PrepRow } from './PrepRow';
 import type { CookSession } from './useCookSession';
@@ -20,6 +24,9 @@ export function BeforeYouStart({ session }: { session: CookSession }) {
   const [asking, setAsking] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const items = prepItems(session);
+  const week = useWeekPlan();
+  const { id, title } = session.recipe;
+  const stage = week.stageOf(id);
   const [openKey, setOpenKey] = useState(() => nextOpenKey(items));
   const notTicked = items.filter((item) => !item.ticked);
   const startOrAsk = () => (notTicked.length === 0 ? session.startCooking() : setAsking(true));
@@ -27,7 +34,18 @@ export function BeforeYouStart({ session }: { session: CookSession }) {
   return (
     <PageScreen
       title="Before you start"
-      subtitle={session.recipe.title}
+      header={
+        stage && (
+          <RecipeTimeline
+            recipeId={id}
+            timeline={recipeTimeline(
+              stage,
+              { step: 'cook', word: 'Now' },
+              week.leftToBuy([session.recipe]),
+            )}
+          />
+        )
+      }
       footer={
         <Button
           label="Start cooking →"
@@ -36,6 +54,8 @@ export function BeforeYouStart({ session }: { session: CookSession }) {
         />
       }
     >
+      <RecipeHead id={id} title={title} />
+      {stage && <Text style={styles.heading}>Before you start</Text>}
       <Text style={styles.meta}>
         {items.length} things · ready ≈ {timeOfDay(session.finishAt)} if you start now
       </Text>
@@ -62,6 +82,7 @@ export function BeforeYouStart({ session }: { session: CookSession }) {
       <OtherCookingDialog
         other={session.other}
         visible={blocked}
+        onOpen={session.openOther}
         onStopped={() => {
           setBlocked(false);
           startOrAsk();
@@ -95,6 +116,7 @@ export function BeforeYouStart({ session }: { session: CookSession }) {
 }
 
 const styles = StyleSheet.create({
+  heading: { fontFamily: fonts.bold, fontSize: fontSize.md + 1, color: colors.text },
   meta: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.textMuted },
   text: {
     flex: 1,

@@ -1,15 +1,15 @@
-import { eq, inArray, like } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, ne } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo } from 'react';
 
-import { TOOL_KEY_PREFIX, type BoughtAnswer, type ToolAnswer } from '@/core/kitchenCheck';
+import type { BoughtAnswer, ToolAnswer } from '@/core/kitchenCheck';
 
 import { deleteAllRows, useDatabase, type DbExecutor } from './db';
 import { kitchenAnswer, shoppingTick } from './schema';
 import { writeSetting } from './settingsRepository';
 
 const HAVE = 'have';
-/** Bought at the last shopping and not answered yet. */
+/** At home after the last shopping, and not asked about yet. */
 const BOUGHT = 'bought';
 const STILL: BoughtAnswer = 'still';
 const USED: BoughtAnswer = 'used';
@@ -47,13 +47,49 @@ export function setBoughtAnswer(db: DbExecutor, key: string, answer: BoughtAnswe
 }
 
 /**
- * Makes the kitchen check ask about everything already bought (or in the basket): only Leon knows
- * what he used up. The shopping list starts without ticks again.
+ * After shopping: everything ticked or already there counts as "at home", to be asked about the next
+ * time a recipe needs it (only Leon knows what he used up). Without `keys`: every ingredient.
  */
-export function askAboutBought(db: DbExecutor) {
-  for (const { itemKey } of db.select().from(shoppingTick).all()) saveAnswer(db, itemKey, BOUGHT);
-  db.update(kitchenAnswer).set({ answer: BOUGHT }).where(eq(kitchenAnswer.answer, STILL)).run();
-  deleteAllRows(db, shoppingTick);
+export function rememberAtHome(db: DbExecutor, keys?: readonly string[]) {
+  const ticked = keys ? inArray(shoppingTick.itemKey, [...keys]) : isNotNull(shoppingTick.itemKey);
+  for (const { itemKey } of db.select().from(shoppingTick).where(ticked).all())
+    setAtHome(db, itemKey);
+  db.delete(shoppingTick).where(ticked).run();
+  const mine = keys ? inArray(kitchenAnswer.itemKey, [...keys]) : isNotNull(kitchenAnswer.itemKey);
+  db.update(kitchenAnswer)
+    .set({ answer: BOUGHT })
+    .where(and(mine, inArray(kitchenAnswer.answer, [HAVE, STILL])))
+    .run();
+  db.delete(kitchenAnswer)
+    .where(and(mine, eq(kitchenAnswer.answer, USED)))
+    .run();
+}
+
+/** Bought, and enough for the recipes that still have to be shopped for: it leaves their list. */
+export function takeOffList(db: DbExecutor, keys: readonly string[]) {
+  const ticked = inArray(shoppingTick.itemKey, [...keys]);
+  for (const { itemKey } of db.select().from(shoppingTick).where(ticked).all())
+    saveAnswer(db, itemKey, HAVE);
+  db.delete(shoppingTick).where(ticked).run();
+}
+
+/** Something is at home after all, e.g. bought later. */
+export function setAtHome(db: DbExecutor, key: string) {
+  saveAnswer(db, key, BOUGHT);
+}
+
+/** Something isn't at home: no answer and no tick, so it has to be bought. */
+export function setMissing(db: DbExecutor, key: string) {
+  setHave(db, key, false);
+  setTicked(db, key, false);
+}
+
+/** Back to shopping: what's at home shows as ticked on the list again. */
+export function tickAgain(db: DbExecutor, keys: readonly string[]) {
+  const atHome = and(inArray(kitchenAnswer.itemKey, [...keys]), eq(kitchenAnswer.answer, BOUGHT));
+  for (const { itemKey } of db.select().from(kitchenAnswer).where(atHome).all())
+    setTicked(db, itemKey, true);
+  db.delete(kitchenAnswer).where(atHome).run();
 }
 
 function saveAnswer(db: DbExecutor, key: string, answer: string) {
@@ -72,19 +108,15 @@ export function setHave(db: DbExecutor, key: string, have: boolean) {
   }
 }
 
-/** Clears the kitchenware answers only. */
-export function resetTools(db: DbExecutor) {
-  db.delete(kitchenAnswer)
-    .where(like(kitchenAnswer.itemKey, `${TOOL_KEY_PREFIX}%`))
-    .run();
-}
-
-/** Clears the ingredient ticks only; things from the last shopping are asked again. */
-export function resetFood(db: DbExecutor) {
-  db.delete(kitchenAnswer).where(eq(kitchenAnswer.answer, HAVE)).run();
+/** Clears these answers. Things from the last shopping are asked again. */
+export function resetAnswers(db: DbExecutor, keys: readonly string[]) {
+  const mine = inArray(kitchenAnswer.itemKey, [...keys]);
   db.update(kitchenAnswer)
     .set({ answer: BOUGHT })
-    .where(inArray(kitchenAnswer.answer, [STILL, USED]))
+    .where(and(mine, inArray(kitchenAnswer.answer, [STILL, USED])))
+    .run();
+  db.delete(kitchenAnswer)
+    .where(and(mine, ne(kitchenAnswer.answer, BOUGHT)))
     .run();
 }
 

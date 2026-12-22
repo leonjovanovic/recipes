@@ -49,7 +49,10 @@ Leon wants Claude's expert proposal here, not a copy of his sentences. Timers ne
 - **Decided (20 Dec):** app icon: cream pot with steam on a coral tile (A of 3 samples). Splash: the same tile on cream.
 
 - **Decided (22 Dec):** two tabs at the bottom like the other apps: **This week** (what to do now) and **Recipes**. Profile is a filled person icon in a round button at the top right of both tabs.
-- **Decided (22 Dec):** the steps on This week are a road with three stops (Kitchen check, Shop, Cook). A done stop has a tick and "Change" and opens again; no extra links at the bottom for the same thing.
+- **Decided (22 Dec, evening; replaces the road on This week and "Next shopping"):** This week has a section per step, nearest to cooking first: Cooking now, Ready to cook, Shopping, Kitchen check. A recipe is in exactly one of them and empty sections are hidden. No timeline and no big buttons there: tap a recipe to do its step for that recipe alone; with 2 or more recipes a sand row at the bottom of the card does it for all ("Shop for both · 7 items").
+- **Decided (22 Dec):** a recipe has its own window: timeline on top (Kitchen check → Shop → Cook, tap to move, a done stop says "Change"), its name and a round "Recipe" button. The page for all recipes has a normal title. The active step is a terracotta ring, never black.
+- **Decided (22 Dec):** while something is cooking, ready recipes are grey under "Cook next" with a lock ("Finish cooking first"); tapping one offers to go back or stop.
+- **Decided (22 Dec):** shopping while some recipes aren't checked asks "Check the kitchen first?" (Shop now / Check first), until the basket has something. A ready recipe goes back to Shopping by unticking something in its Shop step (no "Shop again" button).
 - **Decided (22 Dec):** the recipe being cooked is a dark "chalkboard" card (first timer, step to do, Continue); on Recipes a small dark bar above the tabs does the same.
 - **Decided (22 Dec):** a page for checking never deletes: recipes are taken out only on This week (Edit → bin → question) or with "✓ This week" on Recipes. Anything that clears answers asks first.
 - **Decided (22 Dec):** where recipes are mixed, each has a coloured letter instead of its long name.

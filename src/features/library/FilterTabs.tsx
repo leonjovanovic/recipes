@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { FILTER_TABS, type LibraryFilter } from '@/core/library';
-import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
+import { activeRing, colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 import { verdictLabel } from '@/ui/VerdictPill';
 
 type FilterTabsProps = {
@@ -40,10 +40,12 @@ const styles = StyleSheet.create({
   tab: {
     borderRadius: radius.sm + 2,
     paddingHorizontal: spacing.md,
-    paddingVertical: 7,
+    borderWidth: 2,
+    borderColor: colors.neutralSoft,
+    paddingVertical: 5,
     backgroundColor: colors.neutralSoft,
   },
-  tabOn: { backgroundColor: colors.text },
+  tabOn: activeRing,
   label: { fontFamily: fonts.medium, fontSize: fontSize.sm, color: colors.neutralText },
-  labelOn: { color: colors.background },
+  labelOn: { fontFamily: fonts.bold, color: colors.primaryText },
 });

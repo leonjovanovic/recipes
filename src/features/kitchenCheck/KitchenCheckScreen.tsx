@@ -3,6 +3,8 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/ui/Button';
 import { PageScreen } from '@/ui/PageScreen';
+import { RecipeHead } from '@/ui/RecipeHead';
+import { RecipeTimeline } from '@/ui/RecipeTimeline';
 import { colors, fonts, fontSize } from '@/ui/theme';
 
 import { BoughtRow } from './BoughtRow';
@@ -14,28 +16,26 @@ import { StepTabs } from './StepTabs';
 import { ToolRow } from './ToolRow';
 import { useKitchenCheck, type KitchenCheck } from './useKitchenCheck';
 
-/** Kitchen check: 1 kitchenware (ready and clean?), 2 ingredients (tick what you have), then the shopping list. */
-export function KitchenCheckScreen() {
-  const check = useKitchenCheck();
+/** Kitchen check of one recipe (with its timeline) or of all new ones: 1 kitchenware (ready and clean?), 2 ingredients (tick what you have). */
+export function KitchenCheckScreen({ recipeId }: { recipeId?: string }) {
+  const check = useKitchenCheck(recipeId);
   const [asking, setAsking] = useState(false);
   const onTools = check.step === 'tools';
   const onReset = check.resetCount > 0 ? () => setAsking(true) : undefined;
   if (check.recipes.length === 0) {
     return (
       <PageScreen title="Kitchen check">
-        <Text style={styles.hint}>No recipes picked. Add some to This week first.</Text>
+        <Text style={styles.hint}>Nothing to check. Add a recipe to This week first.</Text>
       </PageScreen>
     );
   }
   return (
     <PageScreen
       title="Kitchen check"
-      subtitle={
-        onTools
-          ? `${check.tools.length - check.unanswered} of ${check.tools.length} answered`
-          : `${check.food.length - check.toBuy.length} of ${check.food.length} at home`
+      header={
+        check.only &&
+        check.timeline && <RecipeTimeline recipeId={check.only.id} timeline={check.timeline} />
       }
-      onBack={check.goBack}
       scrollKey={check.step}
       footer={
         onTools ? (
@@ -46,18 +46,18 @@ export function KitchenCheckScreen() {
           />
         ) : (
           <Button
-            label={
-              check.boughtUnanswered > 0
-                ? `${check.boughtUnanswered} left to answer`
-                : `Make shopping list (${check.toBuy.length} to buy) →`
-            }
+            label={finishLabel(check)}
             onPress={check.finish}
             disabled={check.boughtUnanswered > 0}
           />
         )
       }
     >
-      <RecipeLegend recipes={check.recipes} badges={check.badges} />
+      {check.only ? (
+        <RecipeHead id={check.only.id} title={check.only.title} />
+      ) : (
+        <RecipeLegend recipes={check.recipes} badges={check.badges} />
+      )}
       <StepTabs step={check.step} toolsDone={check.toolsDone} onChange={check.setStep} />
       {onTools ? (
         <Tools check={check} onReset={onReset} />
@@ -76,6 +76,12 @@ export function KitchenCheckScreen() {
       />
     </PageScreen>
   );
+}
+
+function finishLabel({ only, boughtUnanswered, nothingToBuy, toBuy }: KitchenCheck): string {
+  if (boughtUnanswered > 0) return `${boughtUnanswered} left to answer`;
+  if (nothingToBuy) return 'Nothing to buy: ready to cook →';
+  return only ? `Make shopping list (${toBuy.length} to buy) →` : `Done, ${toBuy.length} to buy →`;
 }
 
 type PartProps = { check: KitchenCheck; onReset?: () => void };

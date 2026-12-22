@@ -1,13 +1,13 @@
 import { StyleSheet, Text } from 'react-native';
 
-import { ConfirmDialog } from '@/ui/ConfirmDialog';
-import { colors, fonts, fontSize } from '@/ui/theme';
-
-import type { OtherCooking } from './useOtherCooking';
+import { ConfirmDialog } from './ConfirmDialog';
+import { colors, fonts, fontSize } from './theme';
 
 type OtherCookingDialogProps = {
-  other?: OtherCooking;
+  other?: { title: string; finished: boolean; stop: () => void };
   visible: boolean;
+  /** Goes to the recipe that is still cooking. */
+  onOpen: () => void;
   onStopped: () => void;
   onClose: () => void;
 };
@@ -16,6 +16,7 @@ type OtherCookingDialogProps = {
 export function OtherCookingDialog({
   other,
   visible,
+  onOpen,
   onStopped,
   onClose,
 }: OtherCookingDialogProps) {
@@ -34,10 +35,7 @@ export function OtherCookingDialog({
       }}
       confirm={{
         label: other.finished ? 'Rate it' : 'Go back to it',
-        onPress: () => {
-          onClose();
-          other.open();
-        },
+        onPress: onOpen,
       }}
       onClose={onClose}
     >

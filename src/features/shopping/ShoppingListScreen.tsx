@@ -5,42 +5,75 @@ import { aisleName, euroText, STORE_NAMES } from '@/core/productText';
 import { Button } from '@/ui/Button';
 import { ConfirmDialog } from '@/ui/ConfirmDialog';
 import { PageScreen } from '@/ui/PageScreen';
-import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
+import { RecipeHead } from '@/ui/RecipeHead';
+import { RecipeTimeline } from '@/ui/RecipeTimeline';
+import { activeRing, colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
 import { ShoppingItemRow } from './ShoppingItemRow';
 import { useShoppingList } from './useShoppingList';
 
-/** Shopping list by store and aisle, with ticks, recipe tabs and "Done shopping". */
-export function ShoppingListScreen() {
-  const list = useShoppingList();
+/** Shopping list by store and aisle: of one recipe (with its timeline), or of all with a tab per recipe. */
+export function ShoppingListScreen({ recipeId }: { recipeId?: string }) {
+  const list = useShoppingList(recipeId);
   const [asking, setAsking] = useState(false);
   const confirmFinish = () => (list.unticked.length === 0 ? list.finish() : setAsking(true));
   return (
     <PageScreen
       title="Shopping list"
-      subtitle={`${list.tickedCount} of ${list.count} in the basket · about ${euroText(list.total)}`}
-      footer={<Button label="Done shopping →" onPress={confirmFinish} />}
+      header={
+        list.only &&
+        list.timeline && <RecipeTimeline recipeId={list.only.id} timeline={list.timeline} />
+      }
+      footer={
+        list.ready ? (
+          <Button label="On to cooking →" onPress={list.openCook} />
+        ) : (
+          list.recipes.length > 0 && <Button label="Done shopping →" onPress={confirmFinish} />
+        )
+      }
     >
-      <View style={styles.tabs}>
-        <Tab label="All" active={!list.onlyRecipe} onPress={() => list.setOnlyRecipe(undefined)} />
-        {list.recipes.map((recipe) => (
-          <Tab
-            key={recipe.id}
-            label={recipe.title}
-            active={list.onlyRecipe === recipe}
-            onPress={() => list.setOnlyRecipe(recipe)}
-          />
-        ))}
-      </View>
-      <View style={styles.track}>
-        <View
-          style={[
-            styles.fill,
-            { width: `${list.count ? (100 * list.tickedCount) / list.count : 0}%` },
-          ]}
-        />
-      </View>
-      {list.count === 0 && <Text style={styles.meta}>Nothing to buy: you have everything.</Text>}
+      {list.only && <RecipeHead id={list.only.id} title={list.only.title} />}
+      {list.ready && (
+        <Text style={styles.note}>
+          {list.unticked.length === 0
+            ? 'You have everything. Is something missing? Untick it, and this recipe goes back to Shopping.'
+            : 'Tick what you have now. If you untick something, this recipe goes back to Shopping.'}
+        </Text>
+      )}
+      {list.recipes.length > 1 && (
+        <View style={styles.tabs}>
+          <Tab label="All" active={!list.filter} onPress={() => list.setFilter(undefined)} />
+          {list.recipes.map((recipe) => (
+            <Tab
+              key={recipe.id}
+              label={recipe.title}
+              active={list.filter === recipe}
+              onPress={() => list.setFilter(recipe)}
+            />
+          ))}
+        </View>
+      )}
+      {list.recipes.length === 0 ? (
+        <Text style={styles.meta}>Nothing to shop for. Pick a recipe in This week.</Text>
+      ) : (
+        <>
+          <Text style={styles.meta}>
+            {list.tickedCount} of {list.count} {list.ready ? 'at home' : 'in the basket'} · about{' '}
+            {euroText(list.total)}
+          </Text>
+          <View style={styles.track}>
+            <View
+              style={[
+                styles.fill,
+                { width: `${list.count ? (100 * list.tickedCount) / list.count : 0}%` },
+              ]}
+            />
+          </View>
+          {list.count === 0 && (
+            <Text style={styles.meta}>Nothing to buy: you have everything.</Text>
+          )}
+        </>
+      )}
       {list.groups.map((group) => (
         <View key={group.store ?? 'other'} style={styles.group}>
           <Text style={styles.store}>{group.store ? STORE_NAMES[group.store] : 'Anywhere'}</Text>
@@ -52,7 +85,7 @@ export function ShoppingListScreen() {
                   key={item.key}
                   item={item}
                   ticked={list.isTicked(item.key)}
-                  showTags={!list.onlyRecipe && list.recipes.length > 1}
+                  showTags={!list.filter && list.recipes.length > 1}
                   onToggle={() => list.toggle(item.key)}
                 />
               ))}
@@ -60,9 +93,6 @@ export function ShoppingListScreen() {
           ))}
         </View>
       ))}
-      <Text style={styles.link} onPress={list.editKitchenCheck} accessibilityRole="button">
-        Edit kitchen check
-      </Text>
       <ConfirmDialog
         visible={asking}
         title={notTickedTitle(list.unticked.length)}
@@ -88,7 +118,7 @@ export function ShoppingListScreen() {
           )}
         </View>
         <Text style={styles.dialogText}>
-          Done shopping anyway? You can still come back to the list.
+          Done shopping anyway? You can find them later: open the recipe, then tap Shop.
         </Text>
       </ConfirmDialog>
     </PageScreen>
@@ -122,12 +152,14 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     borderRadius: radius.sm + 2,
     paddingHorizontal: spacing.md,
-    paddingVertical: 7,
+    borderWidth: 2,
+    borderColor: colors.neutralSoft,
+    paddingVertical: 5,
     backgroundColor: colors.neutralSoft,
   },
-  tabOn: { backgroundColor: colors.text },
+  tabOn: activeRing,
   tabText: { fontFamily: fonts.medium, fontSize: fontSize.sm, color: colors.neutralText },
-  tabTextOn: { color: colors.background },
+  tabTextOn: { fontFamily: fonts.bold, color: colors.primaryText },
   track: { height: 6, borderRadius: 3, backgroundColor: colors.neutralSoft },
   fill: { height: 6, borderRadius: 3, backgroundColor: colors.green },
   meta: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.textMuted },
@@ -157,11 +189,14 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   missingItem: { fontFamily: fonts.medium, fontSize: fontSize.md, color: colors.text },
-  link: {
-    textAlign: 'center',
-    fontFamily: fonts.medium,
-    fontSize: fontSize.sm,
-    color: colors.neutralText,
-    paddingVertical: spacing.sm,
+  note: {
+    overflow: 'hidden',
+    borderRadius: radius.md,
+    padding: spacing.md,
+    backgroundColor: colors.sand,
+    fontFamily: fonts.regular,
+    fontSize: fontSize.md,
+    lineHeight: 22,
+    color: colors.text,
   },
 });

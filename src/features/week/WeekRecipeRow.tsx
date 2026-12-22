@@ -1,80 +1,85 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { Recipe } from '@/core/content';
-import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
+import { colors, fonts, fontSize, spacing } from '@/ui/theme';
 
 type WeekRecipeRowProps = {
-  recipe: Recipe;
-  /** On a card of its own (ready to cook), not inside the week's box. */
-  card?: boolean;
+  title: string;
+  /** The small line under the name: how long it takes, or what's still to do. */
+  meta: string;
+  /** Not the first row of its section: a thin line above it. */
+  line: boolean;
+  /** Grey: it can't be started now (tapping still says why). */
+  locked?: boolean;
   onOpen: () => void;
-  /** "Cook →" on the right. */
-  onCook?: () => void;
-  /** A bin on the right (while editing). */
+  /** While editing: a bin instead of the arrow, and the row itself does nothing. */
   onRemove?: () => void;
 };
 
-/** A picked recipe: tap the name to read it; on the right "Cook →" or, while editing, a bin to take it out of this week. */
+/** A picked recipe in a section of This week: tap it to open its step. */
 export function WeekRecipeRow({
-  recipe,
-  card = false,
+  title,
+  meta,
+  line,
+  locked = false,
   onOpen,
-  onCook,
   onRemove,
 }: WeekRecipeRowProps) {
-  return (
-    <View style={[styles.row, card && styles.card]}>
-      <Pressable style={styles.main} onPress={onOpen} accessibilityRole="button">
-        <Text style={styles.title}>{recipe.title}</Text>
-        <Text style={styles.time}>{timeText(recipe)}</Text>
-      </Pressable>
-      {onCook && (
+  const texts = (
+    <View style={styles.main}>
+      <Text style={[styles.title, locked && styles.lockedText]}>{title}</Text>
+      <Text style={[styles.meta, locked && styles.lockedText]}>{meta}</Text>
+    </View>
+  );
+  if (onRemove) {
+    return (
+      <View style={[styles.row, line && styles.line]}>
+        {texts}
         <Pressable
-          style={styles.action}
-          onPress={onCook}
-          accessibilityRole="button"
-          accessibilityLabel={`Cook ${recipe.title}`}
-        >
-          <Text style={styles.cook}>Cook →</Text>
-        </Pressable>
-      )}
-      {onRemove && (
-        <Pressable
-          style={styles.action}
+          style={({ pressed }) => [styles.binBox, pressed && styles.pressed]}
           onPress={onRemove}
           accessibilityRole="button"
-          accessibilityLabel={`Take ${recipe.title} out of this week`}
+          accessibilityLabel={`Take ${title} out of this week`}
         >
           <View style={styles.bin}>
             <Ionicons name="trash-outline" size={19} color={colors.red} />
           </View>
         </Pressable>
-      )}
-    </View>
+      </View>
+    );
+  }
+  return (
+    <Pressable
+      style={({ pressed }) => [styles.row, line && styles.line, pressed && styles.pressed]}
+      onPress={onOpen}
+      accessibilityRole="button"
+      accessibilityLabel={`${title}, ${meta}`}
+    >
+      {texts}
+      {!locked && <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />}
+    </Pressable>
   );
-}
-
-function timeText({ minutes: { total, active } }: Recipe): string {
-  return active < total ? `${total} min · ${active} active` : `${total} min`;
 }
 
 const styles = StyleSheet.create({
   row: {
+    minHeight: 62,
+    marginHorizontal: spacing.lg,
+    paddingVertical: spacing.md - 2,
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: radius.md,
-    paddingLeft: spacing.md,
-    backgroundColor: colors.background,
+    gap: spacing.md,
   },
-  card: { borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  main: { flex: 1, gap: 2, paddingVertical: spacing.md },
+  line: { borderTopWidth: 1, borderTopColor: colors.border },
+  pressed: { opacity: 0.6 },
+  main: { flex: 1, gap: 2 },
   title: { fontFamily: fonts.medium, fontSize: fontSize.md + 1, color: colors.text },
-  time: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.textMuted },
-  action: {
-    minWidth: 48,
-    minHeight: 48,
-    paddingHorizontal: spacing.md,
+  meta: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.textMuted },
+  lockedText: { color: colors.disabledText },
+  binBox: {
+    width: 48,
+    height: 48,
+    marginRight: -4,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -88,5 +93,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cook: { fontFamily: fonts.bold, fontSize: fontSize.md, color: colors.primaryText },
 });

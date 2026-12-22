@@ -35,12 +35,12 @@ import {
 } from '@/data/cookRepository';
 import { backUpInBackground } from '@/data/cloudSyncService';
 import { useDatabase } from '@/data/db';
+import { useOtherCooking } from '@/data/useOtherCooking';
 import { useKitchenAnswers } from '@/data/kitchenCheckRepository';
 import { setPackMinutes, useCookRecipe, usePackMinutes } from '@/data/packMinutesRepository';
 import { askForTimerNotifications, cancelTimerAlerts } from '@/data/timerNotifications';
+import { stepPage } from '@/ui/navigation';
 import { useNow } from '@/ui/useNow';
-
-import { useOtherCooking } from './useOtherCooking';
 
 /** Which of the three cooking screens to show. */
 export type CookView = 'prep' | 'cook' | 'finish';
@@ -73,6 +73,7 @@ export function useCookSession(recipeId: string) {
     recipe,
     /** Another recipe that is still being cooked: only one at a time. */
     other,
+    openOther: () => other && router.replace(stepPage('cook', other.id)),
     view,
     allDone,
     now,

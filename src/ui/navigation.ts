@@ -1,4 +1,6 @@
-import { DefaultTheme, router, type Theme } from 'expo-router';
+import { DefaultTheme, router, type Href, type Theme } from 'expo-router';
+
+import type { RecipeStep } from '@/core/recipeTimeline';
 
 import { colors } from './theme';
 
@@ -21,3 +23,12 @@ export const navigationTheme: Theme = {
     notification: colors.red,
   },
 };
+
+/** The page of one step for one recipe: its kitchen check, its shopping list or cooking it. */
+export function stepPage(step: RecipeStep, recipeId: string): Href {
+  if (step === 'cook') return { pathname: '/cook/[id]', params: { id: recipeId } };
+  return {
+    pathname: step === 'check' ? '/kitchen-check' : '/shopping-list',
+    params: { recipe: recipeId },
+  };
+}

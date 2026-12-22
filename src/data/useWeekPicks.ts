@@ -7,7 +7,6 @@ import { useDatabase } from './db';
 import { useKitchenAnswers } from './kitchenCheckRepository';
 import { setPicked, useProgress } from './progressRepository';
 import { cancelTimerAlerts } from './timerNotifications';
-import { useWeekStage } from './weekRepository';
 
 /** What the question says: the recipe, whether it's being cooked, and whether it's the last one. */
 export type TakeOutQuestion = { title: string; cooking: boolean; last: boolean };
@@ -19,16 +18,17 @@ export type TakeOutQuestion = { title: string; cooking: boolean; last: boolean }
 export function useWeekPicks() {
   const db = useDatabase();
   const cookingId = useCookingRecipeId();
-  const stage = useWeekStage();
   const answers = useKitchenAnswers();
   const progress = useProgress();
   const [asking, setAsking] = useState<Recipe | undefined>(undefined);
 
-  const started =
-    cookingId !== undefined ||
-    (stage ?? 'picking') !== 'picking' ||
-    answers.tools.size + answers.have.size + answers.bought.size > 0;
   const pickedCount = [...progress.values()].filter((row) => row.pickedAt !== undefined).length;
+  const hasAnswers = answers.tools.size + answers.have.size + answers.bought.size > 0;
+  /** Something would be lost: cooking steps, a finished kitchen check, or all answers with the last recipe. */
+  const losesWork = (id: string) =>
+    id === cookingId ||
+    (progress.get(id)?.stage ?? 'check') !== 'check' ||
+    (pickedCount === 1 && hasAnswers);
   const question: TakeOutQuestion | undefined = asking && {
     title: asking.title,
     cooking: asking.id === cookingId,
@@ -43,10 +43,10 @@ export function useWeekPicks() {
   return {
     /** Asks, then takes the recipe out. */
     takeOut: (recipe: Recipe) => setAsking(recipe),
-    /** Adds or takes out with one tap while choosing recipes; asks once the kitchen check has begun. */
+    /** Adds or takes out with one tap while choosing recipes; asks when something would be lost. */
     toggle: (recipe: Recipe, picked: boolean) => {
       if (!picked) setPicked(db, recipe.id, true);
-      else if (started) setAsking(recipe);
+      else if (losesWork(recipe.id)) setAsking(recipe);
       else takeOutNow(recipe.id);
     },
     dialog: {

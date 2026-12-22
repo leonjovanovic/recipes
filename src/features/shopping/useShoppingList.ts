@@ -2,43 +2,63 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import type { Recipe } from '@/core/content';
-import { foodToBuy, mergeFood } from '@/core/kitchenCheck';
-import { thisWeek } from '@/core/library';
+import { recipeTimeline } from '@/core/recipeTimeline';
 import { groupByStore, shoppingItems, totalEuro } from '@/core/shoppingList';
-import { useProductsById, useRecipes } from '@/data/contentRepository';
 import { useDatabase } from '@/data/db';
-import { setTicked, useKitchenAnswers, useShoppingTicks } from '@/data/kitchenCheckRepository';
-import { useProgress } from '@/data/progressRepository';
-import { writeSetting } from '@/data/settingsRepository';
-import { setWeekStage } from '@/data/weekRepository';
+import { setAtHome, setTicked } from '@/data/kitchenCheckRepository';
+import { useWeekPlan } from '@/data/useWeekPlan';
+import { stepPage } from '@/ui/navigation';
 
-/** The shopping list for this week: what the kitchen check left to buy, by store and aisle. */
-export function useShoppingList() {
+/**
+ * What to buy, by store and aisle: for one recipe, or for all recipes whose kitchen check is done.
+ * A recipe that's ready to cook shows everything it needs as ticked; unticking something puts it
+ * back on the shopping list.
+ */
+export function useShoppingList(recipeId?: string) {
   const db = useDatabase();
-  const recipes = thisWeek(useRecipes(), useProgress());
-  const toBuy = foodToBuy(mergeFood(recipes, useProductsById()), useKitchenAnswers().have);
-  const ticks = useShoppingTicks();
-  const [onlyRecipe, setOnlyRecipe] = useState<Recipe | undefined>(undefined);
-  const shown = onlyRecipe && recipes.includes(onlyRecipe) ? onlyRecipe : undefined;
-  const items = shoppingItems(toBuy, shown);
-  const allItems = shoppingItems(toBuy);
+  const week = useWeekPlan();
+  const { plan, ticks } = week;
+  const only = [...plan.shop, ...plan.ready].find((recipe) => recipe.id === recipeId);
+  const recipes = recipeId === undefined ? plan.shop : only ? [only] : [];
+  const ready = only !== undefined && plan.ready.includes(only);
+
+  const [filter, setFilter] = useState<Recipe | undefined>(undefined);
+  const shown = filter && recipes.includes(filter) ? filter : undefined;
+  const food = ready ? week.foodOf(recipes) : week.toBuy(recipes);
+  const items = shoppingItems(food, shown);
+  const isTicked = ready ? week.isAtHome : (key: string) => ticks.has(key);
+  const unticked = shoppingItems(food).filter((item) => !isTicked(item.key));
 
   return {
+    /** Set when the page is about one recipe. */
+    only,
+    /** That recipe has everything: the list is only here to change something. */
+    ready,
     recipes,
-    onlyRecipe: shown,
-    setOnlyRecipe,
+    filter: shown,
+    setFilter,
+    timeline:
+      only &&
+      recipeTimeline(
+        ready ? 'ready' : 'shop',
+        { step: 'shop', word: `${food.length - unticked.length} of ${food.length}` },
+        unticked.length,
+      ),
     groups: groupByStore(items),
     count: items.length,
-    tickedCount: items.filter((item) => ticks.has(item.key)).length,
-    unticked: allItems.filter((item) => !ticks.has(item.key)),
+    tickedCount: items.filter((item) => isTicked(item.key)).length,
+    unticked,
     total: totalEuro(items),
-    isTicked: (key: string) => ticks.has(key),
-    toggle: (key: string) => setTicked(db, key, !ticks.has(key)),
+    isTicked,
+    toggle: (key: string) => {
+      if (!ready) setTicked(db, key, !ticks.has(key));
+      else if (!isTicked(key)) setAtHome(db, key);
+      else if (only) week.buyAgain(only, key);
+    },
     finish: () => {
-      setWeekStage(db, 'cooking');
-      writeSetting(db, 'boughtAt', new Date().toISOString());
+      week.finishShopping(recipes);
       router.dismissTo('/');
     },
-    editKitchenCheck: () => router.push('/kitchen-check'),
+    openCook: () => only && router.replace(stepPage('cook', only.id)),
   };
 }
