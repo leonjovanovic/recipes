@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
+import { boughtText } from '@/core/boughtText';
 import {
   allToolsAnswered,
   foodToBuy,
   mergeFood,
   mergeTools,
+  type BoughtAnswer,
   type ToolAnswer,
 } from '@/core/kitchenCheck';
 import { thisWeek } from '@/core/library';
@@ -13,12 +15,14 @@ import { useProductsById, useRecipes } from '@/data/contentRepository';
 import { useDatabase } from '@/data/db';
 import {
   clearKitchenCheck,
+  setBoughtAnswer,
   setHave,
   setToolAnswer,
   useKitchenAnswers,
 } from '@/data/kitchenCheckRepository';
 import { useProgress } from '@/data/progressRepository';
 import { useWeekPicks } from '@/data/useWeekPicks';
+import { useSetting } from '@/data/settingsRepository';
 import { setWeekStage } from '@/data/weekRepository';
 import { goBackOrHome } from '@/ui/navigation';
 import { useHardwareBack } from '@/ui/useHardwareBack';
@@ -34,6 +38,9 @@ export function useKitchenCheck() {
   const answers = useKitchenAnswers();
   const tools = mergeTools(recipes);
   const food = mergeFood(recipes, products);
+  const bought = food.filter((item) => answers.bought.has(item.key));
+  const boughtAt = useSetting('boughtAt');
+  const [openedAt] = useState(() => Date.now());
   const toolsDone = allToolsAnswered(tools, answers.tools);
   const [step, setStep] = useState<KitchenStep>('tools');
 
@@ -46,6 +53,12 @@ export function useKitchenCheck() {
     tools,
     unanswered: tools.filter((tool) => !answers.tools.has(tool.key)).length,
     food,
+    /** From the last shopping: asked first, each needs an answer. */
+    bought,
+    otherFood: food.filter((item) => !answers.bought.has(item.key)),
+    boughtHeading: boughtText(boughtAt ?? undefined, openedAt),
+    boughtAnswers: answers.bought,
+    boughtUnanswered: bought.filter((item) => !answers.bought.get(item.key)).length,
     toBuy: foodToBuy(food, answers.have),
     toolAnswers: answers.tools,
     have: answers.have,
@@ -55,6 +68,7 @@ export function useKitchenCheck() {
     /** Ingredients → Kitchenware → the screen before. */
     goBack: () => (onFood ? setStep('tools') : goBackOrHome()),
     answerTool: (key: string, answer: ToolAnswer) => setToolAnswer(db, key, answer),
+    answerBought: (key: string, answer: BoughtAnswer) => setBoughtAnswer(db, key, answer),
     toggleHave: (key: string) => setHave(db, key, !answers.have.has(key)),
     dropRecipe: picks.takeOut,
     takeOutDialog: picks.dialog,
@@ -68,3 +82,6 @@ export function useKitchenCheck() {
     },
   };
 }
+
+/** Everything the kitchen check shows and does. */
+export type KitchenCheck = ReturnType<typeof useKitchenCheck>;

@@ -4,6 +4,9 @@ import { amountText } from './library';
 /** Answer for a piece of kitchenware. "wash" becomes a before-you-start task in the cooking mode. */
 export type ToolAnswer = 'ready' | 'wash' | 'missing';
 
+/** Answer for something from the last shopping, asked again when a recipe is added: still there, or used up. */
+export type BoughtAnswer = 'still' | 'used';
+
 /** A piece of kitchenware needed by one or more picked recipes (same name = same item). */
 export type ToolItem = {
   readonly key: string;

@@ -2,7 +2,7 @@ import { summarizeProgress, type ProgressSummary } from '@/core/cloudSync';
 import type { PackMinutesById } from '@/core/packMinutes';
 import type { WeekStage } from '@/core/week';
 
-import type { Database, DbExecutor } from './db';
+import { deleteAllRows, type Database, type DbExecutor } from './db';
 import * as schema from './schema';
 import { readSetting, writeSetting } from './settingsRepository';
 
@@ -75,10 +75,10 @@ export function summarizeBackup(backup: BackupFile): ProgressSummary {
 /** Replaces all progress on this phone with the backup, in one transaction. Cooking progress stays. */
 export function restoreBackup(db: Database, backup: BackupFile) {
   db.transaction((tx: DbExecutor) => {
-    tx.delete(schema.recipeProgress).run();
-    tx.delete(schema.recipeNote).run();
-    tx.delete(schema.kitchenAnswer).run();
-    tx.delete(schema.shoppingTick).run();
+    deleteAllRows(tx, schema.recipeProgress);
+    deleteAllRows(tx, schema.recipeNote);
+    deleteAllRows(tx, schema.kitchenAnswer);
+    deleteAllRows(tx, schema.shoppingTick);
     if (backup.recipeProgress.length > 0)
       tx.insert(schema.recipeProgress).values(backup.recipeProgress).run();
     if (backup.recipeNotes.length > 0)

@@ -14,6 +14,8 @@ type SettingValues = {
   lastSyncedAt: string;
   /** Where this week's recipes are: picking, shopping or cooking. */
   weekStage: WeekStage;
+  /** When Leon last tapped Done shopping (ISO, UTC); null = not since the week started. */
+  boughtAt: string | null;
   /** CONTENT_CHECK_VERSION of the last Sync; a different value makes Sync check every file again. */
   contentCheckVersion: number;
   /** The GitHub account of the cloud backup; null = signed out. */

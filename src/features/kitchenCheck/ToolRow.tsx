@@ -1,19 +1,27 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import type { ToolAnswer, ToolItem } from '@/core/kitchenCheck';
 import { colors, fonts, fontSize, radius, spacing } from '@/ui/theme';
 
-const CHOICES: readonly { answer: ToolAnswer; label: string }[] = [
-  { answer: 'ready', label: '✓ Ready' },
-  { answer: 'wash', label: 'Wash first' },
-  { answer: 'missing', label: "Don't have" },
-];
+import { Choices, type Choice } from './Choices';
 
-const ON: Readonly<Record<ToolAnswer, { backgroundColor: string; color: string }>> = {
-  ready: { backgroundColor: colors.green, color: colors.onPrimary },
-  wash: { backgroundColor: colors.amberSoft, color: colors.amberText },
-  missing: { backgroundColor: colors.primaryText, color: colors.onPrimary },
-};
+const CHOICES: readonly Choice<ToolAnswer>[] = [
+  {
+    answer: 'ready',
+    label: '✓ Ready',
+    on: { backgroundColor: colors.green, color: colors.onPrimary },
+  },
+  {
+    answer: 'wash',
+    label: 'Wash first',
+    on: { backgroundColor: colors.amberSoft, color: colors.amberText },
+  },
+  {
+    answer: 'missing',
+    label: "Don't have",
+    on: { backgroundColor: colors.primaryText, color: colors.onPrimary },
+  },
+];
 
 type ToolRowProps = {
   tool: ToolItem;
@@ -28,24 +36,7 @@ export function ToolRow({ tool, answer, onAnswer }: ToolRowProps) {
       <Text style={styles.name}>
         {tool.name} <Text style={styles.for}>{usedBy(tool)}</Text>
       </Text>
-      <View style={styles.choices}>
-        {CHOICES.map((choice) => {
-          const on = choice.answer === answer;
-          return (
-            <Pressable
-              key={choice.answer}
-              onPress={() => onAnswer(choice.answer)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
-              style={[styles.choice, on && { backgroundColor: ON[choice.answer].backgroundColor }]}
-            >
-              <Text style={[styles.choiceText, on && { color: ON[choice.answer].color }]}>
-                {choice.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <Choices choices={CHOICES} answer={answer} onAnswer={onAnswer} />
       {answer === 'missing' && (
         <Text style={styles.warn}>
           {tool.recipes.map((recipe) => recipe.title).join(' and ')} needs this. Get one, or drop
@@ -69,15 +60,6 @@ const styles = StyleSheet.create({
   },
   name: { fontFamily: fonts.medium, fontSize: fontSize.md + 1, color: colors.text },
   for: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: colors.textMuted },
-  choices: { flexDirection: 'row', gap: spacing.sm },
-  choice: {
-    flex: 1,
-    alignItems: 'center',
-    borderRadius: radius.sm + 2,
-    paddingVertical: 9,
-    backgroundColor: colors.neutralSoft,
-  },
-  choiceText: { fontFamily: fonts.medium, fontSize: fontSize.sm, color: colors.neutralText },
   warn: {
     borderRadius: radius.sm,
     padding: spacing.sm,

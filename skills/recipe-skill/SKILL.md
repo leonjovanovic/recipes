@@ -86,11 +86,11 @@ Keep it short:
 - The new recipes: title, total time, one line each.
 - New and re-checked products, and new gems, one line each.
 - Anything you couldn't verify (a price, a photo, whether the hake is "sin espinas"), and what to check in the shop.
-- What he does next: **commit and push** (the new files reach the phone only after a push), then tap **Sync** in the app. The recipes then show under "To try".
+- What he does next: **commit and push** (the new files reach the phone only after a push), then open the app: it gets them by itself. Profile → Recipes shows "Up to date", or what went wrong. The recipes then show under "To try".
 
 ## Things to keep in mind
 
 - He's often about to cook. A quick question mid-cook gets a one- or two-sentence answer, no files.
 - Be honest about what you checked and what you couldn't.
-- Changes to an existing recipe file replace it on the phone at the next Sync, and that recipe's half-done cooking progress is lost. Mention it if he might be cooking it.
+- Changes to an existing recipe file reach the phone at the next Sync. If he is cooking that recipe, the app waits until he has finished, so he keeps cooking the old version. Mention it if the change matters right now.
 - A new field or a change to the format is an app change, not a skill job: suggest it, don't write it.

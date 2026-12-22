@@ -2,30 +2,61 @@ import { eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo } from 'react';
 
-import type { ToolAnswer } from '@/core/kitchenCheck';
+import type { BoughtAnswer, ToolAnswer } from '@/core/kitchenCheck';
 
-import { useDatabase, type DbExecutor } from './db';
+import { deleteAllRows, useDatabase, type DbExecutor } from './db';
 import { kitchenAnswer, shoppingTick } from './schema';
+import { writeSetting } from './settingsRepository';
 
 const HAVE = 'have';
+/** Bought at the last shopping and not answered yet. */
+const BOUGHT = 'bought';
+const STILL: BoughtAnswer = 'still';
+const USED: BoughtAnswer = 'used';
 
-/** The saved answers of the kitchen check, updating live. */
+/**
+ * The saved answers of the kitchen check, updating live. `bought` holds the things from the last
+ * shopping with their answer (undefined = still to answer); "still have it" also counts as `have`.
+ */
 export function useKitchenAnswers() {
   const db = useDatabase();
   const { data } = useLiveQuery(db.select().from(kitchenAnswer));
   return useMemo(() => {
     const tools = new Map<string, ToolAnswer>();
     const have = new Set<string>();
+    const bought = new Map<string, BoughtAnswer | undefined>();
     for (const row of data) {
-      if (row.answer === HAVE) have.add(row.itemKey);
+      if (row.answer === HAVE || row.answer === STILL) have.add(row.itemKey);
+      if (row.answer === HAVE) continue;
+      if (row.answer === BOUGHT) bought.set(row.itemKey, undefined);
+      else if (row.answer === STILL || row.answer === USED) bought.set(row.itemKey, row.answer);
       else tools.set(row.itemKey, row.answer as ToolAnswer);
     }
-    return { tools, have };
+    return { tools, have, bought };
   }, [data]);
 }
 
 /** Saves the answer for a piece of kitchenware. */
 export function setToolAnswer(db: DbExecutor, key: string, answer: ToolAnswer) {
+  saveAnswer(db, key, answer);
+}
+
+/** Saves whether something from the last shopping is still there. */
+export function setBoughtAnswer(db: DbExecutor, key: string, answer: BoughtAnswer) {
+  saveAnswer(db, key, answer);
+}
+
+/**
+ * Makes the kitchen check ask about everything already bought (or in the basket): only Leon knows
+ * what he used up. The shopping list starts without ticks again.
+ */
+export function askAboutBought(db: DbExecutor) {
+  for (const { itemKey } of db.select().from(shoppingTick).all()) saveAnswer(db, itemKey, BOUGHT);
+  db.update(kitchenAnswer).set({ answer: BOUGHT }).where(eq(kitchenAnswer.answer, STILL)).run();
+  deleteAllRows(db, shoppingTick);
+}
+
+function saveAnswer(db: DbExecutor, key: string, answer: string) {
   db.insert(kitchenAnswer)
     .values({ itemKey: key, answer })
     .onConflictDoUpdate({ target: kitchenAnswer.itemKey, set: { answer } })
@@ -43,8 +74,9 @@ export function setHave(db: DbExecutor, key: string, have: boolean) {
 
 /** Forgets every answer and shopping tick, to start the kitchen check over. */
 export function clearKitchenCheck(db: DbExecutor) {
-  db.delete(kitchenAnswer).run();
-  db.delete(shoppingTick).run();
+  deleteAllRows(db, kitchenAnswer);
+  deleteAllRows(db, shoppingTick);
+  writeSetting(db, 'boughtAt', null);
 }
 
 /** Shopping list items in the basket, updating live. */

@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import type { ProgressById, Verdict } from '@/core/library';
 
 import { useDatabase, type DbExecutor } from './db';
+import { askAboutBought } from './kitchenCheckRepository';
 import { recipeProgress } from './schema';
 import { resetWeekIfEmpty, setWeekStage } from './weekRepository';
 
@@ -23,11 +24,14 @@ export function useProgress(): ProgressById {
   );
 }
 
-/** Puts a recipe into this week, or takes it out. Its verdict stays as it is. A new pick needs a kitchen check again; taking out the last one starts the week over. */
+/** Puts a recipe into this week, or takes it out. Its verdict stays as it is. A new pick needs a kitchen check again, which then asks what's left of the last shopping; taking out the last one starts the week over. */
 export function setPicked(db: DbExecutor, recipeId: string, picked: boolean) {
   const pickedAt = picked ? new Date().toISOString() : null;
   db.transaction((tx) => {
-    if (picked) setWeekStage(tx, 'picking');
+    if (picked) {
+      setWeekStage(tx, 'picking');
+      askAboutBought(tx);
+    }
     tx.insert(recipeProgress)
       .values({ recipeId, verdict: 'to-try', pickedAt })
       .onConflictDoUpdate({ target: recipeProgress.recipeId, set: { pickedAt } })

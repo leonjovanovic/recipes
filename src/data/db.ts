@@ -1,5 +1,6 @@
+import { sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/expo-sqlite';
-import type { BaseSQLiteDatabase } from 'drizzle-orm/sqlite-core';
+import type { BaseSQLiteDatabase, SQLiteTable } from 'drizzle-orm/sqlite-core';
 import { useSQLiteContext, type SQLiteRunResult } from 'expo-sqlite';
 import { useMemo } from 'react';
 
@@ -19,4 +20,14 @@ function createDatabase(sqlite: ReturnType<typeof useSQLiteContext>) {
 export function useDatabase(): Database {
   const sqlite = useSQLiteContext();
   return useMemo(() => createDatabase(sqlite), [sqlite]);
+}
+
+/**
+ * Empties a table so that live screens notice. Without the condition SQLite clears the whole table in
+ * one go and doesn't report the deleted rows, so `useLiveQuery` would keep showing them.
+ */
+export function deleteAllRows(db: DbExecutor, table: SQLiteTable) {
+  db.delete(table)
+    .where(sql`1`)
+    .run();
 }

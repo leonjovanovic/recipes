@@ -9,6 +9,7 @@ import { useProductsById, useRecipes } from '@/data/contentRepository';
 import { useDatabase } from '@/data/db';
 import { setTicked, useKitchenAnswers, useShoppingTicks } from '@/data/kitchenCheckRepository';
 import { useProgress } from '@/data/progressRepository';
+import { writeSetting } from '@/data/settingsRepository';
 import { setWeekStage } from '@/data/weekRepository';
 
 /** The shopping list for this week: what the kitchen check left to buy, by store and aisle. */
@@ -35,6 +36,7 @@ export function useShoppingList() {
     toggle: (key: string) => setTicked(db, key, !ticks.has(key)),
     finish: () => {
       setWeekStage(db, 'cooking');
+      writeSetting(db, 'boughtAt', new Date().toISOString());
       router.dismissTo('/');
     },
     editKitchenCheck: () => router.push('/kitchen-check'),
