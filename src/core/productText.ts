@@ -59,3 +59,8 @@ export function productFacts(product: Product): string {
 export function productLinkText(url: string): string {
   return url.includes('finditapp.es') ? 'See product on Findit ↗' : 'See product ↗';
 }
+
+/** The label without its size at the end, for rows that already show the size: "Limones, 1 kg" → "Limones". */
+export function labelWithoutSize(label: string): string {
+  return label.replace(/,\s*\d+([.,]\d+)?\s*(g|kg|ml|cl|l)$/i, '');
+}

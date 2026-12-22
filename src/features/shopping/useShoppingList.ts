@@ -11,7 +11,7 @@ import { stepPage } from '@/ui/navigation';
 
 /**
  * What to buy, by store and aisle: for one recipe, or for all recipes whose kitchen check is done.
- * A recipe that's ready to cook shows everything it needs as ticked; unticking something puts it
+ * A recipe that's ready to cook has everything it needs ticked; unticking something puts it
  * back on the shopping list.
  */
 export function useShoppingList(recipeId?: string) {
@@ -44,7 +44,12 @@ export function useShoppingList(recipeId?: string) {
         { step: 'shop', word: `${food.length - unticked.length} of ${food.length}` },
         unticked.length,
       ),
-    groups: groupByStore(items),
+    /** Still to get, by store and aisle. */
+    groups: groupByStore(items.filter((item) => !isTicked(item.key))),
+    /** Ticked, in the same order. */
+    basket: groupByStore(items.filter((item) => isTicked(item.key))).flatMap((group) =>
+      group.aisles.flatMap((aisle) => aisle.items),
+    ),
     count: items.length,
     tickedCount: items.filter((item) => isTicked(item.key)).length,
     unticked,

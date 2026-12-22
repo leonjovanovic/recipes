@@ -20,6 +20,11 @@ type PageScreenProps = {
   onBack?: () => void;
   /** A new value starts the page at the top again (e.g. the next part of the kitchen check). */
   scrollKey?: string;
+  /**
+   * Which part of the page (0 = its first child) stays where it is on the screen when something
+   * above it grows or shrinks. Without it, everything below just moves.
+   */
+  holdStill?: number;
 };
 
 /** A page opened from a tab: back arrow and title always on top, the main button always at the bottom. */
@@ -32,6 +37,7 @@ export function PageScreen({
   footer,
   onBack = goBackOrHome,
   scrollKey,
+  holdStill,
 }: PageScreenProps) {
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -65,6 +71,9 @@ export function PageScreen({
         style={styles.scroll}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
+        maintainVisibleContentPosition={
+          holdStill === undefined ? undefined : { minIndexForVisible: holdStill }
+        }
       >
         {children}
       </ScrollView>
