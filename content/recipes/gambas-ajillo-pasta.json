@@ -10,8 +10,8 @@
     "votes": 70
   },
   "minutes": {
-    "total": 25,
-    "active": 20
+    "total": 45,
+    "active": 30
   },
   "portions": 4,
   "keeps": "Fridge 2 days (seafood). Reheat with a splash of water, 1.5–2 min in the microwave. A squeeze of lemon after reheating helps. Thawed prawns can't be frozen again.",
@@ -40,6 +40,14 @@
     {
       "id": "mug",
       "name": "Mug for pasta water"
+    },
+    {
+      "id": "plate",
+      "name": "Big plate"
+    },
+    {
+      "id": "kitchen-paper",
+      "name": "Kitchen paper"
     }
   ],
   "ingredients": [
@@ -107,7 +115,8 @@
         "Look at the date on the parsley bag and smell it.",
         "Slimy, dark or smelly? Leave it out. The dish still works without it."
       ],
-      "phase": "prep"
+      "phase": "prep",
+      "minutes": 1
     },
     {
       "title": "Thaw the prawns in cold water",
@@ -136,7 +145,8 @@
       ],
       "phase": "prep",
       "on": "cup",
-      "why": "Pimentón burns in a few seconds, so it has to be ready to tip in at once."
+      "why": "Pimentón burns in a few seconds, so it has to be ready to tip in at once.",
+      "minutes": 2
     },
     {
       "title": "Cut the butter and the lemon",
@@ -144,7 +154,8 @@
         "Cut a piece of butter of about 30 g (about 2 tablespoons).",
         "Cut the lemon in half."
       ],
-      "phase": "prep"
+      "phase": "prep",
+      "minutes": 3
     },
     {
       "title": "Weigh the pasta",
@@ -157,7 +168,8 @@
         "step": "pasta",
         "product": "mercadona-spaghetti-1kg",
         "minus": 1
-      }
+      },
+      "minutes": 3
     },
     {
       "title": "Get the colander and a mug ready",
@@ -166,7 +178,8 @@
         "Put a mug next to the stove. You will scoop pasta water with it later."
       ],
       "phase": "prep",
-      "on": "colander"
+      "on": "colander",
+      "minutes": 1
     },
     {
       "title": "Heat the water for the pasta",
@@ -190,40 +203,19 @@
       "timerOptional": true
     },
     {
-      "title": "Dry the prawns",
+      "title": "Drain and dry the prawns",
       "how": [
-        "Open the bag over the sink and pour away the water.",
-        "Lay the prawns on kitchen paper and press more paper on top until they are dry.",
-        "Sprinkle a small pinch of salt on them."
+        "Cut a small corner off the bag. Hold it over the sink and let all the water run out. Squeeze the bag gently. A lot of water is normal.",
+        "Put 3 sheets of kitchen paper on the big plate and tip all the prawns on it.",
+        "Put 3 more sheets on top and press down with your flat hand. You don't need to dry each prawn.",
+        "Sprinkle a small pinch of salt on them.",
+        "Throw the paper away and wash your hands."
       ],
       "after": {
         "step": "thaw"
       },
+      "minutes": 5,
       "why": "Wet prawns spit in hot oil and turn rubbery instead of golden."
-    },
-    {
-      "title": "Put the pasta in the boiling water",
-      "how": [
-        "Take the lid off.",
-        "Add 1 heaped tablespoon of salt to the water.",
-        "Add the spaghetti. Push it under the water as it softens.",
-        "Stir for 30 seconds so it doesn't stick together.",
-        {
-          "text": "Cook it for 1 minute less than the bag says. Stir once or twice.",
-          "timer": true
-        }
-      ],
-      "id": "pasta",
-      "after": {
-        "step": "boil"
-      },
-      "on": "pot",
-      "heat": 9,
-      "minutes": 9,
-      "timer": true,
-      "ready": "The pasta is cooked",
-      "handsOff": true,
-      "watch": "Stir once or twice. Lid stays off."
     },
     {
       "title": "Put the garlic in a cold pan",
@@ -235,12 +227,8 @@
           "text": "Stir now and then for about 3 minutes.",
           "timer": true
         },
-        "It's ready when the garlic is light golden. If it starts to turn brown, go to the next step straight away."
+        "When the garlic just starts to turn golden, turn the burner OFF and move the pan off it. It waits there until the pasta is in the water."
       ],
-      "after": {
-        "step": "pasta",
-        "left": 7
-      },
       "on": "pan",
       "heat": 5,
       "minutes": 3,
@@ -250,16 +238,42 @@
       "timerOptional": true
     },
     {
-      "title": "Fry the prawns",
+      "title": "Put the pasta in the boiling water",
       "how": [
-        "Turn the pan burner up to 7 (medium-high).",
-        "Put all the prawns in the pan in one layer, not on top of each other.",
+        "Take the lid off.",
+        "Add 1 heaped tablespoon of salt to the water.",
+        "Add the spaghetti. Push it under the water as it softens.",
+        "Stir for 30 seconds so it doesn't stick together.",
         {
-          "text": "Leave them alone for 2 minutes.",
+          "text": "Cook it for 1 minute less than the bag says.",
           "timer": true
         },
-        "Turn each prawn over and cook 1 to 2 minutes more.",
-        "They're ready when there is no grey left: pink all over and curled into a loose C. A tight O means overcooked."
+        "Stir it every 2 to 3 minutes, so it doesn't stick together."
+      ],
+      "id": "pasta",
+      "after": {
+        "step": "boil"
+      },
+      "on": "pot",
+      "heat": 9,
+      "minutes": 9,
+      "timer": true,
+      "ready": "The pasta is cooked",
+      "handsOff": true,
+      "watch": "Stir every 2 to 3 minutes, so it doesn't stick. Lid stays off."
+    },
+    {
+      "title": "Fry the prawns",
+      "how": [
+        "Put the pan back on its burner and turn it to 7 (medium-high).",
+        "Put all the prawns in the pan in one layer, not on top of each other.",
+        {
+          "text": "Fry them for about 4 minutes: 2 minutes without touching them, then turn them over.",
+          "timer": true
+        },
+        "Stir the pasta once while you wait.",
+        "They're ready when there is no grey left: pink all over and curled into a loose C. A tight O means overcooked.",
+        "Is there some water in the pan? That's normal with frozen prawns. Don't fry longer because of it: the pasta soaks it up."
       ],
       "on": "pan",
       "heat": 7,
@@ -275,7 +289,8 @@
         "Add the butter and stir until it has melted. The oil turns orange-red."
       ],
       "on": "pan",
-      "heat": 0
+      "heat": 0,
+      "minutes": 2
     },
     {
       "title": "Drain the pasta",
@@ -289,7 +304,8 @@
         "step": "pasta"
       },
       "on": "pot",
-      "heat": 0
+      "heat": 0,
+      "minutes": 2
     },
     {
       "title": "Mix everything in the pot",
@@ -302,7 +318,7 @@
       ],
       "on": "pot",
       "heat": 3,
-      "minutes": 1
+      "minutes": 2
     },
     {
       "title": "Add lemon and parsley",
@@ -311,7 +327,8 @@
         "Add about three-quarters of the parsley and toss.",
         "Taste. Add salt only if it needs it."
       ],
-      "on": "tongs"
+      "on": "tongs",
+      "minutes": 2
     },
     {
       "title": "Serve, and pack the lunch boxes",
@@ -319,7 +336,8 @@
         "Put 2 portions on plates with the rest of the parsley.",
         "Split the rest between 2 lunch boxes.",
         "Let them cool with the lid off for up to 1 hour, then close them and put them in the fridge."
-      ]
+      ],
+      "minutes": 3
     }
   ]
 }

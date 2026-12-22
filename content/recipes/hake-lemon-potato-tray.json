@@ -2,16 +2,16 @@
   "format": 1,
   "id": "hake-lemon-potato-tray",
   "title": "Hake and lemon potatoes, one tray",
-  "about": "Hake roasted with butter, thyme and lemon on a bed of thin potatoes.",
+  "about": "Hake with butter, thyme and lemon on crispy potatoes. The potatoes roast alone first.",
   "source": {
-    "name": "Leite's Culinaria",
+    "name": "Adapted from Leite's Culinaria",
     "url": "https://leitesculinaria.com/114647/recipes-lemon-roast-fish-potatoes.html",
     "rating": 4.84,
     "votes": 18
   },
   "minutes": {
-    "total": 30,
-    "active": 10
+    "total": 70,
+    "active": 35
   },
   "portions": 4,
   "keeps": "Fridge 2 days. Reheat gently at half power in the microwave, fish dries out quickly.",
@@ -30,16 +30,16 @@
       "name": "Baking paper"
     },
     {
-      "id": "bowl",
-      "name": "Microwave-safe bowl"
-    },
-    {
-      "id": "microwave",
-      "name": "Microwave"
-    },
-    {
       "id": "board",
       "name": "Chopping board and knife"
+    },
+    {
+      "name": "Oven gloves",
+      "id": "gloves"
+    },
+    {
+      "name": "Kitchen paper",
+      "id": "kitchen-paper"
     }
   ],
   "ingredients": [
@@ -86,7 +86,7 @@
       "name": "Salt",
       "amount": 0.5,
       "unit": "tsp",
-      "text": "½ tsp"
+      "text": "½ tsp for the potatoes, plus a pinch for the fish"
     },
     {
       "name": "Black pepper",
@@ -96,17 +96,40 @@
   ],
   "steps": [
     {
-      "title": "Move the hake to the fridge the night before",
+      "title": "Move the hake to the fridge the day before",
       "how": [
         "Take the bag of hake out of the freezer.",
-        "Put it in the fridge, so it thaws slowly overnight."
+        "Lay it flat on a plate in the fridge, so the pieces don't sit in a pile.",
+        "Give it a full day if you can. One night is often not enough."
       ],
       "phase": "ahead"
     },
     {
+      "title": "Check that the hake is soft",
+      "how": [
+        "Press the thickest pieces through the bag.",
+        "Soft all the way? Put the bag back in the fridge.",
+        "Still hard inside? Put the closed bag in a big bowl of cold water and leave it there while you do the next steps. Change the water after 30 minutes. If the bag is open, put the hake in a freezer bag that closes first."
+      ],
+      "phase": "prep",
+      "minutes": 2,
+      "why": "Half-frozen fish gets dry outside before the middle is cooked. Never thaw it on the counter or in warm water."
+    },
+    {
+      "title": "Wash and slice the potatoes",
+      "how": [
+        "Rinse about 700 g of potatoes under cold water and rub off the dirt. Keep the skin on.",
+        "Dry them with kitchen paper.",
+        "Cut them into slices about ½ cm thick. Try to make them all the same, so they're done together."
+      ],
+      "phase": "prep",
+      "on": "board",
+      "minutes": 12
+    },
+    {
       "title": "Heat the oven",
       "how": [
-        "Turn the oven to 220 °C (200 °C if it has a fan).",
+        "Turn the oven on with the fan, to 200 °C.",
         {
           "text": "It takes about 10 minutes to get hot.",
           "timer": true
@@ -121,75 +144,105 @@
       "watch": "Heating up."
     },
     {
-      "title": "Slice and season the potatoes",
+      "title": "Season the potatoes on the tray",
       "how": [
-        "Cut about 700 g of potatoes into thin slices, about ½ cm thick.",
-        "Put them in the microwave-safe bowl.",
-        "Add 2 tablespoons of olive oil, 1 tablespoon of frozen garlic, ½ teaspoon of salt and a pinch of black pepper. Mix with your hands."
+        "Put baking paper on the oven tray and all the potato slices on top.",
+        "Add 2 tablespoons of olive oil, ½ teaspoon of salt and a pinch of black pepper. Mix with your hands.",
+        "Spread them out in one layer. A little overlap is fine."
       ],
-      "on": "board",
+      "on": "tray",
       "minutes": 5
     },
     {
-      "title": "Cook the potatoes in the microwave",
-      "how": [
-        "Put the bowl in the microwave, without a lid.",
-        {
-          "text": "Cook for 8 minutes. Stir once halfway.",
-          "timer": true
-        },
-        "They're ready when a knife slides in easily."
-      ],
-      "id": "potatoes",
-      "on": "microwave",
-      "minutes": 8,
-      "timer": true,
-      "ready": "The potatoes are done in the microwave",
-      "handsOff": true,
-      "watch": "Stir once halfway.",
-      "why": "Part-cooking the potatoes means they finish at the same time as the fish."
-    },
-    {
-      "title": "Make 4 piles of potatoes on the tray",
-      "how": [
-        "Put baking paper on the oven tray.",
-        "Lay the potatoes on it in 4 flat piles."
-      ],
-      "after": {
-        "step": "potatoes"
-      },
-      "on": "tray"
-    },
-    {
-      "title": "Put the hake on the potatoes",
-      "how": [
-        "Pat all the hake dry with kitchen paper.",
-        "Put a quarter of the hake on each pile.",
-        "Cut 40 g of butter (about 3 tablespoons) into small pieces. Put a quarter of them on each piece of fish.",
-        "Sprinkle ½ teaspoon of thyme over the fish, a little on each piece.",
-        "Cut 4 thin slices from the lemon and put one on each piece."
-      ],
-      "why": "Dry fish lets the butter brown instead of steaming."
-    },
-    {
-      "title": "Roast the tray in the oven",
+      "title": "Roast the potatoes alone",
       "how": [
         "Put the tray in the hot oven.",
         {
-          "text": "Roast for about 17 minutes. Check at 15 minutes.",
+          "text": "Roast for 25 minutes. Turn the slices once after about 15 minutes.",
           "timer": true
-        },
-        "It's ready when the fish is white all the way through and flakes when you push it with a fork."
+        }
       ],
+      "id": "potatoes",
       "after": {
         "step": "oven"
       },
       "on": "oven",
-      "minutes": 17,
+      "minutes": 25,
       "timer": true,
-      "ready": "The hake and potatoes should be done",
+      "ready": "The potatoes should be almost done",
       "handsOff": true,
-      "watch": "Check at 15 minutes."
+      "watch": "Turn the slices once after 15 minutes.",
+      "why": "Potatoes need much longer than fish, so they start first."
+    },
+    {
+      "title": "Cut the butter and the lemon",
+      "how": [
+        "Cut 40 g of butter (about 3 tablespoons) into small pieces.",
+        "Cut 4 thin slices from the lemon."
+      ],
+      "on": "board",
+      "minutes": 4
+    },
+    {
+      "title": "Dry the hake",
+      "how": [
+        "Pat all the hake dry with kitchen paper, on both sides.",
+        "Sprinkle a pinch of salt over it."
+      ],
+      "after": {
+        "step": "potatoes",
+        "left": 8
+      },
+      "minutes": 4,
+      "why": "Dry fish lets the butter brown instead of steaming."
+    },
+    {
+      "title": "Put the hake on the potatoes",
+      "how": [
+        "Take the tray out with oven gloves and close the oven door.",
+        "Push a knife into a thick potato slice. It should slide in easily. Still hard? Put the tray back for 5 minutes and check again.",
+        "Lay all the hake on the potatoes.",
+        "Spread 1 tablespoon of frozen garlic, all the butter pieces and ½ teaspoon of thyme over the fish.",
+        "Put the 4 lemon slices on top."
+      ],
+      "after": {
+        "step": "potatoes"
+      },
+      "on": "tray",
+      "minutes": 5,
+      "why": "The garlic goes in only now, because it burns in the long roasting."
+    },
+    {
+      "title": "Roast the hake and the potatoes together",
+      "how": [
+        "Put the tray back in the oven.",
+        {
+          "text": "Roast for 10 minutes.",
+          "timer": true
+        },
+        "Push the thickest piece with a fork. It's ready when it's white all the way through and flakes apart.",
+        "Still see-through in the middle? Give it 2 more minutes and check again."
+      ],
+      "id": "fish",
+      "on": "oven",
+      "minutes": 10,
+      "timer": true,
+      "ready": "Check the hake with a fork",
+      "handsOff": true,
+      "why": "These pieces are thin. A few minutes too long makes them dry."
+    },
+    {
+      "title": "Serve, and pack the lunch boxes",
+      "how": [
+        "Turn the oven OFF.",
+        "Squeeze the rest of the lemon over the fish.",
+        "Put 2 portions on plates and split the rest between 2 lunch boxes.",
+        "Let them cool with the lid off for up to 1 hour, then close them and put them in the fridge."
+      ],
+      "after": {
+        "step": "fish"
+      },
+      "minutes": 4
     }
   ]
 }
